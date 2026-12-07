@@ -1,4 +1,68 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!--ESTILO:HEAD--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="iconos/favicon.svg" type="image/svg+xml"><link rel="icon" href="iconos/icono-192.png" type="image/png" sizes="192x192"><meta name="theme-color" content="#090d18"><!--/ESTILO:HEAD--><!--INSTALAR:HEAD--><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Naruto Mythos"><meta name="application-name" content="Naruto Mythos"><link rel="apple-touch-icon" sizes="180x180" href="iconos/icono-180.png"><style>.inst{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line2,#374677);border-radius:var(--r,14px);background:linear-gradient(135deg,rgba(255,143,43,.16),rgba(69,202,255,.06)),var(--surface,#141b2f)}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><!--ESTILO:HEAD--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="iconos/favicon.svg" type="image/svg+xml"><link rel="icon" href="iconos/icono-192.png" type="image/png" sizes="192x192"><meta name="theme-color" content="#090d18"><!--/ESTILO:HEAD--><!--PORTADA:HEAD--><script>try{var L=localStorage;if(L.getItem('nm_dev_tema0')!=='ak'){L.setItem('nm_tema','akatsuki');L.setItem('nm_dev_tema0','ak')}document.documentElement.dataset.tema=L.getItem('nm_tema')||'akatsuki'}catch(e){document.documentElement.dataset.tema='akatsuki'}</script><style>/* ---------- cabecera: el menú nunca pisa el título ---------- */
+html[data-layout="pc"] .top>.brand{flex:0 1 auto;min-width:0}
+html[data-layout="pc"]:not([data-narrow]) .tmenu{flex:1 0 auto}
+@media (max-width:1240px){
+html[data-layout="pc"]:not([data-narrow]) .top{gap:8px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+html[data-layout="pc"]:not([data-narrow]) .brand .tcg{display:none}
+html[data-layout="pc"]:not([data-narrow]) .tm-b{padding:0 8px 0 6px;font-size:1.02rem;gap:6px;letter-spacing:.03em}
+html[data-layout="pc"]:not([data-narrow]) .tm-b svg.nx{width:21px;height:21px}
+}
+
+/* ---------- Inicio: fuera la rejilla de accesos (siguen en el menú) ---------- */
+#v-inicio #quick{display:none!important}
+
+/* ---------- bienvenida rotativa ---------- */
+.hero.hc{display:block!important;padding-bottom:8px}
+.hc-slides{display:grid}
+.hc-s{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .18s linear,transform 0s .18s,visibility 0s .18s}
+.hc-s.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s var(--ease,ease) .18s,transform .45s var(--ease,ease) .18s,visibility 0s .18s}
+html[data-layout="pc"] .hc-s{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:center}
+html[data-layout="pc"][data-narrow="1"] .hc-s{grid-template-columns:minmax(0,1fr) 300px}
+.hc-t p{max-width:46ch}
+.hc-nav{display:flex;justify-content:center;margin-top:2px}
+.hc-dot{width:32px;height:32px;display:grid;place-items:center;background:none;border:0;padding:0;cursor:pointer}
+.hc-dot::before{content:"";width:8px;height:8px;border-radius:8px;background:var(--line2,#374677);transition:width .3s var(--ease,ease),background .3s}
+.hc-dot:hover::before{background:var(--muted,#a6b0d2)}
+.hc-dot[aria-current="true"]::before{width:22px;background:var(--orange,#ff8f2b);box-shadow:0 0 10px color-mix(in srgb,var(--orange,#ff8f2b) 60%,transparent)}
+@media (prefers-reduced-motion:reduce){.hc-s,.hc-s.on{transition:none;transform:none}}
+
+/* ---------- novedades + carta del día ---------- */
+.in-duo{display:grid;gap:16px}
+html[data-layout="pc"]:not([data-narrow]) .in-duo{grid-template-columns:minmax(0,1fr) 350px;align-items:start}
+.in-nov{display:grid;gap:10px;margin-top:8px}
+html[data-layout="pc"] .in-nov{grid-template-columns:repeat(3,minmax(0,1fr))}
+html[data-layout="m"] .in-nov{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:thin}
+.nv{display:grid;gap:4px;align-content:start;text-align:left;padding:12px 14px;border:1px solid var(--line,#242e4d);border-radius:var(--r,14px);background:var(--grano,none),var(--surface,#141b2f);color:var(--text,#f2f4fb);font:inherit;cursor:pointer;transition:border-color .2s,transform .2s var(--ease,ease);min-width:0}
+html[data-layout="m"] .nv{flex:0 0 80%;scroll-snap-align:start}
+.nv:hover{border-color:var(--orange,#ff8f2b);transform:translateY(-2px)}
+.nv-f{font-size:var(--fs-xs,.72rem);color:var(--orange2,#ffb766);letter-spacing:.06em}
+.nv b{font-family:var(--f-display,inherit);font-weight:400;font-size:var(--fs-md,1rem);line-height:1.25}
+.nv-p{color:var(--muted,#a6b0d2);font-size:var(--fs-sm,.8125rem);line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cd{display:grid;grid-template-columns:126px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border:1px solid var(--line2,#374677);border-radius:var(--r,14px);background:var(--grano,none),linear-gradient(135deg,color-mix(in srgb,var(--surface2,#1b2440) 86%,var(--gold,#ffd166)),var(--surface,#141b2f) 70%)}
+.cd-i{padding:0;border:0;background:none;cursor:pointer;border-radius:8px;transform:rotate(-3deg);transition:transform .25s var(--spring,ease)}
+.cd-i:hover{transform:rotate(0) scale(1.04)}
+.cd-i img{display:block;width:126px;height:auto;aspect-ratio:63/88;object-fit:cover;border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+.cd-t{display:grid;gap:3px;min-width:0;justify-items:start}
+.cd-t b{font-family:var(--f-display,inherit);font-weight:400;font-size:var(--fs-lg,1.1rem);line-height:1.2}
+.cd-v{color:var(--orange2,#ffb766);font-size:var(--fs-sm,.8125rem)}
+.cd-m{color:var(--faint,#939ec6);font-size:var(--fs-xs,.72rem)}
+.cd-t p{margin:4px 0 6px;color:var(--muted,#a6b0d2);font-size:var(--fs-sm,.8125rem);line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- mazos con ilustración ---------- */
+.in-mz{margin-top:6px;scroll-snap-type:x proximity}
+.dz{position:relative;flex:0 0 168px;height:224px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;padding:0 0 10px;text-align:left;border:1px solid var(--line2,#374677);border-radius:16px;overflow:hidden;background:var(--surface,#141b2f);color:#f4f6ff;font:inherit;cursor:pointer;scroll-snap-align:start;transition:transform .2s var(--ease,ease),border-color .2s,box-shadow .2s}
+.dz img{position:absolute;left:-22%;top:-46px;width:144%;max-width:none;height:auto}
+.dz::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,9,20,0) 34%,rgba(6,9,20,.62) 56%,rgba(6,9,20,.97) 80%)}
+.dz>b,.dz>.dz-s{position:relative;z-index:1;padding:0 11px}
+.dz>b{font-family:var(--f-display,inherit);font-weight:400;font-size:.9rem;line-height:1.22;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dz-s{color:#b9c2e2;font-size:var(--fs-xs,.72rem)}
+.dz-tag{position:absolute;z-index:1;top:8px;left:8px;padding:3px 8px;border-radius:999px;background:rgba(6,9,20,.72);border:1px solid rgba(255,255,255,.18);font-size:var(--fs-xs,.72rem);color:#ffd9ad;backdrop-filter:blur(4px)}
+.dz:hover,.dz:focus-visible{transform:translateY(-4px);border-color:var(--orange,#ff8f2b);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.in-duo>*{min-width:0}
+#in-mazos{min-width:0}
+html[data-layout="m"] .cd{grid-template-columns:104px minmax(0,1fr)}
+html[data-layout="m"] .cd-i img{width:104px}
+.hc-s .fan{padding-bottom:18px}</style><!--/PORTADA:HEAD--><!--INSTALAR:HEAD--><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Naruto Mythos"><meta name="application-name" content="Naruto Mythos"><link rel="apple-touch-icon" sizes="180x180" href="iconos/icono-180.png"><style>.inst{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line2,#374677);border-radius:var(--r,14px);background:linear-gradient(135deg,rgba(255,143,43,.16),rgba(69,202,255,.06)),var(--surface,#141b2f)}
 .inst img{width:52px;height:52px;border-radius:12px;flex:none;display:block}
 .inst-t{flex:1;min-width:0}
 .inst-t b{display:block;font-family:var(--f-display,inherit);font-size:var(--fs-md,1rem);color:var(--text,#f2f4fb)}
@@ -6094,8 +6158,8 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
     akatsuki:'<svg viewBox="0 0 84 58" aria-hidden="true"><rect width="84" height="58" fill="#0c0a0b"/><circle cx="62" cy="18" r="11" fill="#b01f28"/><g fill="#d6303a" stroke="#f7e9e9" stroke-width="1.6" stroke-linejoin="round"><path d="M9 42c-6-1-7-9-1-10-1-7 8-10 12-5 2-7 12-7 15-1 4-4 12-2 12 5 6 0 8 8 3 10-3 2-6 1-8 0-3 3-8 3-12 0-3 3-9 3-12 0-2 2-6 2-9 1z"/></g><path d="M52 50h26M58 54h14" stroke="#5a1016" stroke-width="2" stroke-linecap="round"/></svg>',
     konoha:'<svg viewBox="0 0 84 58" aria-hidden="true"><rect width="84" height="58" fill="#08130f"/><circle cx="16" cy="14" r="9" fill="#ffa62b" opacity=".85"/><path d="M0 40q8-12 16-4 7-12 15-2 8-13 17-1 8-9 15 0 8-10 21-2v27H0z" fill="#1f5a40"/><g fill="#113a2a"><path d="M10 58l8-24 8 24zM34 58l9-28 9 28zM60 58l8-24 8 24z"/></g><path d="M58 12c5-9 16-11 22-6-3 9-13 13-21 9z" fill="#5fe3a1"/><path d="M59 14c7-3 13-6 19-8" stroke="#08130f" stroke-width="1.2" fill="none"/></svg>'};
   const TEMAS=[['noche','Noche de tinta','Luna, montañas y azul tinta.'],['akatsuki','Akatsuki','Nubes rojas sobre negro.'],['konoha','Bosque de Konoha','Bosque verde y ámbar.']];
-  let tema='noche';try{tema=localStorage.getItem('nm_tema')||'noche'}catch(e){}
-  function setTema(t,avisa){tema=TEMAS.some(x=>x[0]===t)?t:'noche';R.dataset.tema=tema;try{localStorage.setItem('nm_tema',tema)}catch(e){}
+  let tema='akatsuki';try{tema=localStorage.getItem('nm_tema')||'akatsuki'}catch(e){}
+  function setTema(t,avisa){tema=TEMAS.some(x=>x[0]===t)?t:'akatsuki';R.dataset.tema=tema;try{localStorage.setItem('nm_tema',tema)}catch(e){}
     document.querySelectorAll('[data-tema-btn]').forEach(b=>{const on=b.dataset.temaBtn===tema;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
     const mc=document.querySelector('meta[name="theme-color"]');if(mc)mc.setAttribute('content',({noche:'#090d18',akatsuki:'#0c0a0b',konoha:'#08130f'})[tema]);
     if(avisa)say('Ambiente: '+TEMAS.find(x=>x[0]===tema)[1])}
@@ -6262,7 +6326,169 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </script>
 <!--ESTILO:FIN-->
-<!--INSTALAR:INICIO--><script>/* Instalar la app (PWA): registra el trabajador de servicio y enseña en Inicio cómo instalarla.
+<!--PORTADA:JS--><script>/* Portada (Inicio nuevo) y cabecera que no se pisa. Va después de estilo_app.py.
+   - Cabecera: en formato PC con menos de 1040 px el menú baja a una segunda fila (modo «narrow» del diseño).
+   - Inicio: bienvenida rotativa en vez del titular fijo, sin la rejilla de accesos (ya están en el menú),
+     novedades en tarjetas, carta del día y mazos con ilustración que cambian cada día.
+   #quick se queda en la página, oculto: el menú saca de ahí sus descripciones. */
+(function () {
+  'use strict';
+  var R = document.documentElement;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- cabecera ---------- */
+  function cab() { if (R.dataset.layout === 'pc' && window.innerWidth < 1040 && R.dataset.narrow !== '1') R.dataset.narrow = '1'; }
+  window.addEventListener('resize', cab);
+  if (window.MutationObserver) new MutationObserver(cab).observe(R, { attributes: true, attributeFilter: ['data-layout', 'data-narrow'] });
+  cab();
+
+  /* ---------- utilidades de datos ---------- */
+  function azar(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  var hoy = new Date(), DIA = hoy.getFullYear() * 372 + hoy.getMonth() * 31 + hoy.getDate();
+  function baraja(l, seed) { var r = azar(seed), a = l.slice(), i, j, t; for (i = a.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function porTitulo(t) { var best = null, bk = null; DBMAP.forEach(function (c, k) { if (c.type === 'Character' && c.title === t && (!best || (c.chakra || 0) > (best.chakra || 0))) { best = c; bk = k; } }); return bk; }
+  function claves(ts) { return ts.map(porTitulo).filter(Boolean).slice(0, 5); }
+  function foto(c) { return 'img/' + c.code + '.webp'; }
+  function nombre() {
+    try { var id = NMP.activo, p = NMP.perfiles().filter(function (x) { return x.id === id; })[0]; if (p && p.nombre) return p.nombre; } catch (e) {}
+    var b = $('btn-perfil'), m = b && /Perfil:\s*(.+)$/.exec(b.title || ''); return m ? m[1] : '';
+  }
+  function saludo() {
+    var h = new Date().getHours(), s = h >= 6 && h < 13 ? 'Buenos días' : h >= 13 && h < 21 ? 'Buenas tardes' : 'Buenas noches', n = nombre();
+    return n ? s + ', ' + n : s;
+  }
+
+  /* ---------- bienvenida rotativa ---------- */
+  var DIAPOS = [
+    { eb: saludo, h: 'Juega como un <em>Kage</em>.', p: 'Cómo se juega cada mazo ronda a ronda, todas las cartas con su foto y lo que vale cada una en el mercado.', b: 'Ver los mazos', go: 'guias', k: ['KS|075', 'KS|120', 'KS|076', 'KS|136', 'KS|003'] },
+    { eb: 'Valoraciones · tu cartera', h: 'Escanea tus <em>cartas</em>.', p: 'Pásalas por delante de la cámara: las reconoce, te dice lo que valen y las guarda en tu cartera.', b: 'Abrir el escáner', go: 'valorar', t: ['Kakashi Hatake', 'Sasuke Uchiha', 'Naruto Uzumaki', 'Itachi Uchiha', 'Sakura Haruno'] },
+    { eb: 'Mercado · ventas reales', h: 'Lo que vale cada <em>carta</em>.', p: 'Precios de venta reales, anuncios activos y sellado, también por plataforma: Wallapop, Vinted, eBay y Cardmarket.', b: 'Abrir el mercado', go: 'mercado', t: ['Orochimaru', 'Tsunade', 'Jiraiya', 'Kisame Hoshigaki', 'Zabuza Momochi'] },
+    { eb: 'Competir · el meta', h: 'Sube al <em>podio</em>.', p: 'El meta del simulador, lo que se jugó en los regionales y tres mazos con su tablero ronda a ronda.', b: 'Ver cómo competir', go: 'competicion', t: ['Kimimaro', 'Tayuya', 'Sakon', 'Jirobo', 'Kidomaru'] },
+    { eb: 'Promos · torneo y evento', h: 'Caza las <em>promos</em>.', p: 'Qué promo se reparte ahora, el calendario de entregas y lo que se está pagando por cada una.', b: 'Ver las promos', go: 'promos', t: ['Rock Lee', 'Might Guy', 'Neji Hyuga', 'Tenten', 'Hinata Hyuga'] },
+    { eb: 'Aprender · reglas y táctica', h: 'De Genin a <em>Jonin</em>.', p: 'Las reglas, la táctica y los combos explicados paso a paso, para empezar o para afinar.', b: 'Empezar a aprender', go: 'aprender', t: ['Iruka Umino', 'Shikamaru Nara', 'Choji Akimichi', 'Ino Yamanaka', 'Kiba Inuzuka'] }
+  ];
+  var cur = 0, pausa = false, tPausa = null;
+
+  function hero(h) {
+    var visibles = DIAPOS.filter(function (d) { var b = document.querySelector('#nav button[data-v="' + d.go + '"]'); return !b || !b.hidden; });
+    var html = '<div class="hc-slides">' + visibles.map(function (d, i) {
+      var ks = d.k ? d.k.filter(function (k) { return DBMAP.has(k); }) : claves(d.t);
+      return '<div class="hc-s' + (i ? '' : ' on') + '"' + (i ? ' aria-hidden="true"' : '') + '><div class="hc-t"><span class="eyebrow">' + esc(typeof d.eb === 'function' ? d.eb() : d.eb) + '</span>' +
+        '<h1>' + d.h + '</h1><p class="muted">' + esc(d.p) + '</p>' +
+        '<div class="row" style="margin-top:12px"><button class="btn" type="button" data-go="' + d.go + '">' + esc(d.b) + '</button></div></div>' +
+        '<div class="fan float" aria-hidden="true">' + fan(ks, 'lg holo') + '</div></div>';
+    }).join('') + '</div><div class="hc-nav" role="group" aria-label="Elegir portada">' + visibles.map(function (d, i) {
+      return '<button type="button" class="hc-dot" data-i="' + i + '" aria-label="Portada ' + (i + 1) + ' de ' + visibles.length + '"' + (i ? '' : ' aria-current="true"') + '></button>';
+    }).join('') + '</div>';
+    h.classList.add('hc'); h.innerHTML = html;
+    var ss = [].slice.call(h.querySelectorAll('.hc-s')), ds = [].slice.call(h.querySelectorAll('.hc-dot')), N = ss.length;
+    function ir(n) {
+      cur = (n + N) % N;
+      ss.forEach(function (s, i) { s.classList.toggle('on', i === cur); if (i === cur) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
+      ds.forEach(function (d, i) { if (i === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      if (cur === 0) { var e = ss[0].querySelector('.eyebrow'); if (e) e.textContent = saludo(); }
+    }
+    function quieto(ms) { pausa = true; clearTimeout(tPausa); if (ms) tPausa = setTimeout(function () { pausa = false; }, ms); }
+    h.addEventListener('click', function (e) { var d = e.target.closest('.hc-dot'); if (d) { ir(+d.dataset.i); quieto(15000); } });
+    h.addEventListener('mouseenter', function () { quieto(0); });
+    h.addEventListener('mouseleave', function () { clearTimeout(tPausa); pausa = false; });
+    h.addEventListener('focusin', function () { quieto(0); });
+    h.addEventListener('focusout', function () { clearTimeout(tPausa); pausa = false; });
+    var x0 = null, y0 = 0;
+    h.addEventListener('touchstart', function (e) { var t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; quieto(15000); }, { passive: true });
+    h.addEventListener('touchend', function (e) {
+      if (x0 == null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) ir(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+    var calma = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calma && N > 1) setInterval(function () {
+      var v = $('v-inicio'); if (pausa || document.hidden || !v || !v.classList.contains('on')) return;
+      ir(cur + 1);
+    }, 7000);
+    setTimeout(function () { var e = ss[0] && ss[0].querySelector('.eyebrow'); if (e) e.textContent = saludo(); }, 2500);
+  }
+
+  /* ---------- novedades en tarjetas ---------- */
+  var tNov = null;
+  function novedades() {
+    var caja = $('in-nov'), d = document.querySelector('#v-inicio details.acc'); if (!caja || !d) return;
+    var ul = d.querySelector('ul'); if (!ul) return;
+    if (!window.claude && !ul.querySelector('li[data-in]')) {
+      var li = document.createElement('li'); li.setAttribute('data-in', '1');
+      li.innerHTML = '<b>App instalable:</b> ponla en tu móvil, tablet u ordenador con su icono y ábrela como una app más. El botón «Instalar» está aquí, en Inicio.';
+      ul.insertBefore(li, ul.firstChild);
+    }
+    var f = /(\d{2}\/\d{2}\/\d{4})/.exec((d.querySelector('summary') || {}).textContent || ''), fecha = f ? f[1] : '';
+    var lis = [].slice.call(d.querySelectorAll('li')).filter(function (x) { return !x.hidden && x.textContent.trim().length > 20; }).slice(0, 3);
+    var html = lis.map(function (li) {
+      var b = li.querySelector('b'), t = b ? b.textContent.replace(/[:\s]+$/, '') : 'Novedad', c = li.cloneNode(true), cb = c.querySelector('b');
+      if (cb) cb.remove();
+      return '<button type="button" class="nv" data-nov="1"><span class="nv-f">' + esc(fecha || 'Novedad') + '</span><b>' + esc(t) + '</b><span class="nv-p">' + esc(c.textContent.trim().replace(/^./, function (x) { return x.toUpperCase(); })) + '</span></button>';
+    }).join('');
+    if (caja.dataset.h !== html) { caja.dataset.h = html; caja.innerHTML = html; }
+  }
+  function abreNovedades() {
+    var d = document.querySelector('#v-inicio details.acc'); if (!d) return;
+    d.open = true; try { d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { d.scrollIntoView(); }
+  }
+
+  /* ---------- carta del día ---------- */
+  function cartaDia() {
+    var l = []; DBMAP.forEach(function (c, k) { if (c.type === 'Character' && (c.set === 'KS' || c.set === 'SS') && c.code) l.push(k); });
+    if (!l.length) return '';
+    l.sort(); var k = l[Math.floor(azar(DIA * 7 + 3)() * l.length)], c = DBMAP.get(k);
+    return '<div class="cd"><button type="button" class="cd-i" data-carta="' + esc(k) + '" aria-label="Ver la ficha de ' + esc(c.title) + '"><img src="' + esc(foto(c)) + '" alt="" loading="lazy" width="126" height="176"></button>' +
+      '<div class="cd-t"><span class="eyebrow">Carta del día</span><b>' + esc(c.title) + '</b><span class="cd-v">' + esc(c.version || '') + '</span>' +
+      '<span class="cd-m">' + esc([c.village, c.chakra != null ? 'Chakra ' + c.chakra : '', c.power != null ? 'Poder ' + c.power : ''].filter(Boolean).join(' · ')) + '</span>' +
+      '<p>' + esc(c.es || c.text || '') + '</p><button type="button" class="btn ghost sm" data-carta="' + esc(k) + '">Ver la ficha</button></div></div>';
+  }
+
+  /* ---------- mazos del día, con ilustración ---------- */
+  var TIPO = { torneo: 'Torneo', torneo2: 'Torneo · Set 2', comp: 'Para competir', autor: 'De autor', bo1: 'Estudio Bo1', reg: 'Regional' };
+  function jefe(d) {
+    var best = null; Object.keys((d.deck && d.deck.cards) || {}).forEach(function (k) {
+      var c = DBMAP.get(k); if (!c || c.type !== 'Character' || !c.code || (c.set !== 'KS' && c.set !== 'SS')) return;
+      if (!best || (c.chakra || 0) > (best.chakra || 0)) best = c;
+    }); return best;
+  }
+  function mazos() {
+    var l = DECKX.filter(function (d) { return TIPO[d.tipo] && d.id.indexOf('b-user') !== 0; });
+    var vistos = {}, out = [];
+    baraja(l, DIA).forEach(function (d) {
+      if (out.length >= 8) return; var j = jefe(d); if (!j || vistos[j.code]) return; vistos[j.code] = 1;
+      var est = d.estilo ? d.estilo.charAt(0).toUpperCase() + d.estilo.slice(1) : '';
+      out.push('<button type="button" class="dz" data-go="guia-' + esc(d.id) + '"><img src="' + esc(foto(j)) + '" alt="" loading="lazy">' +
+        (est ? '<span class="dz-tag">' + esc(est) + '</span>' : '') + '<b>' + esc(d.nombre) + '</b><span class="dz-s">' + esc(TIPO[d.tipo] + (d.tier ? ' · Tier ' + d.tier : '')) + '</span></button>');
+    });
+    return out.join('');
+  }
+
+  /* ---------- montaje ---------- */
+  function monta() {
+    var v = $('v-inicio'), st = v && v.querySelector('.stack'), h = st && st.querySelector('.hero'), q = $('quick');
+    if (!h || !q || h.classList.contains('hc')) return true;
+    if (typeof DBMAP === 'undefined' || !DBMAP.size || typeof DECKX === 'undefined' || typeof fan !== 'function') return false;
+    hero(h);
+    var duo = document.createElement('div'); duo.className = 'in-duo'; duo.id = 'in-duo';
+    duo.innerHTML = '<div><div class="sec-h"><h2>Novedades</h2><button class="btn ghost sm" type="button" data-nov="1">Ver todas</button></div><div class="in-nov" id="in-nov"></div></div>' +
+      '<div class="in-cd">' + cartaDia() + '</div>';
+    var mz = document.createElement('div'); mz.id = 'in-mazos';
+    mz.innerHTML = '<div class="sec-h"><h2>Mazos para hoy</h2><button class="btn ghost sm" type="button" data-go="guias">Ver los ' + DECKX.length + '</button></div><div class="strip snap in-mz">' + mazos() + '</div>';
+    st.insertBefore(duo, q); st.insertBefore(mz, q);
+    v.addEventListener('click', function (e) {
+      var c = e.target.closest('[data-carta]'); if (c && typeof openCard === 'function') { openCard(c.dataset.carta); return; }
+      if (e.target.closest('[data-nov]')) abreNovedades();
+    });
+    v.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest('.dz,.cd')) t.style.display = 'none'; }, true);
+    novedades();
+    var d = v.querySelector('details.acc');
+    if (d && window.MutationObserver) new MutationObserver(function () { clearTimeout(tNov); tNov = setTimeout(novedades, 150); }).observe(d, { childList: true, subtree: true, characterData: true });
+    return true;
+  }
+  var n = 0;
+  (function intenta() { var ok = false; try { ok = monta(); } catch (e) { ok = true; if (window.console) console.error('portada', e); } if (!ok && ++n < 40) setTimeout(intenta, 150); })();
+})();</script><!--/PORTADA:JS--><!--INSTALAR:INICIO--><script>/* Instalar la app (PWA): registra el trabajador de servicio y enseña en Inicio cómo instalarla.
    Solo en la web: dentro de Claude no hace nada. Clave de dispositivo: nm_dev_instalar. */
 (function () {
   'use strict';
