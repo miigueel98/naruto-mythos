@@ -3907,7 +3907,15 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 .va-d-ub .va-d-b{min-height:38px;padding:6px 10px}
 .va-d-pista{position:absolute;left:0;right:0;text-align:center;font-weight:600;margin:0;padding:0 16px;text-shadow:0 1px 3px var(--bg)}
 .va-d-mandos{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 10px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 75%,transparent))}
-.va-d-diag{position:absolute;right:8px;bottom:calc(72px + env(safe-area-inset-bottom,0px));font-size:var(--fs-xs,.7rem);color:var(--muted)}
+.va-d-diag{position:absolute;left:0;right:0;text-align:center;font-size:var(--fs-xs,.7rem);color:var(--text);opacity:.75;text-shadow:0 1px 2px var(--bg);pointer-events:none;font-variant-numeric:tabular-nums}
+.va-d-cand{position:absolute;left:8px;right:8px;display:flex;gap:6px;z-index:2}
+.va-d-cand[hidden]{display:none}
+.va-d-c{flex:1 1 0;min-width:0;min-height:48px;display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:12px;border:1px solid var(--orange);background:color-mix(in srgb,var(--bg2) 94%,transparent);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.va-d-c .th{width:28px;flex:none}
+.va-d-c span{min-width:0;display:block;line-height:1.15}
+.va-d-c b{display:block;font-size:var(--fs-xs,.72rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.va-d-c i{display:block;font-style:normal;color:var(--muted);font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.va-d-c:focus-visible{outline:2px solid var(--chakra);outline-offset:2px}
 .va-d-pausa{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:color-mix(in srgb,var(--bg) 85%,transparent)}
 @media(max-width:420px){
   #v-valorar .va-cands{grid-template-columns:1fr 1fr}
@@ -3958,11 +3966,12 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 <script id="va-motor">
 /* ===== Reconocimiento visual de cartas (Valoraciones) =====
    Motor puro: trabaja con píxeles (RGBA o RGB), sin canvas, para poder medirlo en node.
-   Firma de cada carta: rejilla de medias de color (luz + dos ejes de color), con paso alto en la luz
-   (quita brillos y sombras suaves) y normalizada; en dos tamaños: gruesa 7×10 para cribar y fina
-   14×20 para afinar. Búsqueda: hipótesis de dónde está la carta (tamaño, posición, ±5°), primero
-   derecha y, si no convence, girada 90/180/270°; criba con la firma gruesa, afinado local con la
-   fina y nota final descartando el 20 % de celdas que más discrepan (reflejos, dedos, funda).
+   Firma de cada carta (v2, 07/12/2026): por celda de una rejilla, 3 medias de color (luz con paso alto + dos ejes
+   de color) y 4 de bordes (cuánto borde hay en cada orientación, sin signo y con contraste local). Los bordes son los
+   que aguantan las cartas foil, las fundas y los reflejos: ahí el color cambia o se invierte, pero el dibujo sigue
+   en su sitio. A todo se le resta la firma media de las 446 cartas. Dos tamaños: gruesa 7×10 para cribar y fina
+   14×20 para afinar. Búsqueda: hipótesis de dónde está la carta (tamaño, posición, giro), criba con la firma
+   gruesa, afinado local con la fina y nota final descartando el 20 % de celdas que más discrepan (reflejos, dedos).
    Medida y semillas: datos/valoraciones/MEDIDA.md. */
 const VREC=(function(){
 'use strict';
@@ -3972,37 +3981,73 @@ const CW=0.55;                    // peso de los ejes de color frente a la luz
 let KEEP=60;
 let HP=0.7,HPC=0,R_HP=1;          // paso alto de la firma
 let ROB=0.2;                      // fracción de celdas que se descartan al puntuar
+const NB=4,NC=3+NB;               // orientaciones de borde (sin signo) y canales por celda (3 de color + NB de bordes)
+let PG=0.5;                       // parte de la nota que ponen los bordes (el resto, el color)
+let MU=null;                      // firma media de todas las cartas: {p1,p2,l1,l2} (vertical/apaisada, gruesa/fina)
+let ANG=[0],DOS=1;                // marco guía: giros que prueba la criba (el afinado ajusta el resto) y misiones de pie hacia los dos lados
+let CRUDO=false;                  // al calcular referencias: firmas sin centrar ni pesar (lo hace termina())
 
 /* imagen integral por canal (luz, rojo-verde, azul-amarillo) */
 function integral(px,w,h,ch,rx,ry,iw){
   rx=rx||0;ry=ry||0;iw=iw||w;
-  const W=w+1,n=W*(h+1),I=[new Float64Array(n),new Float64Array(n),new Float64Array(n)];
+  const W=w+1,n=W*(h+1),A=new Float64Array(n*NC);
+  const L=new Float32Array(w*h);
   for(let y=0;y<h;y++){let s0=0,s1=0,s2=0;const o=((y+ry)*iw+rx)*ch,r=(y+1)*W,p=y*W;
-    for(let x=0;x<w;x++){const k=o+x*ch,R=px[k],Gg=px[k+1],B=px[k+2];
-      s0+=(R+Gg+B)/3;s1+=(R-Gg)/2;s2+=(R+Gg-2*B)/4;
-      I[0][r+x+1]=I[0][p+x+1]+s0;I[1][r+x+1]=I[1][p+x+1]+s1;I[2][r+x+1]=I[2][p+x+1]+s2}}
-  return {I,w,h,W}}
-function box(T,c,x0,y0,x1,y1){
-  x0=x0<0?0:x0>T.w?T.w:x0;x1=x1<0?0:x1>T.w?T.w:x1;y0=y0<0?0:y0>T.h?T.h:y0;y1=y1<0?0:y1>T.h?T.h:y1;
-  x0|=0;y0|=0;x1=Math.ceil(x1);y1=Math.ceil(y1);if(x1<=x0)x1=Math.min(T.w,x0+1),x0=Math.min(x0,x1-1);if(y1<=y0)y1=Math.min(T.h,y0+1),y0=Math.min(y0,y1-1);
-  const I=T.I[c],W=T.W,a=(x1-x0)*(y1-y0);return a>0?(I[y1*W+x1]-I[y0*W+x1]-I[y1*W+x0]+I[y0*W+x0])/a:0}
+    for(let x=0;x<w;x++){const k=o+x*ch,R=px[k],Gg=px[k+1],B=px[k+2],l=(R+Gg+B)/3;L[y*w+x]=l;
+      s0+=l;s1+=(R-Gg)/2;s2+=(R+Gg-2*B)/4;
+      const q=(r+x+1)*NC,u=(p+x+1)*NC;A[q]=A[u]+s0;A[q+1]=A[u+1]+s1;A[q+2]=A[u+2]+s2}}
+  // bordes: luz suavizada (1-2-1), Sobel, y el módulo repartido entre las dos orientaciones vecinas (sin signo)
+  const S=new Float32Array(w*h),t=new Float32Array(w*h);
+  for(let y=0;y<h;y++){const o=y*w;for(let x=0;x<w;x++)t[o+x]=(L[o+(x?x-1:0)]+2*L[o+x]+L[o+(x<w-1?x+1:x)])/4}
+  for(let y=0;y<h;y++){const o=y*w,a=(y?y-1:0)*w,b=(y<h-1?y+1:y)*w;for(let x=0;x<w;x++)S[o+x]=(t[a+x]+2*t[o+x]+t[b+x])/4}
+  const acc=new Float64Array(NB),K=NB/Math.PI;
+  for(let y=0;y<h;y++){acc.fill(0);const r=(y+1)*W,p=y*W,o=y*w,in_=y>0&&y<h-1;
+    for(let x=0;x<w;x++){
+      if(in_&&x>0&&x<w-1){const k=o+x,gx=S[k-w+1]+2*S[k+1]+S[k+w+1]-S[k-w-1]-2*S[k-1]-S[k+w-1],gy=S[k+w-1]+2*S[k+w]+S[k+w+1]-S[k-w-1]-2*S[k-w]-S[k-w+1];
+        const m=Math.sqrt(gx*gx+gy*gy);
+        if(m>0){let a=Math.atan2(gy,gx);if(a<0)a+=Math.PI;let u=a*K;if(u>=NB)u-=NB;const b0=u|0,f=u-b0;acc[b0]+=m*(1-f);acc[b0+1===NB?0:b0+1]+=m*f}}
+      const q=(r+x+1)*NC+3,u=(p+x+1)*NC+3;for(let b=0;b<NB;b++)A[q+b]=A[u+b]+acc[b]}}
+  return {A,w,h,W}}
 /* normaliza una firma: cada canal a media 0; luz a desviación 1; color con la misma escala (con suelo) */
 function norm(v,n){
   for(let c=0;c<3;c++){let m=0;for(let i=0;i<n;i++)m+=v[c*n+i];m/=n;for(let i=0;i<n;i++)v[c*n+i]-=m}
   let s=0;for(let i=0;i<n;i++)s+=v[i]*v[i];s=Math.sqrt(s/n)||1;
   for(let c=0;c<3;c++){let sc=0;for(let i=0;i<n;i++)sc+=v[c*n+i]*v[c*n+i];sc=Math.sqrt(sc/n);
     const d=c===0?s:Math.max(sc,s*0.35,6),wt=c===0?1:CW;for(let i=0;i<n;i++)v[c*n+i]*=wt/d}
-  let t=0;for(let i=0;i<v.length;i++)t+=v[i]*v[i];t=Math.sqrt(t)||1;for(let i=0;i<v.length;i++)v[i]/=t;return v}
+  let t=0;for(let i=0;i<3*n;i++)t+=v[i]*v[i];t=Math.sqrt(t)||1;for(let i=0;i<3*n;i++)v[i]/=t;return v}
+/* bordes: cada celda se divide por la energía media de su entorno 3×3 (contraste local: aguanta velos y reflejos) */
+function gnorm(v,gw,gh){const n=gw*gh,o=3*n,e=new Float32Array(n);let em=0;
+  for(let k=0;k<n;k++){let s=0;for(let b=0;b<NB;b++){const x=v[o+b*n+k];s+=x*x}e[k]=s;em+=s}
+  const eps=0.01*em/n+1e-9;
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){let s=0,m=0;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=i+a,y=j+b;if(x>=0&&y>=0&&x<gw&&y<gh){s+=e[y*gw+x];m++}}
+    const d=1/Math.sqrt(s/m+eps),k=j*gw+i;for(let b=0;b<NB;b++)v[o+b*n+k]*=d}
+  return v}
+/* resta la firma media de todas las cartas (quita lo que tienen en común: marco, caja de texto; sin esto una carta
+   lavada por el brillo se parece a cualquier carta dorada), deja color y bordes con norma 1 cada uno y reparte el peso */
+function acaba(v,gw,gh,land){const n=gw*gh,o=3*n,mu=MU&&MU[(land?'l':'p')+(n>G1[0]*G1[1]?2:1)];
+  if(mu)for(let i=0;i<v.length;i++)v[i]-=mu[i];
+  let tc=0,t=0;for(let i=0;i<o;i++)tc+=v[i]*v[i];for(let i=o;i<v.length;i++)t+=v[i]*v[i];tc=Math.sqrt(tc)||1;t=Math.sqrt(t)||1;
+  const a=Math.sqrt(1-PG)/tc,b=Math.sqrt(PG)/t;for(let i=0;i<o;i++)v[i]*=a;for(let i=o;i<v.length;i++)v[i]*=b;return v}
 /* firma de una ventana: centro (cx,cy), tamaño de la carta (ancho,alto en su propia orientación),
    giro total en radianes. La rejilla va en el sistema de la carta. */
 function sig(T,g,cx,cy,cw,chh,ang,out){
-  const gw=g[0],gh=g[1],n=gw*gh,v=out||new Float32Array(3*n),co=Math.cos(ang),si=Math.sin(ang);
+  const gw=g[0],gh=g[1],n=gw*gh,v=out||new Float32Array(NC*n),co=Math.cos(ang),si=Math.sin(ang);
+  const A=T.A,W=T.W,TW=T.w,TH=T.h;
+  let kb=Math.round(ang*NB/Math.PI)%NB;if(kb<0)kb+=NB;       // la carta girada: sus orientaciones se ven desplazadas
   const bw=cw/gw,bh=chh/gh,ac=Math.abs(co),as=Math.abs(si),hw=(bw*ac+bh*as)/2,hh=(bw*as+bh*ac)/2;
   for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const u=((i+.5)/gw-.5)*cw,w=((j+.5)/gh-.5)*chh;
     const x=cx+u*co-w*si,y=cy+u*si+w*co,k=j*gw+i;
-    v[k]=box(T,0,x-hw,y-hh,x+hw,y+hh);v[n+k]=box(T,1,x-hw,y-hh,x+hw,y+hh);v[2*n+k]=box(T,2,x-hw,y-hh,x+hw,y+hh)}
+    // media de la caja (imagen integral), todos los canales de una vez
+    let x0=x-hw,x1=x+hw,y0=y-hh,y1=y+hh;
+    x0=x0<0?0:x0>TW?TW:x0;x1=x1<0?0:x1>TW?TW:x1;y0=y0<0?0:y0>TH?TH:y0;y1=y1<0?0:y1>TH?TH:y1;
+    x0|=0;y0|=0;x1=Math.ceil(x1);y1=Math.ceil(y1);if(x1<=x0)x1=Math.min(TW,x0+1),x0=Math.min(x0,x1-1);if(y1<=y0)y1=Math.min(TH,y0+1),y0=Math.min(y0,y1-1);
+    const ar=(x1-x0)*(y1-y0),iv=ar>0?1/ar:0,i11=(y1*W+x1)*NC,i01=(y0*W+x1)*NC,i10=(y1*W+x0)*NC,i00=(y0*W+x0)*NC;
+    v[k]=(A[i11]-A[i01]-A[i10]+A[i00])*iv;v[n+k]=(A[i11+1]-A[i01+1]-A[i10+1]+A[i00+1])*iv;v[2*n+k]=(A[i11+2]-A[i01+2]-A[i10+2]+A[i00+2])*iv;
+    for(let b=0;b<NB;b++){const c=3+(b+kb)%NB;v[(3+b)*n+k]=(A[i11+c]-A[i01+c]-A[i10+c]+A[i00+c])*iv}}
   if(HP)hipass(v,gw,gh);
-  return norm(v,n)}
+  norm(v,n);gnorm(v,gw,gh);
+  return CRUDO?v:acaba(v,gw,gh,gw>gh)}
 /* resta a cada celda una parte de la media de su entorno: quita brillos y sombras suaves */
 function hipass(v,gw,gh){const n=gw*gh,t=new Float32Array(n);
   for(let c=0;c<(HPC?3:1);c++){const o=c*n;
@@ -4014,10 +4059,10 @@ const tr=g=>[g[1],g[0]];
 /* parecido robusto: descarta la fracción de celdas que más discrepan (reflejos, dedos, funda)
    y vuelve a centrar y comparar con el resto */
 function robust(q,r,n,frac){
-  const d=new Float32Array(n);for(let k=0;k<n;k++){let s=0;for(let c=0;c<3;c++){const e=q[c*n+k]-r[c*n+k];s+=e*e}d[k]=s}
+  const d=new Float32Array(n);for(let k=0;k<n;k++){let s=0;for(let c=0;c<NC;c++){const e=q[c*n+k]-r[c*n+k];s+=e*e}d[k]=s}
   const th=Float32Array.from(d).sort()[Math.floor(n*(1-frac))-1];
   let qq=0,rr=0,qr=0;
-  for(let c=0;c<3;c++){let mq=0,mr=0,m=0;for(let k=0;k<n;k++)if(d[k]<=th){mq+=q[c*n+k];mr+=r[c*n+k];m++}mq/=m;mr/=m;
+  for(let c=0;c<NC;c++){let mq=0,mr=0,m=0;for(let k=0;k<n;k++)if(d[k]<=th){mq+=q[c*n+k];mr+=r[c*n+k];m++}mq/=m;mr/=m;
     for(let k=0;k<n;k++)if(d[k]<=th){const a=q[c*n+k]-mq,b=r[c*n+k]-mr;qq+=a*a;rr+=b*b;qr+=a*b}}
   return qr/Math.sqrt(qq*rr||1)}
 
@@ -4041,7 +4086,18 @@ function refsOfSheet(S,si,names,landSet,cw,chh){const out=[];
   for(let k=0;k<100;k++){const i=si*100+k;if(i>=names.length)break;
     const r=refFrom(S.px,S.w,S.ch,(k%10)*cw,Math.floor(k/10)*chh,cw,chh,landSet.has(names[i]));r.i=i;r.n=names[i];out.push(r)}
   return out}
-function buildRefs(sheets,names,landSet,cw,chh){const refs=[];sheets.forEach((S,si)=>refs.push(...refsOfSheet(S,si,names,landSet,cw,chh)));return refs}
+/* referencias en dos tiempos: empieza() → refsOfSheet() de cada hoja → termina(refs), que calcula la firma media
+   por orientación y rejilla, la resta y deja cada firma lista para comparar */
+function empieza(){CRUDO=true;MU=null}
+function termina(refs){CRUDO=false;MU={};
+  for(const land of [false,true])for(const [q,G] of [['c',G1],['f',G2]]){const n=G[0]*G[1],m=new Float32Array(NC*n);let k=0;
+    for(const r of refs)if(r.land===land){k++;for(let i=0;i<NC*n;i++)m[i]+=r[q][i]}
+    if(k)for(let i=0;i<NC*n;i++)m[i]/=k;MU[(land?'l':'p')+(q==='c'?1:2)]=m}
+  for(const r of refs){const g1=r.land?tr(G1):G1,g2=r.land?tr(G2):G2;acaba(r.c,g1[0],g1[1],r.land);acaba(r.f,g2[0],g2[1],r.land)}
+  return refs}
+function buildRefs(sheets,names,landSet,cw,chh){const refs=[];empieza();
+  try{sheets.forEach((S,si)=>refs.push(...refsOfSheet(S,si,names,landSet,cw,chh)))}catch(e){CRUDO=false;throw e}
+  return termina(refs)}
 
 /* hipótesis de dónde está la carta. rect opcional {x,y,w,h} (recorte manual, en píxeles de la foto);
    rots: giros de base (0..3 = 0/90/180/270°) */
@@ -4065,24 +4121,25 @@ function match(img,refs,opt){
   opt=opt||{};const T=opt.T||integral(img.px,img.w,img.h,img.ch),Hs=opt.H||hyps(img.w,img.h,opt.rect,opt.rots||[0]),NT=opt.topH||3;
   // criba: firma gruesa de cada hipótesis
   const best=new Float32Array(refs.length).fill(-2),top=refs.map(()=>[]);
-  const bufP=new Float32Array(3*G1[0]*G1[1]);
+  const bufP=new Float32Array(NC*G1[0]*G1[1]);
   for(let h=0;h<Hs.length;h++){const Q=Hs[h],g=Q.land?tr(G1):G1,v=sig(T,g,Q.cx,Q.cy,Q.cw,Q.ch,Q.ang,bufP);
     for(let r=0;r<refs.length;r++){const R=refs[r];if(R.land!==Q.land)continue;const s=dot(v,R.c);
       const t=top[r];if(t.length<NT||s>t[NT-1][0]){t.push([s,h]);t.sort((a,b)=>b[0]-a[0]);if(t.length>NT)t.pop()}
       if(s>best[r])best[r]=s}}
   const order=[...best.keys()].sort((a,b)=>best[b]-best[a]).slice(0,opt.keep||KEEP);
   // afinado local con la firma fina
-  const out=[];
+  const out=[],mem=new Map();
+  const fina=(g,P)=>{const k=g[0]+'|'+P.cx.toFixed(2)+'|'+P.cy.toFixed(2)+'|'+P.cw.toFixed(2)+'|'+P.ang.toFixed(4);let v=mem.get(k);if(!v){v=sig(T,g,P.cx,P.cy,P.cw,P.ch,P.ang);mem.set(k,v)}return v};
   for(const r of order){const R=refs[r],g=R.land?tr(G2):G2;let bs=-2;
-    for(const [,h] of top[r]){let Q={...Hs[h]},cur=dot(sig(T,g,Q.cx,Q.cy,Q.cw,Q.ch,Q.ang),R.f);
+    for(const [,h] of top[r]){let Q={...Hs[h]},cur=dot(fina(g,Q),R.f);
       let step=0.06;
       for(let it=0;it<(opt.iters||3);it++){let mej=true;
         while(mej){mej=false;
           const cands=[['cx',step*Q.ch],['cx',-step*Q.ch],['cy',step*Q.ch],['cy',-step*Q.ch],['s',1+step],['s',1/(1+step)],['ang',step*0.7],['ang',-step*0.7]];
           for(const [k,d] of cands){const P={...Q};if(k==='s'){P.cw*=d;P.ch*=d}else P[k]+=d;
-            const s=dot(sig(T,g,P.cx,P.cy,P.cw,P.ch,P.ang),R.f);if(s>cur+1e-4){cur=s;Q=P;mej=true}}}
+            const s=dot(fina(g,P),R.f);if(s>cur+1e-4){cur=s;Q=P;mej=true}}}
         step/=2}
-      const rb=ROB?robust(sig(T,g,Q.cx,Q.cy,Q.cw,Q.ch,Q.ang),R.f,g[0]*g[1],ROB):cur;
+      const rb=ROB?robust(fina(g,Q),R.f,g[0]*g[1],ROB):cur;
       if(rb>bs){bs=rb;R._q=Q}}
     out.push({i:R.i,n:R.n,g:R.g,score:bs,q:R._q})}
   out.sort((a,b)=>b.score-a.score);return out}
@@ -4090,18 +4147,18 @@ function match(img,refs,opt){
 function find(img,refs,opt){
   opt=opt||{};const T=integral(img.px,img.w,img.h,img.ch);
   let r=match(img,refs,{...opt,T,rots:[0]});
-  if(!r.length||r[0].score<(opt.umbral||0.8)){const r2=match(img,refs,{...opt,T,rots:[1,2,3]});
+  if(!r.length||r[0].score<(opt.umbral||0.6)){const r2=match(img,refs,{...opt,T,rots:[1,2,3]});
     const m=new Map();[...r,...r2].forEach(x=>{const o=m.get(x.i);if(!o||x.score>o.score)m.set(x.i,x)});r=[...m.values()].sort((a,b)=>b.score-a.score)}
   return r}
 
 /* ===== modo directo: la carta se sostiene dentro del marco guía (rect, en píxeles de la imagen) =====
    Pocas hipótesis (posición ±5 %, tamaño, ±5°), cartas en vertical y misiones apaisadas o giradas. */
 function hypsMarco(rect){
-  const H=[],C=[-.05,0,.05],A=[-5,0,5].map(a=>a*Math.PI/180);
+  const H=[],C=[-.05,0,.05],A=ANG.map(a=>a*Math.PI/180);
   for(const a of A)for(const dx of C)for(const dy of C){const cx=rect.x+rect.w/2+dx*rect.w,cy=rect.y+rect.h/2+dy*rect.h;
     for(const f of [.7,.8,.9,1])H.push({land:false,cx,cy,cw:f*rect.h*ASP,ch:f*rect.h,ang:a});
     for(const f of [.8,.92,1.04])H.push({land:true,cx,cy,cw:f*rect.w,ch:f*rect.w*ASP,ang:a});
-    for(const f of [.8,.9,1])H.push({land:true,cx,cy,cw:f*rect.h,ch:f*rect.h*ASP,ang:a+Math.PI/2})}
+    for(const f of [.8,.9,1]){H.push({land:true,cx,cy,cw:f*rect.h,ch:f*rect.h*ASP,ang:a+Math.PI/2});if(DOS)H.push({land:true,cx,cy,cw:f*rect.h,ch:f*rect.h*ASP,ang:a-Math.PI/2})}}
   return H}
 function directo(img,refs,rect,opt){opt=opt||{};
   return match(img,refs,{H:hypsMarco(rect),keep:opt.keep||10,topH:opt.topH||2,iters:opt.iters||2})}
@@ -4123,33 +4180,46 @@ function grupos(refs,th){th=th||0.97;const p=refs.map((_,k)=>k),f=k=>p[k]===k?k:
   for(let a=0;a<refs.length;a++)for(let b=a+1;b<refs.length;b++){if(refs[a].land!==refs[b].land)continue;if(cod(refs[a].n)===cod(refs[b].n)||dot(refs[a].f,refs[b].f)>th)p[f(b)]=f(a)}
   refs.forEach((r,k)=>r.g=f(k));return refs}
 /* seguidor de fotogramas: da por buena una carta cuando gana N fotogramas seguidos con nota y margen
-   (frente a la mejor de otra ilustración); no la vuelve a contar hasta que sale del marco (S fotogramas sin carta clara)
+   (frente a la mejor de otra ilustración); no la vuelve a contar hasta que sale del marco: o.salida fotogramas con el
+   marco claramente vacío (mejor nota por debajo de o.vacio) o, si no está claro (un reflejo que tapa una carta foil da
+   notas medias de otras cartas durante un segundo largo), o.larga fotogramas seguidos sin verla
    o, con o.caida, hasta S fotogramas en que su nota cae esa cantidad por debajo de la que tenía al contarla (cambiar
    una carta por otra igual: la mano y el movimiento bajan la nota aunque no lleguen a dar «nada») */
-function seguidor(o){o=Object.assign({min:0.62,margen:0.05,n:3,salida:2,alta:0.9,margenAlta:0.005,caida:0},o||{});
-  let racha=-1,cnt=0,votos=new Map(),bloq=-1,bloqS=0,vacios=0;
+function seguidor(o){o=Object.assign({min:0.52,margen:0.08,n:3,salida:2,alta:0.9,margenAlta:0.005,caida:0,floja:0,vacio:2,larga:0},o||{});
+  let racha=-1,cnt=0,votos=new Map(),bloq=-1,bloqS=0,vacios=0,claros=0,flojos=0;
   return {o,paso(res){const a=res&&res[0];let b=null;if(a)for(const x of res)if(x.g!==a.g){b=x;break}
       const mg=a?(b?a.score-b.score:1):0,ok=a&&a.score>=o.min&&(mg>=o.margen||(a.score>=o.alta&&mg>=o.margenAlta));
-      if(!ok){vacios++;racha=-1;cnt=0;votos.clear();if(vacios>=o.salida)bloq=-1;return {estado:'nada',a,mg}}
-      if(a.g===bloq){if(o.caida&&a.score<bloqS-o.caida){if(++vacios>=o.salida)bloq=-1}else{vacios=0;bloqS=Math.max(bloqS,a.score)}return {estado:'misma',i:a.i,a,mg}}
-      vacios=0;
-      if(racha===a.g)cnt++;else{racha=a.g;cnt=1;votos.clear()}
+      if(!ok){
+        // o.floja: un fotograma flojo de la misma carta (un reflejo que pasa) no rompe la racha, aunque tampoco suma
+        if(o.floja&&a&&cnt>0&&racha===a.g&&a.score>=o.min-o.floja&&mg>=o.margen/2&&flojos<2){flojos++;return {estado:'viendo',i:a.i,prog:cnt/o.n,a,mg}}
+        // la carta ya contada sigue delante aunque un reflejo le baje la nota o ponga otra por delante por poco:
+        // mientras siga entre las candidatas, cerca de la primera, no se suelta (se soltaría y se contaría otra vez)
+        if(bloq>=0&&a){let x=null;for(const y of res)if(y.g===bloq){x=y;break}
+          if(x&&x.score>=o.min-0.12&&x.score>=a.score-0.08){vacios=0;claros=0;racha=-1;cnt=0;flojos=0;votos.clear();return {estado:'misma',i:x.i,a,mg}}}
+        vacios++;if(!a||a.score<o.vacio)claros++;racha=-1;cnt=0;flojos=0;votos.clear();
+        if(claros>=o.salida||vacios>=(o.larga||o.salida))bloq=-1;return {estado:'nada',a,mg}}
+      if(a.g===bloq){if(o.caida&&a.score<bloqS-o.caida){if(++vacios>=o.salida)bloq=-1}else{vacios=0;claros=0;bloqS=Math.max(bloqS,a.score)}return {estado:'misma',i:a.i,a,mg}}
+      vacios=0;claros=0;
+      if(racha===a.g)cnt++;else{racha=a.g;cnt=1;flojos=0;votos.clear()}
       votos.set(a.i,(votos.get(a.i)||0)+a.score);
-      if(cnt>=o.n){let bi=a.i,bv=-1;votos.forEach((v,k)=>{if(v>bv){bv=v;bi=k}});bloq=a.g;bloqS=a.score;racha=-1;cnt=0;votos.clear();return {estado:'nueva',i:bi,g:a.g,a,mg}}
+      if(cnt>=o.n){let bi=a.i,bv=-1;votos.forEach((v,k)=>{if(v>bv){bv=v;bi=k}});bloq=a.g;bloqS=a.score;racha=-1;cnt=0;flojos=0;votos.clear();return {estado:'nueva',i:bi,g:a.g,a,mg}}
       return {estado:'viendo',i:a.i,prog:cnt/o.n,a,mg}},
-    soltar(){bloq=-1;racha=-1;cnt=0;votos.clear()}}}
+    soltar(){bloq=-1;racha=-1;cnt=0;flojos=0;votos.clear()},
+    fijar(g,s){bloq=g;bloqS=s||0;vacios=0;claros=0;racha=-1;cnt=0;flojos=0;votos.clear()}}}   // la carta se ha contado a mano: no volver a contarla
 /* firmas precalculadas: int8 con escala por vector. pack → {meta, buf}; unpack(meta, ArrayBuffer) → refs */
 function pack(refs){const nc=refs[0].c.length,nf=refs[0].f.length,buf=new Int8Array(refs.length*(nc+nf)),esc=[];
   refs.forEach((r,k)=>{[r.c,r.f].forEach((v,j)=>{let m=0;for(let i=0;i<v.length;i++)m=Math.max(m,Math.abs(v[i]));const s=m/127||1;esc.push(+s.toPrecision(6));
     const o=k*(nc+nf)+(j?nc:0);for(let i=0;i<v.length;i++)buf[o+i]=Math.round(v[i]/s)})});
-  return {meta:{v:1,nc,nf,n:refs.map(r=>r.n),land:refs.map(r=>r.land?1:0),g:refs.map(r=>r.g),esc},buf}}
+  const mu={};if(MU)for(const k in MU)mu[k]=Array.from(MU[k],x=>+x.toFixed(4));
+  return {meta:{v:2,nb:NB,pg:PG,nc,nf,n:refs.map(r=>r.n),land:refs.map(r=>r.land?1:0),g:refs.map(r=>r.g),esc,mu},buf}}
 function unpack(meta,ab){const b=new Int8Array(ab),nc=meta.nc,nf=meta.nf,refs=[];
-  if(b.length!==meta.n.length*(nc+nf))throw new Error('firmas: tamaño inesperado');
+  if(meta.v!==2||meta.nb!==NB||b.length!==meta.n.length*(nc+nf))throw new Error('firmas: versión o tamaño inesperado');
+  MU={};for(const k in meta.mu)MU[k]=Float32Array.from(meta.mu[k]);PG=meta.pg;
   for(let k=0;k<meta.n.length;k++){const o=k*(nc+nf),c=new Float32Array(nc),f=new Float32Array(nf),s1=meta.esc[2*k],s2=meta.esc[2*k+1];
     for(let i=0;i<nc;i++)c[i]=b[o+i]*s1;for(let i=0;i<nf;i++)f[i]=b[o+nc+i]*s2;
     refs.push({i:k,n:meta.n[k],land:!!meta.land[k],g:meta.g[k],c,f})}
   return refs}
-const api={refsOfSheet,hypsMarco,directo,recortar,zona,grupos,seguidor,pack,unpack,ALTO,set:o=>{if(o.rob!=null)ROB=o.rob;if(o.keep!=null)KEEP=o.keep;if(o.hp!=null)HP=o.hp;if(o.hpc!=null)HPC=o.hpc;if(o.rhp!=null)R_HP=o.rhp},buildRefs,match,find,integral,sig,G1,G2};
+const api={refsOfSheet,empieza,termina,hypsMarco,directo,recortar,zona,grupos,seguidor,pack,unpack,ALTO,set:o=>{if(o.rob!=null)ROB=o.rob;if(o.keep!=null)KEEP=o.keep;if(o.hp!=null)HP=o.hp;if(o.hpc!=null)HPC=o.hpc;if(o.rhp!=null)R_HP=o.rhp;if(o.pg!=null)PG=o.pg;if(o.ang)ANG=o.ang;if(o.dos!=null)DOS=o.dos},buildRefs,match,find,integral,sig,G1,G2};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 return api})();
 
@@ -4291,7 +4361,7 @@ async function hojaPx(i){
   const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bm,0,0);if(bm.close)bm.close();
   return {px:cx.getImageData(0,0,w,h).data,w,h,ch:4}}   // lanza SecurityError si la imagen no se puede leer
 async function firmasBin(){
-  const r=await fetch('img/firmas.bin');if(!r.ok)throw new Error('sin firmas.bin ('+r.status+')');
+  const r=await fetch('img/firmas.bin?v=2');if(!r.ok)throw new Error('sin firmas.bin ('+r.status+')');
   const ab=await r.arrayBuffer(),hl=new DataView(ab).getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl)));
   if(!meta.n||meta.n.length!==TH.names.length||meta.n.some((n,k)=>n!==TH.names[k]))throw new Error('firmas.bin no corresponde a estas cartas');
   return {meta,buf:ab.slice(4+hl)}}
@@ -4300,9 +4370,9 @@ function firmas(){if(REFS)return REFS;
   REFS=(async()=>{
     try{BIN=await firmasBin();const out=VREC.unpack(BIN.meta,BIN.buf.slice(0));FIRMAS_DE='bin';REFS_OK=out;return out}
     catch(e){BIN=null;if(window.console)console.info('Valoraciones: firmas desde las miniaturas ('+(e&&e.message||e)+')')}
-    const out=[];
+    const out=[];VREC.empieza();
     for(let s=0;s*100<TH.names.length;s++){const S0=await hojaPx(s);out.push(...VREC.refsOfSheet(S0,s,TH.names,THLAND,Math.round(S0.w/10),Math.round(S0.h/10)));await new Promise(r=>setTimeout(r,0))}
-    VREC.grupos(out);FIRMAS_DE='hojas';REFS_OK=out;return out})();
+    VREC.termina(out);VREC.grupos(out);FIRMAS_DE='hojas';REFS_OK=out;return out})();
   REFS.catch(e=>{REFS_ERR=e;render()});return REFS}
 
 /* ---------------- motor en un worker (con plan B en el hilo principal) ---------------- */
@@ -4362,11 +4432,13 @@ function htmlDirecto(){return `<div class="va-dir" id="va-dir" role="dialog" ari
     <button type="button" class="va-d-b" id="va-dson" data-vx="d-son" aria-pressed="true">Sonido</button></div>
   <div class="va-d-ult" id="va-dult" hidden></div>
   <p class="va-d-pista" id="va-dpista">Pon una carta dentro del marco</p>
+  <div class="va-d-cand" id="va-dcand" hidden></div>
   <div class="va-d-diag" id="va-ddiag"></div>
   <div class="va-d-mandos"><button type="button" class="va-d-b" id="va-dluz" data-vx="d-luz" hidden>Linterna</button><button type="button" class="va-d-b" id="va-dcam" data-vx="d-cam" hidden>Cambiar cámara</button><button type="button" class="va-d-b pri" data-vx="d-fin">Terminar y revisar</button></div>
   <div class="va-d-pausa" id="va-dpausa" hidden><div><p id="va-dpausat">Cámara en pausa.</p><button type="button" class="btn" data-vx="d-rean">Reanudar</button></div></div></div>`}
 function colocarMarco(){const d=$v('va-dir');if(!d||d.hidden)return;const r=d.getBoundingClientRect(),m=marcoEn(r.width,r.height),el=$v('va-dmarco');
-  el.style.left=m.x+'px';el.style.top=m.y+'px';el.style.width=m.w+'px';el.style.height=m.h+'px';$v('va-dpista').style.top=(m.y+m.h+10)+'px'}
+  el.style.left=m.x+'px';el.style.top=m.y+'px';el.style.width=m.w+'px';el.style.height=m.h+'px';const ct=Math.min(m.y+m.h+34,r.height-122);   // en pantallas bajas, las candidatas no pisan «Terminar y revisar»
+  $v('va-dpista').style.top=Math.min(m.y+m.h+8,ct-26)+'px';$v('va-dcand').style.top=ct+'px';$v('va-ddiag').style.top=Math.max(0,m.y-17)+'px'}
 async function abrirDirecto(){
   if(!camaraPosible()){DIR.bloq='La cámara en directo no está disponible aquí. Usa «Hacer foto» o «Pasar un mazo en vídeo».';render();return}
   if(!$v('va-dir'))document.body.insertAdjacentHTML('beforeend',htmlDirecto());
@@ -4378,8 +4450,11 @@ async function abrirDirecto(){
   try{await encender()}catch(e){cerrarDirecto(true);
     if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))DIR.bloq='La cámara en directo no está disponible: '+(ERRCAM[e.name])+' Mientras, puedes usar «Hacer foto» o «Pasar un mazo en vídeo».';
     else toast(ERRCAM[e&&e.name]||'No se ha podido abrir la cámara');render();return}
-  DIR.seg=VREC.seguidor({min:0.76,margen:0.06,n:3,salida:2,caida:0.12});   // caida: cambiar una carta por otra igual sin dejar el marco vacío
-  DIR.ms=[];DIR.on=true;pintaDirecto();
+  // umbrales del motor v2 (MEDIDA.md); floja: un reflejo no rompe la racha. Sin «caida»: con cartas foil el reflejo baja la nota
+  // de la carta ya contada y la contaba dos veces; para otra copia igual, apartar la carta un momento o pulsar +1
+  // vacio/larga: la carta contada se suelta con 2 fotogramas de marco claramente vacío o, si no está claro, tras ~2,5 s sin verla
+  DIR.seg=VREC.seguidor({min:0.52,margen:0.08,n:3,salida:2,floja:0.07,vacio:0.46,larga:16});
+  DIR.ms=[];DIR.dn=0;DIR.dk='';DIR.man=null;$v('va-dcand').hidden=true;DIR.on=true;pintaDirecto();
   motor().catch(()=>{});arrancar()}
 function arrancar(){clearTimeout(DIR.tm);DIR.vuelta=(DIR.vuelta||0)+1;DIR.fallos=0;bucle(DIR.vuelta)}
 async function encender(){apagar();
@@ -4410,21 +4485,46 @@ async function vuelta(v){const V=DIR.v;
     DIR.ms.push(r.ms);if(DIR.ms.length>20)DIR.ms.shift();
     const med=DIR.med=DIR.ms.slice().sort((a,b)=>a-b)[DIR.ms.length>>1],lento=med>220;
     // móvil lento: 2 fotogramas seguidos con nota y margen más exigentes, para no pasar de ~1 s (MEDIDA.md)
-    DIR.seg.o.n=lento?2:3;DIR.seg.o.min=lento?0.78:0.76;DIR.seg.o.margen=lento?0.08:0.06;
-    $v('va-ddiag').textContent=Math.round(med)+' ms por fotograma'+(MT.roto?' · motor en la página':'');
-    procesar(DIR.seg.paso(r.top))}
+    DIR.seg.o.n=lento?2:3;DIR.seg.o.min=lento?0.55:0.52;DIR.seg.o.margen=lento?0.10:0.08;DIR.seg.o.larga=Math.max(5,Math.round(2500/Math.max(140,med)));
+    const e=DIR.seg.paso(r.top),a=e.a;
+    // diagnóstico a la vista: qué ve el motor (mejor candidata, nota y ventaja sobre la siguiente) y lo que tarda
+    $v('va-ddiag').textContent=Math.round(med)+' ms'+(a?' · '+TH.names[a.i]+' '+a.score.toFixed(2).replace('.',',')+' (+'+Math.max(0,Math.min(1,e.mg)).toFixed(2).replace('.',',')+')':'')+(MT.roto?' · motor en la página':'');
+    procesar(e,r.top)}
   else if(REFS_ERR){pausar('El reconocimiento no funciona en este navegador. Búscala a mano.')}}
-function procesar(e){const mk=$v('va-dmarco'),pista=$v('va-dpista');
-  if(e.estado==='nueva'){const ent=indice()[e.i];if(!ent)return;const a=est().abierta,x=itemDe(ent,'directo');
-    const o=a.items.find(y=>y.via==='directo'&&y.n===x.n&&y.im===x.im&&y.fuente==='mercado');
-    if(o){o.q=Math.min(999,o.q+1);DIR.ultima=o.id}else{a.items.unshift(x);DIR.ultima=x.id}
-    if(!guardaAbierta(a))throw new Error('no se ha podido guardar la carta');
-    mk.className='va-d-marco ok';clearTimeout(DIR.okTm);DIR.okTm=setTimeout(()=>mk.className='va-d-marco',700);$v('va-dprog').style.width='0';
-    pitar();if(navigator.vibrate)try{navigator.vibrate(60)}catch(_){}
-    pista.textContent='Hecho. Pasa a la siguiente';try{pintaDirecto()}catch(err){console.warn('valoraciones: pintar el directo',err)}return}
+/* suma una carta a la sesión desde el escáner: la ha reconocido el motor o se ha tocado entre las candidatas */
+function contarDirecto(i,g,aMano){const mk=$v('va-dmarco'),ent=indice()[i];if(!ent)return;const a=est().abierta,x=itemDe(ent,'directo');
+  const o=a.items.find(y=>y.via==='directo'&&y.n===x.n&&y.im===x.im&&y.fuente==='mercado');
+  if(o){o.q=Math.min(999,o.q+1);DIR.ultima=o.id}else{a.items.unshift(x);DIR.ultima=x.id}
+  if(!guardaAbierta(a))throw new Error('no se ha podido guardar la carta');
+  if(aMano){DIR.man={g,t:performance.now()};if(DIR.seg)DIR.seg.fijar(g)}
+  DIR.dn=0;DIR.dk='';$v('va-dcand').hidden=true;
+  mk.className='va-d-marco ok';clearTimeout(DIR.okTm);DIR.okTm=setTimeout(()=>mk.className='va-d-marco',700);$v('va-dprog').style.width='0';
+  pitar();if(navigator.vibrate)try{navigator.vibrate(60)}catch(_){}
+  $v('va-dpista').textContent='Hecho. Pasa a la siguiente';try{pintaDirecto()}catch(err){console.warn('valoraciones: pintar el directo',err)}}
+/* cuando el motor ve una carta pero no llega a estar seguro (foil, reflejo, funda), enseña sus 3 mejores candidatas
+   para contarla con un toque. Aparecen tras ~4 fotogramas seguidos de duda (nota ≥ 0,42 y ventaja ≥ 0,045: en las
+   pruebas, 3 % de los fotogramas sin carta) y no cambian más de una vez por segundo. */
+function dudas(e,top){const c=$v('va-dcand'),a=e.a,ahora=performance.now();if(!c)return false;
+  if(e.estado==='nueva'||e.estado==='misma'||(DIR.man&&a&&a.g===DIR.man.g))DIR.dn=0;   // la que se acaba de contar a mano no se vuelve a ofrecer
+  else if(e.estado==='nada')DIR.dn=a&&a.score>=0.42&&e.mg>=0.045?Math.min(8,(DIR.dn||0)+1):Math.max(0,(DIR.dn||0)-2);   // con la mesa vacía la ventaja no pasa de 0,02-0,03
+  if((DIR.dn||0)<4){if(!c.hidden&&!DIR.dn){c.hidden=true;DIR.dk=''}return !c.hidden}
+  const gs=[],L=[];for(const x of top||[]){if(gs.indexOf(x.g)>=0||x.score<0.33)continue;gs.push(x.g);L.push(x);if(L.length===3)break}
+  if(!L.length)return !c.hidden;
+  const k=L.map(x=>x.i).join(',');if(k===DIR.dk||(!c.hidden&&ahora-(DIR.dt||0)<1000))return !c.hidden;
+  DIR.dk=k;DIR.dt=ahora;const I=indice();
+  c.innerHTML=L.map(x=>{const en=I[x.i];return en?`<button type="button" class="va-d-c" data-vx="d-cand" data-vi="${x.i},${x.g}">${th(en.im,'sm')}<span><b>${E(en.title)}</b><i>${E(en.code||en.im)}${en.ver?' · '+E(en.ver):''}</i></span></button>`:''}).join('');
+  c.hidden=false;return true}
+function procesar(e,top){const mk=$v('va-dmarco'),pista=$v('va-dpista');
+  // contada a mano hace un momento: mientras siga delante, no se vuelve a contar sola
+  if(DIR.man){const t=performance.now();if(e.a&&e.a.g===DIR.man.g)DIR.man.t=t;else if(t-DIR.man.t>3000)DIR.man=null}
+  if(e.estado==='nueva'&&DIR.man&&e.g===DIR.man.g)e={estado:'misma',i:e.i,a:e.a,mg:e.mg};
+  if(e.estado==='nueva'){contarDirecto(e.i,e.g,false);return}
+  const duda=dudas(e,top),deMano=!!(DIR.man&&e.a&&e.a.g===DIR.man.g);
+  // ve algo con pinta de carta pero no la distingue (reflejo fuerte, muy lejos): tras ~3 s, una pista útil en vez de «Siguiente carta»
+  DIR.nv=e.estado==='nada'&&e.a&&e.a.score>=0.5?(DIR.nv||0)+1:0;
   if(mk.className!=='va-d-marco ok')mk.className=e.estado==='viendo'?'va-d-marco viendo':'va-d-marco';
   $v('va-dprog').style.width=e.estado==='viendo'?Math.round(e.prog*100)+'%':'0';
-  pista.textContent=e.estado==='viendo'?'Reconociendo…':e.estado==='misma'?'Contada. Retira la carta o pulsa +1 si tienes otra igual':(est().abierta.items.length?'Siguiente carta':'Pon una carta dentro del marco')}
+  pista.textContent=e.estado==='viendo'?'Reconociendo…':e.estado==='misma'||deMano?'Contada. Retira la carta o pulsa +1 si tienes otra igual':duda?'No la tengo clara. ¿Es una de estas?':DIR.nv>=20?'No la distingo: inclínala para quitar el reflejo o acércala. Si no sale, termina y búscala por nombre':(est().abierta.items.length?'Siguiente carta':'Pon una carta dentro del marco')}
 function pitar(){if(!sonidoOn()||!DIR.ac)return;try{const o=DIR.ac.createOscillator(),g=DIR.ac.createGain(),t=DIR.ac.currentTime;
   o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
   o.connect(g).connect(DIR.ac.destination);o.start(t);o.stop(t+0.13)}catch(_){}}
@@ -4448,7 +4548,7 @@ async function nuevoVideo(file){
     await motor().catch(()=>false);if(!REFS_OK)throw new Error('reconocimiento');
     const dur=isFinite(v.duration)?v.duration:0;if(!dur)throw new Error('duración');
     const vw=v.videoWidth,vh=v.videoHeight,m=marcoEn(vw,vh),Z=VREC.zona(vw,vh,m),cv=document.createElement('canvas');cv.width=Z.ow;cv.height=Z.oh;
-    const cx=cv.getContext('2d',{willReadFrequently:true}),seg=VREC.seguidor({min:0.78,margen:0.08,n:2,salida:2}),PASO=0.3;
+    const cx=cv.getContext('2d',{willReadFrequently:true}),seg=VREC.seguidor({min:0.55,margen:0.10,n:2,salida:2,vacio:0.46,larga:6}),PASO=0.3;
     for(let t=0.05;t<dur&&!VID.cancel;t+=PASO){
       await new Promise(ok=>{const f=()=>{v.removeEventListener('seeked',f);ok()};v.addEventListener('seeked',f);v.currentTime=Math.min(t,dur-0.01);setTimeout(f,3000)});
       cx.drawImage(v,Z.x0,Z.y0,Z.cw,Z.chh,0,0,Z.ow,Z.oh);
@@ -4506,7 +4606,7 @@ async function reconocer(rect){
   const I=indice();SC.res=r.slice(0,6).map(x=>({e:I[x.i],g:x.g,score:x.score,q:x.q,W:P.c.width,H:P.c.height}));
   // si está clara (nota alta y lejos de cualquier otra carta), directa a su ficha con las impresiones
   const b=SC.res[0],otra=SC.res.find(x=>x.g!==(b&&b.g));
-  if(b&&b.score>=0.85&&(!otra||b.score-otra.score>=0.05)){elegir(b.e,true);return}
+  if(b&&b.score>=0.62&&(!otra||b.score-otra.score>=0.12)){elegir(b.e,true);return}
   SC.fase='resultados';render()}
 function irEscaner(){const el=$v('va-scan');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function abrirArchivo(id){const i=$v(id);if(i){i.value='';i.click()}}
@@ -4565,8 +4665,8 @@ function escaner(){
   else if(SC.fase==='manual'){h=`<div class="row"><b class="grow">Buscar una carta a mano</b><button type="button" class="btn ghost sm" data-vx="reset">Cerrar</button></div>`}
   const busca=['buscando','confirmar','video'].indexOf(SC.fase)<0?buscador():'';
   return `<div class="panel stack va-scan" id="va-scan">${h}${busca}</div>`}
-function candidatos(list){return `<div class="va-cands">${list.map((x,k)=>{const e=x.e||x;const pc=x.score!=null?Math.max(0,Math.round(x.score*100)):null;
-    return `<button type="button" class="va-cand${k===0&&x.score!=null&&x.score>=.8?' best':''}" data-vx="elegir" data-vi="${e.i}">${th(e.im,'lg')}<span class="va-cn"><b>${E(e.title)}</b><span class="tiny">${E(e.ver)}</span><span class="tiny muted">${E(e.code||e.im)}${e.label?' · '+E(e.label):''}</span>${pc!=null?`<span class="pill ${pc>=85?'ok':pc>=70?'warn':'line'}">parecido ${pc} %</span>`:''}</span></button>`}).join('')}</div>`}
+function candidatos(list){return `<div class="va-cands">${list.map((x,k)=>{const e=x.e||x;const pc=x.score!=null?Math.max(0,Math.min(100,Math.round(x.score/0.9*100))):null;   // 0,9 de nota = carta nítida y sin reflejos
+    return `<button type="button" class="va-cand${k===0&&x.score!=null&&x.score>=.6?' best':''}" data-vx="elegir" data-vi="${e.i}">${th(e.im,'lg')}<span class="va-cn"><b>${E(e.title)}</b><span class="tiny">${E(e.ver)}</span><span class="tiny muted">${E(e.code||e.im)}${e.label?' · '+E(e.label):''}</span>${pc!=null?`<span class="pill ${pc>=67?'ok':pc>=50?'warn':'line'}">parecido ${pc} %</span>`:''}</span></button>`}).join('')}</div>`}
 function resultados(){
   let h=`<div class="va-photo" id="va-photo"></div>
     <div class="row va-tools"><button type="button" class="btn sec sm" data-vx="girar">${ic('rotate')} Girar 90°</button><button type="button" class="btn sec sm" data-vx="recorte">${SC.recorte?'Quitar el recuadro':'Recortar a mano'}</button>
@@ -4574,10 +4674,10 @@ function resultados(){
       <button type="button" class="btn ghost sm" data-vx="cam">Otra foto</button></div>
     ${SC.recorte?`<p class="tiny muted" style="margin:0">Arrastra el recuadro hasta la carta y ajusta su tamaño con la esquina. Luego pulsa «Buscar en el recuadro».</p>`:''}`;
   if(REFS_ERR)h+=`<div class="note warn">El reconocimiento por imagen no funciona en este navegador (no deja leer las imágenes de la app). Búscala por nombre o número aquí abajo.</div>`;
-  if(SC.res.length){const b=SC.res[0],seg=SC.res.find(x=>x.g!==b.g),dud=b.score<.7,mar=seg?b.score-seg.score:1;
+  if(SC.res.length){const b=SC.res[0],seg=SC.res.find(x=>x.g!==b.g),dud=b.score<.5,mar=seg?b.score-seg.score:1;
     h+=`<div class="stack" style="gap:8px"><div class="row"><b class="grow">${dud?'No lo tengo claro: ¿es alguna de estas?':'¿Es esta? Toca la buena para valorarla'}</b><span class="tiny muted">${SC.tms} ms</span></div>
       ${candidatos(SC.res)}
-      ${dud?`<p class="small muted" style="margin:0">Parecido bajo. Prueba a recortar a mano, a girar la foto o a hacerla con la carta más grande y sin reflejos.</p>`:mar<.04?`<p class="tiny muted" style="margin:0">Hay varias muy parecidas (por ejemplo, la misma ilustración en otra rareza): fíjate bien antes de elegir.</p>`:''}</div>`}
+      ${dud?`<p class="small muted" style="margin:0">Parecido bajo. Prueba a recortar a mano, a girar la foto o a hacerla con la carta más grande y sin reflejos.</p>`:mar<.06?`<p class="tiny muted" style="margin:0">Hay varias muy parecidas (por ejemplo, la misma ilustración en otra rareza): fíjate bien antes de elegir.</p>`:''}</div>`}
   return h}
 function buscador(){const r=SC.q?buscar(SC.q,24):[];
   return `<div class="stack" style="gap:8px"><label class="small" for="va-q"><b>${VID.corrige!=null?'Busca la carta correcta':'¿No sale? Búscala'}</b> por nombre, subtítulo o número</label>
@@ -4821,6 +4921,7 @@ function accion(a,v){
     case 'd-salir':case 'd-fin':cerrarDirecto();ponTab('sesion');render();setTimeout(()=>{const s=$v('va-bar');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},50);break;
     case 'd-son':try{localStorage.setItem(K.son,sonidoOn()?'0':'1')}catch(_){}pintaDirecto();break;
     case 'd-desh':deshacer();break;
+    case 'd-cand':{const p=String(v).split(',').map(Number);try{contarDirecto(p[0],p[1],true)}catch(err){toast('No se ha podido guardar la carta')}break}
     case 'd-mas':masUna();break;
     case 'd-rean':reanudar();break;
     case 'd-cam':DIR.cara=DIR.cara==='environment'?'user':'environment';encender().then(()=>DIR.seg&&DIR.seg.soltar()).catch(e=>pausar(ERRCAM[e&&e.name]||'No se ha podido cambiar de cámara.'));break;

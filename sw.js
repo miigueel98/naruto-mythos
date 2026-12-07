@@ -4,9 +4,9 @@
    - El SDK de Firebase (gstatic, direcciones con versión) se guarda la primera vez.
    - Nada más se toca: ni Firestore, ni el inicio de sesión, ni peticiones que no sean GET.
    Al cambiar firmas.bin o este archivo, subir V. */
-const V = 'nm-v1';
+const V = 'nm-v2';
 const ORIGEN = self.location.origin;
-const BASICO = ['./', 'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-180.png', 'iconos/favicon.svg', 'img/firmas.bin'];
+const BASICO = ['./', 'manifest.webmanifest', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/icono-180.png', 'iconos/favicon.svg', 'img/firmas.bin?v=2'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
