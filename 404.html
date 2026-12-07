@@ -10,8 +10,8 @@
 /* Enlace mal copiado (una coma, unos asteriscos o una mayúscula de más): llevar a la página buena. */
 (function(){
   var base='/naruto-mythos/',p=decodeURIComponent(location.pathname).toLowerCase();
-  var dest=p.indexOf('camara')>=0?base+'camara.html':p.indexOf('escaner')>=0?base+'escaner.html':base;
-  if(location.pathname!==dest)location.replace(dest);
+  var dest=p.indexOf('camara')>=0?base+'camara.html':p.indexOf('escaner')>=0?base+'#valorar':base;
+  if(location.pathname!==dest.split('#')[0]||dest.indexOf('#')>=0)location.replace(dest);
 })();
 </script>
 <style>
