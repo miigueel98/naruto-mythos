@@ -62,7 +62,32 @@ html[data-layout="m"] .nv{flex:0 0 80%;scroll-snap-align:start}
 #in-mazos{min-width:0}
 html[data-layout="m"] .cd{grid-template-columns:104px minmax(0,1fr)}
 html[data-layout="m"] .cd-i img{width:104px}
-.hc-s .fan{padding-bottom:18px}</style><!--/PORTADA:HEAD--><!--INSTALAR:HEAD--><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Naruto Mythos"><meta name="application-name" content="Naruto Mythos"><link rel="apple-touch-icon" sizes="180x180" href="iconos/icono-180.png"><style>.inst{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line2,#374677);border-radius:var(--r,14px);background:linear-gradient(135deg,rgba(255,143,43,.16),rgba(69,202,255,.06)),var(--surface,#141b2f)}
+.hc-s .fan{padding-bottom:18px}
+
+/* ---------- el mercado se mueve + carta, mazo y ranking ---------- */
+#v-inicio .in-fuera{display:none!important}
+#in-mov{min-width:0}
+.in-mov-s{margin:2px 0 8px}
+#in-mov .strip{min-height:132px;margin-top:4px}
+#in-mov-p{margin:2px 0 0}
+.in-trio{display:grid;gap:14px}
+html[data-layout="pc"]:not([data-narrow]) .in-trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tp{display:grid;gap:10px;align-content:start;min-width:0;padding:14px;border:1px solid var(--line,#242e4d);border-radius:var(--r,14px);background:var(--grano,none),var(--surface,#141b2f)}
+.tp-c{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center}
+.tp-c img{display:block;width:96px;height:auto;aspect-ratio:63/88;object-fit:cover;border-radius:7px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.tp-t{display:grid;gap:3px;justify-items:start;min-width:0}
+.tp-t>b{font-family:var(--f-display,inherit);font-weight:400;font-size:var(--fs-md,1rem);line-height:1.2}
+.tp-t .btn{margin-top:4px}
+.tp-n{font-size:var(--fs-sm,.8125rem);color:var(--muted,#a6b0d2)}
+.tp-n b{color:var(--gold,#ffd166)}
+.rk{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.rk li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:var(--fs-sm,.8125rem)}
+.rk-n{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:var(--surface2,#1b2440);font-family:var(--f-display,inherit);font-size:.8rem}
+.rk li:first-child .rk-n{background:var(--gold,#ffd166);color:#1b0c00}
+.rk li b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk li>span:last-child{color:var(--muted,#a6b0d2);font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-layout="m"] .in-trio{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:thin}
+html[data-layout="m"] .in-trio .tp{flex:0 0 86%;scroll-snap-align:start}</style><!--/PORTADA:HEAD--><!--INSTALAR:HEAD--><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Naruto Mythos"><meta name="application-name" content="Naruto Mythos"><link rel="apple-touch-icon" sizes="180x180" href="iconos/icono-180.png"><style>.inst{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line2,#374677);border-radius:var(--r,14px);background:linear-gradient(135deg,rgba(255,143,43,.16),rgba(69,202,255,.06)),var(--surface,#141b2f)}
 .inst img{width:52px;height:52px;border-radius:12px;flex:none;display:block}
 .inst-t{flex:1;min-width:0}
 .inst-t b{display:block;font-family:var(--f-display,inherit);font-size:var(--fs-md,1rem);color:var(--text,#f2f4fb)}
@@ -6326,7 +6351,7 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </script>
 <!--ESTILO:FIN-->
-<!--PORTADA:JS--><script>/* Portada (Inicio nuevo) y cabecera que no se pisa. Va después de estilo_app.py.
+<!--PORTADA:JS--><script>window.NM_RANK={"fecha": "2026-11-25", "fuente": "narutomythosgame.com (ranking clasificatorio público)", "top": [{"rank": 1, "name": "MAKS2554", "w": 2604, "l": 767, "wr": 77, "elo": 6222}, {"rank": 2, "name": "Gblack", "w": 2315, "l": 1074, "wr": 68, "elo": 7062}, {"rank": 3, "name": "Mister_Mrozikk", "w": 1362, "l": 283, "wr": 83, "elo": 5368}, {"rank": 4, "name": "zabuza_pipa", "w": 742, "l": 166, "wr": 82, "elo": 5119}, {"rank": 5, "name": "JJPasak", "w": 704, "l": 193, "wr": 78, "elo": 5118}, {"rank": 6, "name": "Willynho", "w": 914, "l": 295, "wr": 76, "elo": 4952}, {"rank": 7, "name": "TyRakXe", "w": 760, "l": 178, "wr": 81, "elo": 4897}, {"rank": 8, "name": "Legacy", "w": 834, "l": 266, "wr": 76, "elo": 4797}, {"rank": 9, "name": "DashTidus", "w": 1394, "l": 452, "wr": 76, "elo": 4783}, {"rank": 10, "name": "MrStachu2012", "w": 664, "l": 187, "wr": 78, "elo": 4599}]};/* Portada (Inicio nuevo) y cabecera que no se pisa. Va después de estilo_app.py.
    - Cabecera: en formato PC con menos de 1040 px el menú baja a una segunda fila (modo «narrow» del diseño).
    - Inicio: bienvenida rotativa en vez del titular fijo, sin la rejilla de accesos (ya están en el menú),
      novedades en tarjetas, carta del día y mazos con ilustración que cambian cada día.
@@ -6464,6 +6489,76 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
     return out.join('');
   }
 
+  /* ---------- el mercado se mueve (datos que ya calcula la app: NC, END, VAL) ---------- */
+  var MOV = null, movTab = 'sube';
+  function movDatos() {
+    if (MOV) return MOV;
+    var m30 = {};
+    NC.forEach(function (r) { var n = 0; (r.S || []).forEach(function (s) { if (s[0] > END - 30) n++; }); if (n) m30[r.n] = n; });
+    MOV = {
+      sube: NC.filter(function (r) { return r.tr === 'sube'; }).sort(function (a, b) { return b.pc - a.pc; }).slice(0, 12),
+      baja: NC.filter(function (r) { return r.tr === 'baja'; }).sort(function (a, b) { return a.pc - b.pc; }).slice(0, 12),
+      mes: NC.filter(function (r) { return m30[r.n]; }).sort(function (a, b) { return m30[b.n] - m30[a.n]; }).slice(0, 12),
+      cara: NC.filter(function (r) { return r.p != null && r.vt >= 3; }).sort(function (a, b) { return b.p - a.p; }).slice(0, 12),
+      m30: m30
+    };
+    return MOV;
+  }
+  function movTxt() {
+    return {
+      sube: ['Suben', 'Precio mediano de los últimos 60 días frente a los 60 anteriores.'],
+      baja: ['Bajan', 'Precio mediano de los últimos 60 días frente a los 60 anteriores.'],
+      mes: ['Lo más vendido del mes', 'Ventas registradas del ' + fmtDay(END - 30) + ' al ' + fmtDay(END) + '.'],
+      cara: ['Las más caras', 'Con tres ventas o más.'],
+      nota: ['Nota S para jugar', 'Las cartas con la nota más alta del estudio para suizo a una partida.']
+    };
+  }
+  function movPinta() {
+    var c = $('in-mov-l'), p = $('in-mov-p'); if (!c) return;
+    var D = movDatos(), h = '';
+    if (movTab === 'nota') h = Object.keys(VAL).filter(function (k) { return VAL[k].nota === 'S' && DBMAP.has(k); }).map(function (k) {
+      var x = DBMAP.get(k);
+      return '<button type="button" class="mcar" data-carta="' + esc(k) + '">' + th(thName(x), '') + '<b>' + esc(x.title) + '</b><span>' + esc(x.version || '') + '</span><span class="p">Nota S</span><span>' + esc(VAL[k].papel || '') + '</span></button>';
+    }).join('');
+    else h = D[movTab].map(function (r) {
+      return mcar(r, movTab === 'sube' ? '<span class="up">▲ +' + r.pc + '%</span>' : movTab === 'baja' ? '<span class="down">▼ ' + r.pc + '%</span>' : movTab === 'mes' ? D.m30[r.n] + ' ventas en 30 días' : r.vt + ' ventas');
+    }).join('');
+    c.innerHTML = h || '<p class="muted">Sin datos por ahora.</p>'; c.scrollLeft = 0;
+    if (p) p.textContent = movTxt()[movTab][1];
+    [].forEach.call(document.querySelectorAll('#in-mov [data-mov]'), function (b) { var on = b.dataset.mov === movTab; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function movHtml() {
+    var T = movTxt(), tv = NC.reduce(function (a, r) { return a + r.vt; }, 0);
+    return '<div class="sec-h"><h2>El mercado se mueve</h2><button class="btn ghost sm" type="button" data-go="mercado">Abrir mercado</button></div>' +
+      '<p class="tiny in-mov-s">' + nf(NC.length) + ' impresiones y ' + nf(tv) + ' ventas reales registradas, hasta el ' + fmtDay(END) + '.</p>' +
+      '<div class="chips" role="group" aria-label="Qué enseñar">' + ['sube', 'baja', 'mes', 'cara', 'nota'].map(function (k) { return '<button type="button" class="chip" data-mov="' + k + '">' + T[k][0] + '</button>'; }).join('') + '</div>' +
+      '<div class="strip" id="in-mov-l"></div><p class="tiny" id="in-mov-p"></p>';
+  }
+
+  /* ---------- carta del mes, mazo del mes y ranking online ---------- */
+  function trioHtml() {
+    var D = movDatos(), h = '', r = D.mes.filter(function (x) { return x.im; })[0] || D.mes[0];
+    if (r) h += '<div class="tp"><span class="eyebrow">Carta del mes</span><div class="tp-c">' + (r.im ? '<img src="img/' + esc(r.im) + '.webp" alt="" loading="lazy" width="96" height="134">' : '<span></span>') +
+      '<div class="tp-t"><b>' + esc(r.nm) + '</b><span class="cd-v">' + esc(r.sub || '') + '</span><span class="cd-m">' + esc([NCC.ed[r.s] || r.s, NCC.rar[r.r] || r.r].join(' · ')) + '</span>' +
+      '<span class="tp-n"><b>' + D.m30[r.n] + '</b> ventas en 30 días · <b>' + eur(r.p) + '</b></span><button type="button" class="btn ghost sm" data-mk="' + r.n + '">Ver en el mercado</button></div></div>' +
+      '<span class="tiny">La impresión más vendida del ' + fmtDay(END - 30) + ' al ' + fmtDay(END) + '.</span></div>';
+    var regs = DECKX.filter(function (d) { return d.tipo === 'reg'; }), dm = regs.filter(function (d) { return /1\.º/.test((d.deck && d.deck.notes) || ''); })[0] || regs[0];
+    if (dm) {
+      var j = jefe(dm), est = dm.estilo ? dm.estilo.charAt(0).toUpperCase() + dm.estilo.slice(1) : '';
+      h += '<div class="tp"><span class="eyebrow">Mazo del mes</span><div class="tp-c">' + (j ? '<img src="' + esc(foto(j)) + '" alt="" loading="lazy" width="96" height="134">' : '<span></span>') +
+        '<div class="tp-t"><b>' + esc(dm.nombre) + '</b><span class="cd-v">' + esc((dm.deck && dm.deck.notes) || '') + '</span><span class="cd-m">' + esc(est) + '</span>' +
+        '<button type="button" class="btn ghost sm" data-go="guia-' + esc(dm.id) + '">Ver el mazo</button></div></div><span class="tiny">El campeón del último regional que recoge la app.</span></div>';
+    }
+    var K = window.NM_RANK;
+    if (K && K.top && K.top.length) {
+      var f = /^(\d{4})-(\d{2})-(\d{2})/.exec(K.fecha || ''), fecha = f ? f[3] + '/' + f[2] + '/' + f[1] : '';
+      h += '<div class="tp"><span class="eyebrow">Ranking online</span><ol class="rk">' + K.top.slice(0, 5).map(function (x) {
+        return '<li><span class="rk-n">' + esc(x.rank) + '</span><b>' + esc(x.name) + '</b><span>' + esc(x.w) + '-' + esc(x.l) + ' · ' + esc(x.wr) + ' %</span></li>';
+      }).join('') + '</ol><span class="tiny">Victorias-derrotas y porcentaje de victorias. ' + esc(K.fuente || '') + (fecha ? ', a ' + fecha : '') + '.</span></div>';
+    }
+    return h;
+  }
+
   /* ---------- montaje ---------- */
   function monta() {
     var v = $('v-inicio'), st = v && v.querySelector('.stack'), h = st && st.querySelector('.hero'), q = $('quick');
@@ -6475,12 +6570,23 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
       '<div class="in-cd">' + cartaDia() + '</div>';
     var mz = document.createElement('div'); mz.id = 'in-mazos';
     mz.innerHTML = '<div class="sec-h"><h2>Mazos para hoy</h2><button class="btn ghost sm" type="button" data-go="guias">Ver los ' + DECKX.length + '</button></div><div class="strip snap in-mz">' + mazos() + '</div>';
-    st.insertBefore(duo, q); st.insertBefore(mz, q);
+    st.insertBefore(duo, q);
+    try {
+      if (typeof NC !== 'undefined' && NC.length && typeof mcar === 'function') {
+        var mv = document.createElement('div'); mv.id = 'in-mov'; mv.innerHTML = movHtml(); st.insertBefore(mv, q);
+        var tr = document.createElement('div'); tr.id = 'in-trio'; tr.className = 'in-trio'; tr.innerHTML = trioHtml(); st.insertBefore(tr, q);
+        movPinta();
+        var viejo = $('home-stats') && $('home-stats').parentNode; if (viejo && viejo.parentNode === st) viejo.classList.add('in-fuera');
+      }
+    } catch (e) { if (window.console) console.error('portada: mercado', e); }
+    st.insertBefore(mz, q);
     v.addEventListener('click', function (e) {
       var c = e.target.closest('[data-carta]'); if (c && typeof openCard === 'function') { openCard(c.dataset.carta); return; }
+      var mb = e.target.closest('[data-mov]'); if (mb) { movTab = mb.dataset.mov; movPinta(); return; }
+      var mk = e.target.closest('[data-mk]'); if (mk && typeof openMarket === 'function') { openMarket(+mk.dataset.mk); return; }
       if (e.target.closest('[data-nov]')) abreNovedades();
     });
-    v.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest('.dz,.cd')) t.style.display = 'none'; }, true);
+    v.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.closest('.dz,.cd,.tp')) t.style.display = 'none'; }, true);
     novedades();
     var d = v.querySelector('details.acc');
     if (d && window.MutationObserver) new MutationObserver(function () { clearTimeout(tNov); tNov = setTimeout(novedades, 150); }).observe(d, { childList: true, subtree: true, characterData: true });
