@@ -4378,7 +4378,8 @@ async function abrirDirecto(){
   try{await encender()}catch(e){cerrarDirecto(true);
     if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))DIR.bloq='La cámara en directo no está disponible: '+(ERRCAM[e.name])+' Mientras, puedes usar «Hacer foto» o «Pasar un mazo en vídeo».';
     else toast(ERRCAM[e&&e.name]||'No se ha podido abrir la cámara');render();return}
-  DIR.seg=VREC.seguidor({min:0.76,margen:0.06,n:3,salida:2,caida:0.12});   // caida: cambiar una carta por otra igual sin dejar el marco vacíoDIR.ms=[];DIR.on=true;pintaDirecto();
+  DIR.seg=VREC.seguidor({min:0.76,margen:0.06,n:3,salida:2,caida:0.12});   // caida: cambiar una carta por otra igual sin dejar el marco vacío
+  DIR.ms=[];DIR.on=true;pintaDirecto();
   motor().catch(()=>{});arrancar()}
 function arrancar(){clearTimeout(DIR.tm);DIR.vuelta=(DIR.vuelta||0)+1;DIR.fallos=0;bucle(DIR.vuelta)}
 async function encender(){apagar();
@@ -7074,21 +7075,24 @@ html[data-layout="m"] #g-cards .dcard>.mini b{font-size:.9rem}
 #p-body .mz-viejo{display:none!important}
 #mz-card .mz-res{margin:2px 0 0;font-size:.95rem}
 html.mz-on,html.mz-on body{overflow:hidden}
-#mz{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 50%,#1b1210 0%,#0b0808 70%);color:#f6efe8;font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#mz{position:fixed;inset:0;z-index:9000;background:radial-gradient(90% 60% at 50% 0%,#2a0b10 0%,transparent 70%),radial-gradient(90% 60% at 50% 100%,#07162e 0%,transparent 70%),#0a0809;color:#f6efe8;font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #mz[hidden]{display:none}
 #mz button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #mz button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}
 #mz .mz-mesa{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto 1fr;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:6px;max-width:720px;margin:0 auto}
-#mz .mz-lado{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:0;padding:8px 10px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);transition:opacity .25s,border-color .25s}
-#mz .mz-l0{border-color:rgba(255,138,31,.28)}
+#mz .mz-lado{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:0;padding:8px 10px;border-radius:18px;position:relative;background:rgba(12,10,12,.55);border:1px solid rgba(255,255,255,.08);overflow:hidden;transition:opacity .25s,border-color .25s}
+#mz .mz-l0{border-color:rgba(70,160,255,.3)}
 #mz .mz-l1{border-color:rgba(235,80,80,.26)}
 #mz .mz-gira{transform:rotate(180deg)}
 #mz .mz-paso{opacity:.62}
-#mz .mz-cab{display:flex;align-items:center;gap:8px;min-height:30px}
+#mz .mz-cab{display:flex;align-items:center;gap:10px;min-height:46px;position:relative}
 #mz .mz-nom{background:none;border:0;padding:4px 2px;font-weight:800;font-size:1.05rem;letter-spacing:.02em;text-decoration:underline dotted rgba(255,255,255,.3);text-underline-offset:4px}
-#mz .mz-edge{padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#ffd27a,#f0a020);color:#2a1700;font-weight:800;font-size:.74rem;box-shadow:0 0 14px rgba(255,180,60,.55)}
+#mz .mz-edge,#mz .mz-moneda{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f5b93a 45%,#b8730a 100%);border:2px solid #7a4a00;color:#4a2c00;font-weight:900;font-size:.6rem;letter-spacing:.04em;box-shadow:0 0 14px rgba(255,190,70,.6),inset 0 0 0 3px rgba(255,255,255,.25)}
+#mz .mz-moneda{position:fixed;left:0;top:0;z-index:6;pointer-events:none;will-change:transform;box-shadow:0 0 26px rgba(255,200,80,.9)}
+#mz .mz-llega{animation:mz-llega .5s ease-out}
+@keyframes mz-llega{0%{transform:scale(1.5);box-shadow:0 0 34px rgba(255,210,90,1)}100%{transform:scale(1)}}
 #mz .mz-pas{padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font-size:.72rem}
-#mz .mz-cuerpo{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;flex:1;min-height:0}
+#mz .mz-cuerpo{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;flex:1;min-height:0;position:relative}
 #mz .mz-pts{display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-items:center;gap:2px 6px}
 #mz .mz-num{font-size:clamp(3.2rem,17vw,5.4rem);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.4)}
 #mz .mz-et{grid-column:1/-1;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.6;text-align:center}
@@ -7096,10 +7100,10 @@ html.mz-on,html.mz-on body{overflow:hidden}
 #mz .mz-b:active{transform:scale(.92);background:rgba(255,255,255,.16)}
 #mz .mz-b.sm{width:36px;height:36px;font-size:1rem}
 #mz .mz-chk{display:flex;flex-direction:column;align-items:center;gap:4px}
-#mz .mz-orbe{position:relative;width:min(34vw,132px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,160,60,.55);background:radial-gradient(circle at 50% 55%,#3a1a05,#140a04 72%);box-shadow:0 0 22px rgba(255,130,20,.35),inset 0 0 18px rgba(255,120,0,.25);padding:0;overflow:hidden}
+#mz .mz-orbe{position:relative;width:min(34vw,132px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(110,190,255,.6);background:radial-gradient(circle at 50% 55%,#06204a,#030814 72%);box-shadow:0 0 24px rgba(40,140,255,.45),inset 0 0 18px rgba(60,150,255,.3);padding:0;overflow:hidden}
 #mz .mz-orbe:active{transform:scale(.95)}
 #mz .mz-orbe canvas{position:absolute;inset:0;width:100%;height:100%}
-#mz .mz-orbe b{position:relative;font-size:clamp(2rem,10vw,3rem);font-weight:900;color:#fff4e0;text-shadow:0 0 12px #ff7a00,0 2px 2px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+#mz .mz-orbe b{position:relative;font-size:clamp(2rem,10vw,3rem);font-weight:900;color:#fff4e0;text-shadow:0 0 10px #0a2a66,0 0 3px #000,0 2px 2px rgba(0,0,0,.8);font-variant-numeric:tabular-nums}
 #mz .mz-chb{display:flex;align-items:center;gap:6px}
 #mz .mz-chb .mz-et{max-width:92px;line-height:1.15}
 #mz .mz-salta{animation:mz-salta .28s ease-out}
@@ -7108,10 +7112,12 @@ html.mz-on,html.mz-on body{overflow:hidden}
 #mz .mz-st{display:flex;align-items:center;gap:5px;font-size:.78rem}
 #mz .mz-st span{opacity:.75;max-width:62px;line-height:1.1}
 #mz .mz-st b{min-width:20px;text-align:center;font-size:1.05rem;font-variant-numeric:tabular-nums}
-#mz .mz-pasar{padding:9px 16px;border-radius:12px;border:1px solid rgba(255,160,60,.6);background:rgba(255,138,31,.16);font-weight:800}
+#mz .mz-pasar{padding:9px 16px;border-radius:12px;border:1px solid rgba(255,190,90,.6);background:rgba(255,170,50,.14);font-weight:800}
 #mz .mz-paso .mz-pasar{background:transparent;border-color:rgba(255,255,255,.3);font-weight:600}
 #mz .mz-sig{margin:0;font-size:.72rem;opacity:.65;text-align:center}
-#mz .mz-centro{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 0}
+#mz .mz-centro{display:flex;flex-direction:column;gap:6px;padding:2px 0;position:relative}
+#mz .mz-fila{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#mz .mz-salir{padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);font-weight:800;font-size:.86rem;white-space:nowrap}
 #mz .mz-ic{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:1.15rem}
 #mz .mz-ic:disabled{opacity:.3}
 #mz .mz-rondas{display:flex;gap:4px}
@@ -7119,8 +7125,8 @@ html.mz-on,html.mz-on body{overflow:hidden}
 #mz .mz-r i{font-style:normal;font-size:.62rem;opacity:.8}
 #mz .mz-r.on{opacity:1;border-color:#ff9a3a;background:rgba(255,138,31,.2);box-shadow:0 0 10px rgba(255,138,31,.35)}
 #mz .mz-r.hecha{opacity:.8;text-decoration:line-through}
-#mz .mz-tok{padding:7px 10px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd27a,#f0a020);color:#2a1700;font-weight:800;font-size:.78rem}
-#mz .mz-fin{padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);font-weight:700;font-size:.8rem}
+#mz .mz-tok{flex:1;padding:10px 10px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd27a,#f0a020);color:#2a1700;font-weight:800;font-size:.78rem}
+#mz .mz-fin{flex:1;padding:10px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);font-weight:700;font-size:.8rem}
 #mz .mz-fin.listo{background:#ff8a1f;border-color:#ff8a1f;color:#1c0d00;animation:mz-late 1.2s ease-in-out infinite}
 @keyframes mz-late{50%{box-shadow:0 0 16px rgba(255,138,31,.8)}}
 #mz .mz-final{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 22px;border-radius:16px;background:rgba(20,10,4,.94);border:1px solid #ff9a3a;box-shadow:0 0 30px rgba(255,138,31,.45);pointer-events:none;margin-top:-64px;white-space:nowrap}
@@ -7151,7 +7157,22 @@ html.mz-on,html.mz-on body{overflow:hidden}
 #mz #mz-in{font:inherit;font-size:1.05rem;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:#0e0908;color:#fff;-webkit-user-select:text;user-select:text}
 @media (max-height:640px){#mz .mz-sig{display:none}#mz .mz-b{width:40px;height:40px}#mz .mz-orbe{width:min(28vw,104px)}}
 @media (min-width:900px) and (orientation:landscape){#mz .mz-mesa{max-width:1100px;grid-template-rows:1fr;grid-template-columns:1fr auto 1fr}#mz .mz-l1{order:3}#mz .mz-gira{transform:none}#mz .mz-centro{flex-direction:column;order:2}#mz .mz-rondas{flex-direction:column}}
-@media (prefers-reduced-motion:reduce){#mz .mz-salta,#mz .mz-fin.listo{animation:none}}</style><script>/* ===================== PARTIDA · MESA DE JUEGO (contador interactivo) =====================
+@media (prefers-reduced-motion:reduce){#mz .mz-salta,#mz .mz-fin.listo{animation:none}}
+
+/* tema: orbe rojo de puntos, fondo dibujado y marca de agua */
+#mz .mz-op{border-color:rgba(255,110,90,.6);background:radial-gradient(circle at 50% 55%,#4a0a0c,#150405 72%);box-shadow:0 0 24px rgba(255,50,40,.42),inset 0 0 18px rgba(255,60,40,.3)}
+#mz .mz-op b{text-shadow:0 0 10px #5a0008,0 0 3px #000,0 2px 2px rgba(0,0,0,.8)}
+#mz .mz-fondo{position:absolute;inset:0;width:100%;height:100%;color:#fff;opacity:.05;pointer-events:none}
+#mz .mz-giro{transform-origin:50px 50px;animation:mz-giro 140s linear infinite}
+@keyframes mz-giro{to{transform:rotate(360deg)}}
+#mz .mz-lado::before{content:"忍";position:absolute;right:-6px;bottom:-34px;font-size:150px;line-height:1;font-weight:900;color:#fff;opacity:.035;pointer-events:none}
+#mz .mz-l1::before{color:#ff5a4a;opacity:.05}
+#mz .mz-l0::before{color:#5aaaff;opacity:.05}
+#mz .mz-lado>*{position:relative}
+#mz .mz-nom{font-size:1.15rem}
+@media (max-height:700px){#mz .mz-orbe{width:min(28vw,104px)}#mz .mz-cab{min-height:40px}#mz .mz-edge{width:38px;height:38px}}
+@media (min-width:900px) and (orientation:landscape){#mz .mz-fila{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){#mz .mz-giro,#mz .mz-llega{animation:none}}</style><script>/* ===================== PARTIDA · MESA DE JUEGO (contador interactivo) =====================
    Marcador a pantalla completa para jugar en mesa: puntos, chakra animado, Edge, pases y recuento por ronda.
    Se guarda en el perfil (clave nm_mesa). No depende de nada externo. */
 (function(){
@@ -7178,51 +7199,73 @@ function marca(){UNDO.push(JSON.stringify(S));if(UNDO.length>40)UNDO.shift()}
 function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(_){}}
 const empezada=()=>S.r>1||S.fin||S.pl.some(p=>p.p||p.paso||p.chars||p.bonus||p.ch!==5);
 
-/* ---------- chakra: partículas naranjas que giran dentro del orbe ---------- */
-const ORB=[null,null];let raf=0,t0=0;
-function orbe(i){const cv=$('mz-cv'+i);if(!cv)return null;const dpr=Math.min(2,window.devicePixelRatio||1),lado=cv.clientWidth||132;
-  cv.width=cv.height=Math.round(lado*dpr);const o={cv,cx:cv.getContext('2d'),w:cv.width,ps:[],ch:-1,pulso:0,sale:[]};ORB[i]=o;return o}
-function siembra(o,n){const quiero=Math.min(70,6+n*5);
-  while(o.ps.length<quiero)o.ps.push({a:Math.random()*6.283,r:0.52+Math.random()*0.46,v:0.5+Math.random()*1.3,s:0.5+Math.random()*1.4,f:Math.random()*6.283});
+/* ---------- orbes animados: chakra (esfera azul que gira) y puntos (llama roja) ---------- */
+const ORB={};let raf=0;
+const PAL={c:{nuc:'235,250,255',med:'90,190,255',ext:'20,90,255',ch:'170,225,255'},p:{nuc:'255,228,205',med:'255,72,50',ext:'190,0,24',ch:'255,150,120'}};
+function orbe(k){const cv=$('mz-cv'+k);if(!cv){ORB[k]=null;return null}const dpr=Math.min(2,window.devicePixelRatio||1),lado=cv.clientWidth||120;
+  cv.width=cv.height=Math.round(lado*dpr);const o={cv,cx:cv.getContext('2d'),w:cv.width,ps:[],pulso:0,sale:[],tipo:k[0],pal:PAL[k[0]]};ORB[k]=o;return o}
+function orbes(){['c0','c1','p0','p1'].forEach(orbe)}
+function siembra(o,n){const quiero=Math.min(56,8+n*4);
+  while(o.ps.length<quiero)o.ps.push({a:Math.random()*6.283,r:0.5+Math.random()*0.46,v:0.5+Math.random()*1.3,s:0.5+Math.random()*1.4,f:Math.random()*6.283});
   if(o.ps.length>quiero)o.ps.length=quiero}
-function pinta(o,n,max,t){const c=o.cx,w=o.w,R=w/2,k=max?Math.min(1,n/Math.max(1,max)):0;
+function pinta(o,k,t){const c=o.cx,w=o.w,R=w/2,P=o.pal;
   c.clearRect(0,0,w,w);
-  const g=c.createRadialGradient(R,R,R*0.05,R,R,R);
-  g.addColorStop(0,'rgba(255,170,80,'+(0.06+0.16*k)+')');g.addColorStop(0.6,'rgba(255,138,31,'+(0.10+0.34*k)+')');g.addColorStop(1,'rgba(255,90,0,0)');
+  const g=c.createRadialGradient(R,R,R*0.04,R,R,R);
+  g.addColorStop(0,'rgba('+P.nuc+','+(0.10+0.34*k)+')');g.addColorStop(0.38,'rgba('+P.med+','+(0.16+0.36*k)+')');g.addColorStop(0.8,'rgba('+P.ext+','+(0.10+0.26*k)+')');g.addColorStop(1,'rgba('+P.ext+',0)');
   c.fillStyle=g;c.beginPath();c.arc(R,R,R,0,6.283);c.fill();
-  if(n>0){c.globalCompositeOperation='lighter';
-    for(const p of o.ps){const a=p.a+t*0.0009*p.v*(1+o.pulso*2),rr=R*0.86*p.r*(0.82+0.18*Math.sin(t*0.002*p.v+p.f)),x=R+Math.cos(a)*rr,y=R+Math.sin(a)*rr*0.92,s=w*0.015*p.s*(1+o.pulso);
-      const q=c.createRadialGradient(x,y,0,x,y,s*2.6);q.addColorStop(0,'rgba(255,236,190,.95)');q.addColorStop(0.35,'rgba(255,160,50,.55)');q.addColorStop(1,'rgba(255,100,0,0)');
+  if(k>0){c.globalCompositeOperation='lighter';c.lineCap='round';
+    if(o.tipo==='c'){   /* esfera: arcos inclinados que giran en sentidos contrarios */
+      for(let j=0;j<10;j++){const rot=t*0.0042*(1+o.pulso*1.6)*(j%2?1:-0.8)+j*1.3,rx=R*(0.30+0.062*j),ry=rx*(0.32+0.09*(j%4));
+        c.save();c.translate(R,R);c.rotate(j*0.66+t*0.0005);c.strokeStyle='rgba('+P.ch+','+(0.14+0.36*k)+')';c.lineWidth=w*(0.010+0.005*(j%3));
+        c.beginPath();c.ellipse(0,0,rx,ry,0,rot,rot+2.1);c.stroke();c.restore()}}
+    else{   /* llama: tres espirales lentas */
+      c.lineWidth=w*0.02;
+      for(let j=0;j<3;j++){c.strokeStyle='rgba('+P.med+','+(0.12+0.26*k)+')';c.beginPath();const a0=-t*0.0011*(1+o.pulso)+j*2.094;
+        for(let s=0;s<=26;s++){const u=s/26,a=a0-u*3.2,rr=R*(0.36+0.54*u),x=R+Math.cos(a)*rr,y=R+Math.sin(a)*rr;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
+    for(const p of o.ps){const a=p.a+t*0.0009*p.v*(o.tipo==='c'?1.8:-1)*(1+o.pulso*2),rr=R*0.86*p.r*(0.82+0.18*Math.sin(t*0.002*p.v+p.f)),x=R+Math.cos(a)*rr,y=R+Math.sin(a)*rr*0.92,s=w*0.014*p.s*(1+o.pulso);
+      const q=c.createRadialGradient(x,y,0,x,y,s*2.6);q.addColorStop(0,'rgba('+P.nuc+',.9)');q.addColorStop(0.35,'rgba('+P.med+',.5)');q.addColorStop(1,'rgba('+P.ext+',0)');
       c.fillStyle=q;c.beginPath();c.arc(x,y,s*2.6,0,6.283);c.fill()}
-    /* espiral */
-    c.lineWidth=w*0.018;c.lineCap='round';
-    for(let j=0;j<3;j++){c.strokeStyle='rgba(255,170,70,'+(0.10+0.22*k)+')';c.beginPath();const a0=t*0.0012*(1+o.pulso)+j*2.094;
-      for(let s=0;s<=26;s++){const u=s/26,a=a0+u*3.4,rr=R*(0.38+0.52*u),x=R+Math.cos(a)*rr,y=R+Math.sin(a)*rr;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
     c.globalCompositeOperation='source-over'}
-  /* chispas que salen al gastar */
   o.sale=o.sale.filter(p=>p.l>0);
-  for(const p of o.sale){p.x+=p.vx;p.y+=p.vy;p.l-=0.035;c.fillStyle='rgba(255,190,90,'+Math.max(0,p.l)+')';c.beginPath();c.arc(R+p.x*R,R+p.y*R,w*0.014,0,6.283);c.fill()}
+  for(const p of o.sale){p.x+=p.vx;p.y+=p.vy;p.l-=0.035;c.fillStyle='rgba('+P.ch+','+Math.max(0,p.l)+')';c.beginPath();c.arc(R+p.x*R,R+p.y*R,w*0.014,0,6.283);c.fill()}
   o.pulso*=0.92}
-function bucle(t){raf=0;if(!abierta)return;if(!t0)t0=t;
-  for(let i=0;i<2;i++){const o=ORB[i];if(!o)continue;const p=S.pl[i];siembra(o,p.ch);pinta(o,p.ch,Math.max(p.max,p.ch),quieto()?0:t)}
+function bucle(t){raf=0;if(!abierta)return;const tt=quieto()?0:t;
+  for(let i=0;i<2;i++){const p=S.pl[i],oc=ORB['c'+i],op=ORB['p'+i];
+    if(oc){siembra(oc,p.ch);pinta(oc,p.ch?Math.min(1,0.2+0.8*p.ch/Math.max(1,p.max,p.ch)):0,tt)}
+    if(op){siembra(op,p.p);pinta(op,Math.min(1,0.22+p.p/14),tt)}}
   if(!quieto()&&!document.hidden)raf=requestAnimationFrame(bucle)}
 function arranca(){if(!raf)raf=requestAnimationFrame(bucle)}
-function chispas(i,sube){const o=ORB[i];if(!o)return;o.pulso=1;if(sube)return;
-  for(let k=0;k<10;k++){const a=Math.random()*6.283,v=0.02+Math.random()*0.03;o.sale.push({x:Math.cos(a)*0.3,y:Math.sin(a)*0.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1})}
+function chispas(k,sube){const o=ORB[k];if(!o)return;o.pulso=1;
+  if(!sube)for(let n=0;n<10;n++){const a=Math.random()*6.283,v=0.02+Math.random()*0.03;o.sale.push({x:Math.cos(a)*0.3,y:Math.sin(a)*0.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1})}
   if(quieto())arranca()}
+/* la moneda del Edge vuela hasta el lado de quien la tiene */
+function moneda(desde){const d=$('mz'),dst=d&&d.querySelector('.mz-edge');if(!dst||!desde||quieto()||!dst.animate)return;
+  const r=dst.getBoundingClientRect(),m=document.createElement('div');m.className='mz-moneda';m.textContent='EDGE';d.appendChild(m);
+  const x0=desde.left+desde.width/2,y0=desde.top+desde.height/2,x1=r.left+r.width/2,y1=r.top+r.height/2,mx=(x0+x1)/2+(x1>x0?-40:40),my=(y0+y1)/2;
+  dst.style.visibility='hidden';
+  const an=m.animate([{transform:`translate(${x0}px,${y0}px) translate(-50%,-50%) scale(1) rotateY(0deg)`},
+    {transform:`translate(${mx}px,${my}px) translate(-50%,-50%) scale(2.3) rotateY(720deg)`,offset:0.5},
+    {transform:`translate(${x1}px,${y1}px) translate(-50%,-50%) scale(1) rotateY(1440deg)`}],{duration:950,easing:'cubic-bezier(.3,.1,.3,1)'});
+  const fin=()=>{m.remove();const e=d.querySelector('.mz-edge');if(e){e.style.visibility='';e.classList.add('mz-llega')}};
+  an.onfinish=fin;an.oncancel=fin;setTimeout(fin,1300)}
+const rectEdge=()=>{const e=document.querySelector('#mz .mz-edge');return e?e.getBoundingClientRect():null};
+/* fondo: remolino y shuriken dibujados, sin imágenes */
+function fondo(){let s='';for(let i=0;i<=220;i++){const a=i*0.16,r=1.6+i*0.21;s+=(i?'L':'M')+(50+Math.cos(a)*r).toFixed(1)+' '+(50+Math.sin(a)*r).toFixed(1)}
+  const sh=(x,y,e,g)=>`<path transform="translate(${x} ${y}) scale(${e}) rotate(${g})" d="M0-10 2.4-2.4 10 0 2.4 2.4 0 10-2.4 2.4-10 0-2.4-2.4Z M0-2.2A2.2 2.2 0 1 0 0 2.2 2.2 2.2 0 1 0 0-2.2Z" fill-rule="evenodd"/>`;
+  return `<svg class="mz-fondo" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="mz-giro"><path d="${s}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></g><g fill="currentColor">${sh(14,12,.55,20)}${sh(88,30,.4,50)}${sh(10,74,.42,10)}${sh(86,90,.6,35)}</g></svg>`}
 
 /* ---------- pantalla ---------- */
 const chakraRonda=p=>5+p.chars+p.bonus;
 function lado(i){const p=S.pl[i],e=S.edge===i;
   return `<section class="mz-lado mz-l${i}${S.flip&&i===1?' mz-gira':''}${p.paso?' mz-paso':''}" aria-label="${esc(p.n)}">
    <div class="mz-cab"><button type="button" class="mz-nom" data-mz="nom${i}" aria-label="Cambiar el nombre de ${esc(p.n)}">${esc(p.n)}</button>
-     ${e?'<span class="mz-edge" title="Gana los empates">Edge</span>':''}${p.paso?'<span class="mz-pas">Ha pasado</span>':''}</div>
+     ${e?'<span class="mz-edge" title="Gana los empates">EDGE</span>':''}${p.paso?'<span class="mz-pas">Ha pasado</span>':''}</div>
    <div class="mz-cuerpo">
-     <div class="mz-pts"><button type="button" class="mz-b" data-mz="p${i}-" aria-label="Quitar un punto a ${esc(p.n)}">−</button>
-       <div class="mz-num" id="mz-p${i}" aria-live="polite">${p.p}</div>
-       <button type="button" class="mz-b" data-mz="p${i}+" aria-label="Sumar un punto a ${esc(p.n)}">+</button><span class="mz-et">puntos</span></div>
+     <div class="mz-chk"><button type="button" class="mz-orbe mz-op" data-mz="p${i}+" aria-label="Sumar un punto a ${esc(p.n)}. Lleva ${p.p}">
+         <canvas id="mz-cvp${i}" aria-hidden="true"></canvas><b id="mz-p${i}" aria-live="polite">${p.p}</b></button>
+       <div class="mz-chb"><button type="button" class="mz-b sm" data-mz="p${i}-" aria-label="Quitar un punto a ${esc(p.n)}">−1</button><span class="mz-et">puntos · toca para sumar</span></div></div>
      <div class="mz-chk"><button type="button" class="mz-orbe" data-mz="c${i}-" aria-label="Gastar 1 de chakra de ${esc(p.n)}. Quedan ${p.ch}">
-         <canvas id="mz-cv${i}" aria-hidden="true"></canvas><b id="mz-c${i}">${p.ch}</b></button>
+         <canvas id="mz-cvc${i}" aria-hidden="true"></canvas><b id="mz-c${i}">${p.ch}</b></button>
        <div class="mz-chb"><button type="button" class="mz-b sm" data-mz="c${i}+" aria-label="Sumar 1 de chakra">+1</button><span class="mz-et">chakra · toca para gastar</span><button type="button" class="mz-b sm" data-mz="c${i}r" aria-label="Rellenar el chakra de la ronda">↺</button></div></div>
    </div>
    <div class="mz-pie"><div class="mz-st" title="Personajes tuyos en mesa, ocultos incluidos"><span>En mesa</span><button type="button" class="mz-b sm" data-mz="n${i}-" aria-label="Un personaje menos">−</button><b>${p.chars}</b><button type="button" class="mz-b sm" data-mz="n${i}+" aria-label="Un personaje más">+</button></div>
@@ -7230,14 +7273,15 @@ function lado(i){const p=S.pl[i],e=S.edge===i;
      <button type="button" class="mz-pasar" data-mz="paso${i}"${S.fin?' disabled':''}>${p.paso?'Deshacer pase':'Pasar'}</button></div>
    <p class="mz-sig">Ronda siguiente: 5 + ${p.chars} + ${p.bonus} = <b>${chakraRonda(p)}</b> de chakra</p></section>`}
 function centro(){const dos=S.pl[0].paso&&S.pl[1].paso;
-  return `<div class="mz-centro"><button type="button" class="mz-ic" data-mz="menu" aria-label="Opciones del marcador">☰</button>
-   <div class="mz-rondas" role="group" aria-label="Ronda">${[1,2,3,4].map(r=>`<span class="mz-r${S.r===r&&!S.fin?' on':''}${r<S.r||S.fin?' hecha':''}"><b>R${r}</b><i>${RANGOS[r-1]} +${r}</i></span>`).join('')}</div>
-   <button type="button" class="mz-tok" data-mz="edge" aria-label="Pasar el Edge al otro jugador">Edge ${S.edge===0?'▼':'▲'}</button>
-   <button type="button" class="mz-fin${dos?' listo':''}" data-mz="${S.fin?'nueva':'ronda'}">${S.fin?'Partida nueva':'Puntuar R'+S.r}</button>
-   <button type="button" class="mz-ic" data-mz="undo" aria-label="Deshacer"${UNDO.length?'':' disabled'}>↶</button></div>`}
+  return `<div class="mz-centro"><div class="mz-fila"><button type="button" class="mz-salir" data-mz="salir" aria-label="Salir del marcador">✕ Salir</button>
+     <div class="mz-rondas" role="group" aria-label="Ronda">${[1,2,3,4].map(r=>`<span class="mz-r${S.r===r&&!S.fin?' on':''}${r<S.r||S.fin?' hecha':''}"><b>R${r}</b><i>${RANGOS[r-1]} +${r}</i></span>`).join('')}</div>
+     <button type="button" class="mz-ic" data-mz="menu" aria-label="Opciones del marcador">☰</button></div>
+   <div class="mz-fila"><button type="button" class="mz-ic" data-mz="undo" aria-label="Deshacer"${UNDO.length?'':' disabled'}>↶</button>
+     <button type="button" class="mz-tok" data-mz="edge" aria-label="Pasar el Edge al otro jugador">Pasar el Edge ${S.edge===0?'▲':'▼'}</button>
+     <button type="button" class="mz-fin${dos?' listo':''}" data-mz="${S.fin?'nueva':'ronda'}">${S.fin?'Partida nueva':'Puntuar R'+S.r}</button></div></div>`}
 function final(){if(!S.fin)return '';const a=S.pl[0],b=S.pl[1],g=a.p===b.p?S.edge:(a.p>b.p?0:1);
   return `<div class="mz-final" role="status"><span>Fin de la partida</span><b>Gana ${esc(S.pl[g].n)}</b><i>${a.p} – ${b.p}${a.p===b.p?' · empate: decide el Edge':''}</i></div>`}
-function pintaTodo(){const d=$('mz');if(!d)return;d.querySelector('.mz-mesa').innerHTML=lado(1)+centro()+final()+lado(0);ORB[0]=orbe(0);ORB[1]=orbe(1);arranca();pintaHoja()}
+function pintaTodo(){const d=$('mz');if(!d)return;d.querySelector('.mz-mesa').innerHTML=fondo()+lado(1)+centro()+final()+lado(0);orbes();arranca();pintaHoja()}
 function toque(i,que){const el=$(que+i);if(!el)return;el.classList.remove('mz-salta');void el.offsetWidth;el.classList.add('mz-salta')}
 function aviso(txt){const a=$('mz-aviso');if(!a)return;a.textContent=txt;a.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.classList.remove('on'),2200)}
 
@@ -7265,21 +7309,21 @@ function pintaHoja(){const h=$('mz-hoja');if(!h)return;if(!hoja){h.hidden=true;h
 
 /* ---------- acciones ---------- */
 function accion(a){const m=/^([a-z]+?)([01])([+\-r]?)$/.exec(a),i=m?+m[2]:0,p=m?S.pl[i]:null;
-  if(m&&m[1]==='p'){marca();p.p=Math.max(0,Math.min(999,p.p+(m[3]==='+'?1:-1)));guarda();$('mz-p'+i).textContent=p.p;toque(i,'mz-p');vibra(12);pintaCentro();return}
+  if(m&&m[1]==='p'){marca();p.p=Math.max(0,Math.min(999,p.p+(m[3]==='+'?1:-1)));guarda();$('mz-p'+i).textContent=p.p;toque(i,'mz-p');chispas('p'+i,m[3]==='+');vibra(12);pintaCentro();return}
   if(m&&m[1]==='c'){if(m[3]==='-'&&p.ch<=0){aviso('Sin chakra');vibra([20,40,20]);return}marca();
     if(m[3]==='r'){p.ch=p.max}else p.ch=Math.max(0,Math.min(99,p.ch+(m[3]==='+'?1:-1)));
-    guarda();$('mz-c'+i).textContent=p.ch;toque(i,'mz-c');chispas(i,m[3]!=='-');vibra(m[3]==='-'?18:10);pintaCentro();return}
+    guarda();$('mz-c'+i).textContent=p.ch;toque(i,'mz-c');chispas('c'+i,m[3]!=='-');vibra(m[3]==='-'?18:10);pintaCentro();return}
   if(m&&(m[1]==='n'||m[1]==='x')){marca();const k=m[1]==='n'?'chars':'bonus';p[k]=Math.max(0,Math.min(30,p[k]+(m[3]==='+'?1:-1)));guarda();pintaTodo();return}
-  if(m&&m[1]==='paso'){marca();p.paso=!p.paso;const o=S.pl[1-i];
+  if(m&&m[1]==='paso'){marca();p.paso=!p.paso;const o=S.pl[1-i],de=rectEdge(),antes=S.edge;
     if(p.paso&&!o.paso&&S.edge!==i){S.edge=i;aviso(p.n+' pasa primero y se lleva el Edge')}
     else if(p.paso&&o.paso)aviso('Los dos han pasado: toca «Puntuar R'+S.r+'»');
-    guarda();vibra(25);pintaTodo();return}
+    guarda();vibra(25);pintaTodo();if(S.edge!==antes)moneda(de);return}
   if(m&&m[1]==='nom'){hoja='nom'+i;pintaHoja();return}
   if(m&&m[1]==='nomok'){const v=($('mz-in')||{}).value;marca();p.n=String(v||'').trim().slice(0,18)||(i?'Rival':'Tú');hoja=null;guarda();pintaTodo();return}
   const g=/^g([DCBA]):(-?[01])$/.exec(a);if(g){S.mis[g[1]].g=+g[2];guarda();pintaHoja();return}
   const mm=/^m([DCBA])([+\-])$/.exec(a);if(mm){const x=S.mis[mm[1]];x.pts=Math.max(0,Math.min(20,x.pts+(mm[2]==='+'?1:-1)));guarda();pintaHoja();return}
   switch(a){
-    case 'edge':marca();S.edge=1-S.edge;guarda();vibra(20);pintaTodo();break;
+    case 'edge':{marca();const de=rectEdge();S.edge=1-S.edge;guarda();vibra(20);pintaTodo();moneda(de);break}
     case 'undo':if(UNDO.length){S=limpia(JSON.parse(UNDO.pop()));guarda();hoja=null;pintaTodo()}break;
     case 'menu':hoja='menu';pintaHoja();break;
     case 'ronda':hoja='ronda';pintaHoja();break;
@@ -7290,7 +7334,7 @@ function accion(a){const m=/^([a-z]+?)([01])([+\-r]?)$/.exec(a),i=m?+m[2]:0,p=m?
     case 'suma':{marca();const s=[0,0];RANGOS.slice(0,S.r).forEach(k=>{const x=S.mis[k];if(x.g>=0)s[x.g]+=x.pts+EXTRA[k];x.g=-1});
       S.pl[0].p+=s[0];S.pl[1].p+=s[1];S.hist.push({r:S.r,a:s[0],b:s[1]});
       if(S.r<4){S.r++;S.pl.forEach(p=>{p.paso=false;p.max=p.ch=chakraRonda(p)});aviso('Ronda '+S.r+': chakra repartido')}else{S.fin=true;S.pl.forEach(p=>p.paso=false)}
-      hoja=null;guarda();vibra([30,50,30]);pintaTodo();ORB.forEach(o=>{if(o)o.pulso=1});break}
+      hoja=null;guarda();vibra([30,50,30]);pintaTodo();Object.keys(ORB).forEach(k=>{if(ORB[k])ORB[k].pulso=1});break}
     case 'salir':cierra();break}}
 function pintaCentro(){const c=document.querySelector('#mz .mz-centro');if(!c)return;const u=c.querySelector('[data-mz="undo"]');if(u)u.disabled=!UNDO.length}
 
@@ -7321,7 +7365,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.targe
 document.addEventListener('keydown',e=>{if(!abierta)return;if(e.key==='Escape'){if(hoja){hoja=null;pintaHoja()}else cierra()}
   else if(e.key==='Enter'&&e.target&&e.target.id==='mz-in'){const i=+hoja.slice(3);accion('nomok'+i)}});
 document.addEventListener('visibilitychange',()=>{if(abierta&&!document.hidden){arranca();try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(w=>{wake=w}).catch(()=>{})}catch(_){}}else wake=null});
-window.addEventListener('resize',()=>{if(abierta){ORB[0]=orbe(0);ORB[1]=orbe(1);arranca()}});
+window.addEventListener('resize',()=>{if(abierta){orbes();arranca()}});
 window.addEventListener('hashchange',()=>{if(abierta&&!/partida/.test(location.hash))cierra()});
 function inicia(){vigila();if(!$('p-body'))setTimeout(inicia,600)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inicia);else inicia();
