@@ -3952,6 +3952,7 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 #sheet-b .va-step .ibtn{width:34px;height:34px;font-size:var(--fs-lg,1.1rem);font-weight:700}
 #v-valorar .va-car.nueva b{white-space:normal}
 @media (max-width:560px){#v-valorar .va-rowc{flex-wrap:wrap}#v-valorar .va-rowc .va-rt{flex:1 1 0}#v-valorar .va-rowc .va-rc{flex-direction:row;flex-wrap:wrap;width:100%;justify-content:flex-end;align-items:center}}
+#v-valorar .va-d-pista.va-d-err,.va-d-pista.va-d-err{color:var(--bad)}
 
 </style>
 <script id="va-motor">
@@ -4122,17 +4123,19 @@ function grupos(refs,th){th=th||0.97;const p=refs.map((_,k)=>k),f=k=>p[k]===k?k:
   for(let a=0;a<refs.length;a++)for(let b=a+1;b<refs.length;b++){if(refs[a].land!==refs[b].land)continue;if(cod(refs[a].n)===cod(refs[b].n)||dot(refs[a].f,refs[b].f)>th)p[f(b)]=f(a)}
   refs.forEach((r,k)=>r.g=f(k));return refs}
 /* seguidor de fotogramas: da por buena una carta cuando gana N fotogramas seguidos con nota y margen
-   (frente a la mejor de otra ilustración); no la vuelve a contar hasta que sale del marco (S fotogramas sin carta clara) */
-function seguidor(o){o=Object.assign({min:0.62,margen:0.05,n:3,salida:2,alta:0.9,margenAlta:0.005},o||{});
-  let racha=-1,cnt=0,votos=new Map(),bloq=-1,vacios=0;
+   (frente a la mejor de otra ilustración); no la vuelve a contar hasta que sale del marco (S fotogramas sin carta clara)
+   o, con o.caida, hasta S fotogramas en que su nota cae esa cantidad por debajo de la que tenía al contarla (cambiar
+   una carta por otra igual: la mano y el movimiento bajan la nota aunque no lleguen a dar «nada») */
+function seguidor(o){o=Object.assign({min:0.62,margen:0.05,n:3,salida:2,alta:0.9,margenAlta:0.005,caida:0},o||{});
+  let racha=-1,cnt=0,votos=new Map(),bloq=-1,bloqS=0,vacios=0;
   return {o,paso(res){const a=res&&res[0];let b=null;if(a)for(const x of res)if(x.g!==a.g){b=x;break}
       const mg=a?(b?a.score-b.score:1):0,ok=a&&a.score>=o.min&&(mg>=o.margen||(a.score>=o.alta&&mg>=o.margenAlta));
       if(!ok){vacios++;racha=-1;cnt=0;votos.clear();if(vacios>=o.salida)bloq=-1;return {estado:'nada',a,mg}}
+      if(a.g===bloq){if(o.caida&&a.score<bloqS-o.caida){if(++vacios>=o.salida)bloq=-1}else{vacios=0;bloqS=Math.max(bloqS,a.score)}return {estado:'misma',i:a.i,a,mg}}
       vacios=0;
-      if(a.g===bloq)return {estado:'misma',i:a.i,a,mg};
       if(racha===a.g)cnt++;else{racha=a.g;cnt=1;votos.clear()}
       votos.set(a.i,(votos.get(a.i)||0)+a.score);
-      if(cnt>=o.n){let bi=a.i,bv=-1;votos.forEach((v,k)=>{if(v>bv){bv=v;bi=k}});bloq=a.g;racha=-1;cnt=0;votos.clear();return {estado:'nueva',i:bi,g:a.g,a,mg}}
+      if(cnt>=o.n){let bi=a.i,bv=-1;votos.forEach((v,k)=>{if(v>bv){bv=v;bi=k}});bloq=a.g;bloqS=a.score;racha=-1;cnt=0;votos.clear();return {estado:'nueva',i:bi,g:a.g,a,mg}}
       return {estado:'viendo',i:a.i,prog:cnt/o.n,a,mg}},
     soltar(){bloq=-1;racha=-1;cnt=0;votos.clear()}}}
 /* firmas precalculadas: int8 con escala por vector. pack → {meta, buf}; unpack(meta, ArrayBuffer) → refs */
@@ -4318,11 +4321,19 @@ function motor(){if(MT.prom)return MT.prom;
     postMessage({tipo:'res',id:m.id,ms:performance.now()-t0,top:top})}};`],{type:'text/javascript'}));w=new Worker(url)}catch(_){fin(false);return}
       const t=setTimeout(()=>fin(false),8000);
       w.onerror=()=>fin(false);
-      w.onmessage=e=>{if(e.data.tipo==='listo'){MT.w=w;MT.ok=true;w.onmessage=ev=>{const m=ev.data;if(m.tipo!=='res')return;const f=MT.pend.get(m.id);if(f){MT.pend.delete(m.id);f(m)}};fin(true)}else fin(false)};
+      w.onmessage=e=>{if(e.data.tipo==='listo'){MT.w=w;MT.ok=true;w.onerror=w.onmessageerror=()=>workerRoto('el motor se ha parado');w.onmessage=ev=>{const m=ev.data;if(m.tipo!=='res')return;const f=MT.pend.get(m.id);if(f){MT.pend.delete(m.id);f(m)}};fin(true)}else fin(false)};
       w.postMessage({tipo:'firmas',meta,buf},[buf])})})();
   return MT.prom}
+/* el worker se descarta (y se sigue en el hilo principal) si da error o deja de contestar */
+function workerRoto(por){if(MT.w)try{MT.w.terminate()}catch(_){}MT.w=null;MT.ok=false;MT.roto=por||'sin respuesta';
+  const p=[...MT.pend.values()];MT.pend.clear();p.forEach(f=>f({top:[],ms:0,fallo:true}));
+  console.warn('valoraciones: motor en segundo plano descartado ('+MT.roto+'); sigue en la página')}
 async function analizar(img,rect){
-  if(MT.ok)return new Promise(ok=>{const id=++MT.sec;MT.pend.set(id,ok);MT.w.postMessage({tipo:'foto',id,px:img.data,w:img.width,h:img.height,rect},[img.data.buffer])});
+  if(MT.ok)return new Promise(ok=>{const id=++MT.sec,lim=Math.max(2500,(DIR.med||0)*8);
+    const t=setTimeout(()=>{if(!MT.pend.delete(id))return;MT.lentos=(MT.lentos||0)+1;if(MT.lentos>=2)workerRoto('no contesta en '+Math.round(lim)+' ms');ok({top:[],ms:lim,fallo:true})},lim);
+    MT.pend.set(id,m=>{clearTimeout(t);if(!m.fallo)MT.lentos=0;ok(m)});
+    try{MT.w.postMessage({tipo:'foto',id,px:img.data,w:img.width,h:img.height,rect},[img.data.buffer])}
+    catch(_){clearTimeout(t);MT.pend.delete(id);workerRoto('no acepta la imagen');ok({top:[],ms:0,fallo:true})}});
   const refs=await firmas(),t0=performance.now();
   return {top:VREC.directo({px:img.data,w:img.width,h:img.height,ch:4},refs,rect).slice(0,6).map(x=>({i:x.i,g:x.g,score:x.score})),ms:performance.now()-t0}}
 /* el marco guía (63:88) centrado: el mismo para el directo y para el vídeo grabado */
@@ -4367,8 +4378,9 @@ async function abrirDirecto(){
   try{await encender()}catch(e){cerrarDirecto(true);
     if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))DIR.bloq='La cámara en directo no está disponible: '+(ERRCAM[e.name])+' Mientras, puedes usar «Hacer foto» o «Pasar un mazo en vídeo».';
     else toast(ERRCAM[e&&e.name]||'No se ha podido abrir la cámara');render();return}
-  DIR.seg=VREC.seguidor({min:0.76,margen:0.06,n:3,salida:2});DIR.ms=[];DIR.on=true;pintaDirecto();
-  motor().catch(()=>{});bucle()}
+  DIR.seg=VREC.seguidor({min:0.76,margen:0.06,n:3,salida:2,caida:0.12});   // caida: cambiar una carta por otra igual sin dejar el marco vacíoDIR.ms=[];DIR.on=true;pintaDirecto();
+  motor().catch(()=>{});arrancar()}
+function arrancar(){clearTimeout(DIR.tm);DIR.vuelta=(DIR.vuelta||0)+1;DIR.fallos=0;bucle(DIR.vuelta)}
 async function encender(){apagar();
   const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:DIR.cara},width:{ideal:1280},height:{ideal:720}}});
   DIR.stream=s;DIR.v.srcObject=s;try{await DIR.v.play()}catch(_){}
@@ -4377,9 +4389,14 @@ async function encender(){apagar();
   try{const ds=await navigator.mediaDevices.enumerateDevices();$v('va-dcam').hidden=ds.filter(d=>d.kind==='videoinput').length<2}catch(_){$v('va-dcam').hidden=true}}
 function apagar(){if(DIR.stream){DIR.stream.getTracks().forEach(t=>t.stop());DIR.stream=null}if(DIR.v)DIR.v.srcObject=null}
 function pausar(txt){if(!DIR.on&&!DIR.stream)return;DIR.on=false;clearTimeout(DIR.tm);apagar();const p=$v('va-dpausa');if(p){$v('va-dpausat').textContent=txt||'Cámara en pausa.';p.hidden=false}}
-async function reanudar(){$v('va-dpausa').hidden=true;try{await encender();DIR.on=true;DIR.seg.soltar();bucle()}catch(e){pausar(ERRCAM[e&&e.name]||'No se ha podido abrir la cámara.')}}
+async function reanudar(){$v('va-dpausa').hidden=true;try{await encender();DIR.on=true;DIR.seg.soltar();arrancar()}catch(e){pausar(ERRCAM[e&&e.name]||'No se ha podido abrir la cámara.')}}
 function cerrarDirecto(sinPintar){DIR.on=false;clearTimeout(DIR.tm);apagar();const d=$v('va-dir');if(d)d.hidden=true;document.documentElement.classList.remove('va-dir-on');if(!sinPintar)render()}
-async function bucle(){if(!DIR.on)return;const t0=performance.now(),V=DIR.v;
+async function bucle(v){if(!DIR.on||v!==DIR.vuelta)return;const t0=performance.now();
+  try{await vuelta(v);if(DIR.fallos){DIR.fallos=0;$v('va-dpista').classList.remove('va-d-err')}}
+  catch(e){DIR.fallos=(DIR.fallos||0)+1;console.warn('valoraciones: fallo en el escáner',e);
+    if(DIR.fallos>=5){const p=$v('va-dpista');p.classList.add('va-d-err');p.textContent='El reconocimiento está fallando ('+String(e&&e.message||e).slice(0,80)+'). Sigo intentándolo; si no se arregla, cierra y vuelve a abrir el escáner o usa «Hacer foto».'}}
+  finally{if(DIR.on&&v===DIR.vuelta){clearTimeout(DIR.tm);DIR.tm=setTimeout(()=>bucle(v),Math.max(20,140-(performance.now()-t0)))}}}
+async function vuelta(v){const V=DIR.v;
   if(REFS_OK&&V.readyState>=2&&V.videoWidth){
     const d=$v('va-dir').getBoundingClientRect(),m=marcoEn(d.width,d.height),vw=V.videoWidth,vh=V.videoHeight,s=Math.max(d.width/vw,d.height/vh),ox=(d.width-vw*s)/2,oy=(d.height-vh*s)/2;
     const Z=VREC.zona(vw,vh,{x:(m.x-ox)/s,y:(m.y-oy)/s,w:m.w/s,h:m.h/s});
@@ -4387,23 +4404,23 @@ async function bucle(){if(!DIR.on)return;const t0=performance.now(),V=DIR.v;
     if(DIR.cv.width!==Z.ow||DIR.cv.height!==Z.oh){DIR.cv.width=Z.ow;DIR.cv.height=Z.oh}
     DIR.cx.drawImage(V,Z.x0,Z.y0,Z.cw,Z.chh,0,0,Z.ow,Z.oh);
     let img=null;try{img=DIR.cx.getImageData(0,0,Z.ow,Z.oh)}catch(_){pausar('El navegador no deja leer la imagen de la cámara.');return}
-    const r=await analizar(img,Z.rect);if(!DIR.on)return;
+    const r=await analizar(img,Z.rect);if(!DIR.on||v!==DIR.vuelta)return;
+    if(r.fallo){$v('va-ddiag').textContent=MT.roto?'motor en la página ('+MT.roto+')':'el motor no ha contestado';return}
     DIR.ms.push(r.ms);if(DIR.ms.length>20)DIR.ms.shift();
-    const med=DIR.ms.slice().sort((a,b)=>a-b)[DIR.ms.length>>1],lento=med>220;
+    const med=DIR.med=DIR.ms.slice().sort((a,b)=>a-b)[DIR.ms.length>>1],lento=med>220;
     // móvil lento: 2 fotogramas seguidos con nota y margen más exigentes, para no pasar de ~1 s (MEDIDA.md)
     DIR.seg.o.n=lento?2:3;DIR.seg.o.min=lento?0.78:0.76;DIR.seg.o.margen=lento?0.08:0.06;
-    $v('va-ddiag').textContent=Math.round(med)+' ms por fotograma';
+    $v('va-ddiag').textContent=Math.round(med)+' ms por fotograma'+(MT.roto?' · motor en la página':'');
     procesar(DIR.seg.paso(r.top))}
-  else if(REFS_ERR){pausar('El reconocimiento no funciona en este navegador. Búscala a mano.');return}
-  DIR.tm=setTimeout(bucle,Math.max(20,140-(performance.now()-t0)))}
+  else if(REFS_ERR){pausar('El reconocimiento no funciona en este navegador. Búscala a mano.')}}
 function procesar(e){const mk=$v('va-dmarco'),pista=$v('va-dpista');
   if(e.estado==='nueva'){const ent=indice()[e.i];if(!ent)return;const a=est().abierta,x=itemDe(ent,'directo');
     const o=a.items.find(y=>y.via==='directo'&&y.n===x.n&&y.im===x.im&&y.fuente==='mercado');
     if(o){o.q=Math.min(999,o.q+1);DIR.ultima=o.id}else{a.items.unshift(x);DIR.ultima=x.id}
-    guardaAbierta(a);
+    if(!guardaAbierta(a))throw new Error('no se ha podido guardar la carta');
     mk.className='va-d-marco ok';clearTimeout(DIR.okTm);DIR.okTm=setTimeout(()=>mk.className='va-d-marco',700);$v('va-dprog').style.width='0';
     pitar();if(navigator.vibrate)try{navigator.vibrate(60)}catch(_){}
-    pista.textContent='Hecho. Pasa a la siguiente';pintaDirecto();return}
+    pista.textContent='Hecho. Pasa a la siguiente';try{pintaDirecto()}catch(err){console.warn('valoraciones: pintar el directo',err)}return}
   if(mk.className!=='va-d-marco ok')mk.className=e.estado==='viendo'?'va-d-marco viendo':'va-d-marco';
   $v('va-dprog').style.width=e.estado==='viendo'?Math.round(e.prog*100)+'%':'0';
   pista.textContent=e.estado==='viendo'?'Reconociendo…':e.estado==='misma'?'Contada. Retira la carta o pulsa +1 si tienes otra igual':(est().abierta.items.length?'Siguiente carta':'Pon una carta dentro del marco')}
