@@ -651,8 +651,8 @@ h4.role{margin:16px 0 2px;text-transform:capitalize;color:var(--chakra);display:
     </div>
 
     <!--ORDEN:NOV--><details class="acc ord-nov" data-ord-k="novedades"><summary>Novedades <span class="ord-nd">· la última, del 07/12/2026</span></summary><div class="acc-b ord-nov-b"><details class="acc" open><summary>Novedades a 07/12/2026</summary><div class="acc-b">
-      <ul><!--TORNEO:NOV--><li><b>Laboratorio:</b> los diez mazos de la app, todos contra todos (900 partidas en el simulador): quién gana más y dónde falla cada uno. <a href="#competicion" data-go="competicion">Abrir Competir</a></li><!--/TORNEO:NOV-->
-        <li><b>Valoraciones:</b> sección nueva. Pasa tus cartas por delante de la cámara del móvil y las reconoce y suma solas, con lo que vale cada una según las ventas reales de la base de mercado. También con un vídeo del mazo o con una foto. Guarda cada sesión en tu cartera, que compara lo que valían al guardarlas con los precios de hoy. <a href="#valorar">Abrir</a></li>
+      <ul><!--TORNEO:NOV-->        <li><b>Valoraciones:</b> sección nueva. Pasa tus cartas por delante de la cámara del móvil y las reconoce y suma solas, con lo que vale cada una según las ventas reales de la base de mercado. También con un vídeo del mazo o con una foto. Guarda cada sesión en la cartera que elijas (puedes tener varias, como «Mi colección» y «Repetidas»), que compara lo que valían al guardarlas con los precios de hoy, sigue su valor cuando cambia el mercado y se exporta a PDF o a un HTML editable. <a href="#valorar">Abrir</a></li>
+<li><b>Laboratorio:</b> los diez mazos de la app, todos contra todos (900 partidas en el simulador): quién gana más y dónde falla cada uno. <a href="#competicion" data-go="competicion">Abrir Competir</a></li><!--/TORNEO:NOV-->
         <li data-nmh="nov_586d5a16" hidden></li><li data-nmh="nov_e45fa4ee" hidden></li><li data-nmh="nov_000eacf8" hidden></li>
         <li data-nmh="nov_eab617fe" hidden></li>
         <li data-nmh="nov_31cb0394" hidden></li>
@@ -3634,6 +3634,170 @@ if((location.hash||'').replace('#','')==='revisiones')window.go('revisiones',tru
 })();
 </script>
 <!--REVISIONES:FIN-->
+<!--TORNEO:INICIO-->
+<style>
+/* ===== Competir · Laboratorio (torneo interno) ===== */
+#tn-lab .tn-row{display:grid;grid-template-columns:minmax(96px,34%) 1fr 48px;gap:10px;align-items:center;padding:4px 0}
+#tn-lab .tn-lab{font-size:.84rem;line-height:1.2}
+#tn-lab .tn-val{font-size:.86rem;font-variant-numeric:tabular-nums}
+#tn-lab .tn-track{position:relative;height:12px;border-left:1px solid var(--line)}
+#tn-lab .tn-fill{height:12px;border-radius:0 4px 4px 0;background:var(--orange)}
+#tn-lab .tn-mid{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--muted);opacity:.6}
+#tn-lab .tn-scroll{overflow-x:auto}
+#tn-lab table{border-collapse:collapse;width:100%;font-size:.84rem}
+#tn-lab th,#tn-lab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#tn-lab th{color:var(--muted);font-weight:600;font-size:.78rem}
+#tn-lab td.n,#tn-lab th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tn-lab .tn-heat th,#tn-lab .tn-heat td{text-align:center;padding:5px 4px;border:2px solid var(--surface)}
+#tn-lab .tn-heat th.rl{text-align:right;white-space:nowrap;color:var(--text);font-weight:500}
+#tn-lab .tn-heat td{min-width:34px;font-variant-numeric:tabular-nums}
+#tn-lab details{border-top:1px solid var(--line);padding-top:10px}
+#tn-lab summary{cursor:pointer;font-weight:700}
+#tn-lab .tn-sel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+#tn-lab .tn-sel select{width:100%;min-width:0;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.86rem}
+#tn-lab .tn-duo{display:flex;height:14px;gap:2px}
+#tn-lab .tn-duo i{display:block;height:14px;min-width:2px}
+#tn-lab .tn-a{background:var(--orange);border-radius:4px 0 0 4px}
+#tn-lab .tn-b{background:#338ced;border-radius:0 4px 4px 0}
+#tn-lab .tn-score{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.9rem}
+#tn-lab .tn-score b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+#tn-lab .tn-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+#tn-riv .tn-rr{display:grid;grid-template-columns:auto minmax(0,1fr) 84px 58px auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+#tn-riv .tn-rr:last-of-type{border-bottom:0}
+#tn-riv .tn-rn{font-size:.86rem;line-height:1.2}
+#tn-riv .tn-rv{font-size:.86rem;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#tn-riv .tn-track{position:relative;height:10px;border-left:1px solid var(--line)}
+#tn-riv .tn-fill{height:10px;border-radius:0 4px 4px 0;background:var(--orange)}
+#tn-riv .tn-mid{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--muted);opacity:.6}
+#tn-riv .tn-go{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:5px 8px;font:inherit;font-size:.78rem;cursor:pointer}
+@media(max-width:520px){#tn-riv .tn-rr{grid-template-columns:auto minmax(0,1fr) 58px auto}#tn-riv .tn-track{display:none}}
+#tn-lab .tn-ct td{padding:6px 6px}
+#tn-lab .tn-ct td:first-child{white-space:normal}
+#tn-lab details.tn-def{border-top:1px solid var(--line);padding:8px 0}
+#tn-lab details.tn-def:first-child{border-top:0}
+#tn-lab details.tn-def summary{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:.88rem}
+#tn-lab details.tn-def summary .tiny{font-weight:400}
+#tn-lab details.tn-def p{margin:6px 0 0}
+#tn-lab details.tn-mas{border-top:0;padding-top:0}
+#tn-lab details.tn-mas summary{font-weight:600;font-size:.86rem}
+#tn-lab .tn-warn{border-left:3px solid var(--orange);padding-left:12px}
+</style>
+<script>
+/* ===================== COMPETIR · LABORATORIO · torneo interno de 10 mazos (07/12/2026) ===================== */
+(function(){
+'use strict';
+const T={"fecha": "7 de diciembre de 2026", "n": 900, "orden": ["ORO", "CAZ", "HA", "SP", "SONT", "SI", "SONC", "SONF", "JIR", "SONTS"], "nombre": {"ORO": "Orochimaru (Salih)", "CAZ": "Cazador de Sonido (Mroz)", "HA": "Hoja y Arena", "SP": "Sound Four Puertas", "SONT": "Sonido Tedd", "SI": "Sasuke-Itachi", "SONC": "Sonido de campeón", "SONF": "Sonido finalista", "JIR": "Jiraiya y ranas", "SONTS": "Sonido con Tsunade"}, "rank": [{"k": "ORO", "w": 128, "n": 180, "pf": 22.9, "pc": 15.5, "rr": ["1.6/1.2", "4.1/2.4", "6.9/4.4", "10.0/7.3"], "fp": 52, "fw": 63, "mano": 3.0}, {"k": "CAZ", "w": 107, "n": 180, "pf": 22.3, "pc": 17.5, "rr": ["1.4/1.6", "3.9/3.0", "6.6/5.4", "10.4/7.6"], "fp": 49, "fw": 48, "mano": 4.9}, {"k": "HA", "w": 105, "n": 180, "pf": 19.4, "pc": 17.4, "rr": ["1.4/1.2", "3.4/2.9", "5.7/5.3", "8.9/7.9"], "fp": 53, "fw": 53, "mano": 4.3}, {"k": "SP", "w": 104, "n": 180, "pf": 21.9, "pc": 19.0, "rr": ["1.3/1.6", "3.4/3.7", "7.1/5.2", "10.1/8.5"], "fp": 39, "fw": 49, "mano": 2.6}, {"k": "SONT", "w": 93, "n": 180, "pf": 19.0, "pc": 19.2, "rr": ["1.2/1.5", "3.1/3.5", "6.2/5.3", "8.4/8.9"], "fp": 44, "fw": 44, "mano": 3.4}, {"k": "SI", "w": 88, "n": 180, "pf": 19.6, "pc": 19.1, "rr": ["1.3/1.6", "3.6/3.1", "5.7/5.7", "8.9/8.6"], "fp": 43, "fw": 38, "mano": 3.3}, {"k": "SONC", "w": 82, "n": 180, "pf": 18.7, "pc": 20.8, "rr": ["1.2/1.6", "2.7/4.0", "5.4/6.2", "9.3/8.9"], "fp": 45, "fw": 33, "mano": 4.2}, {"k": "SONF", "w": 74, "n": 180, "pf": 21.4, "pc": 22.6, "rr": ["1.3/1.9", "3.5/4.3", "6.7/6.5", "9.7/9.8"], "fp": 39, "fw": 31, "mano": 3.7}, {"k": "JIR", "w": 71, "n": 180, "pf": 18.5, "pc": 25.4, "rr": ["2.5/0.8", "3.7/3.8", "4.8/8.3", "7.3/12.4"], "fp": 74, "fw": 33, "mano": 9.9}, {"k": "SONTS", "w": 48, "n": 180, "pf": 15.6, "pc": 22.8, "rr": ["1.3/1.5", "2.7/3.9", "4.4/7.1", "7.2/10.3"], "fp": 58, "fw": 17, "mano": 4.6}], "mat": {"ORO": [null, 11, 14, 13, 13, 14, 16, 17, 14, 16], "CAZ": [9, null, 11, 11, 11, 11, 13, 13, 11, 17], "HA": [6, 9, null, 9, 13, 9, 14, 11, 14, 20], "SP": [7, 9, 11, null, 11, 11, 10, 13, 16, 16], "SONT": [7, 9, 7, 9, null, 13, 11, 13, 10, 14], "SI": [6, 9, 11, 9, 7, null, 12, 10, 13, 11], "SONC": [4, 7, 6, 10, 9, 8, null, 13, 10, 15], "SONF": [3, 7, 9, 7, 7, 10, 7, null, 12, 12], "JIR": [6, 9, 6, 4, 10, 7, 10, 8, null, 11], "SONTS": [4, 3, 0, 4, 6, 9, 5, 8, 9, null]}, "def": {"ORO": ["Dos cartas flojas y poco más", "Es el mejor de los diez. Sus dos Refuerzos Planeados se quedan en la mano el 60 % de las veces que salen y Tenten resta. Solo Cazador le aguanta (11-9)."], "CAZ": ["Se le atascan cartas y exige técnica", "No tiene ningún cruce malo salvo Orochimaru (9-11), pero acaba con 4,9 cartas sin jugar: Refuerzos Planeados (65 % en mano), Gaara Tácticas (59 %) y Sakura Genin (51 %). Depende de jugar bien las ocultas."], "HA": ["Techo de puntos bajo", "Aplasta al Sonido flojo (20-0 a Sonido con Tsunade) pero hace pocos puntos (19,4 por partida) y pierde 6-14 con Orochimaru. Ebisu resta 11 puntos de victoria y Gaara Escudo se queda en mano el 52 %."], "SP": ["Arranca tarde", "Pierde las rondas 1 y 2 (3,4 a 3,7 en la segunda) y remonta en la 3 y la 4. Las bombas (Flash 70 % en mano, Humo 48 %) casi no se juegan. 7-13 con Orochimaru."], "SONT": ["Mazo de mitad de tabla", "Ni gana ni pierde claro contra nadie, salvo 7-13 con Orochimaru y con Hoja y Arena. Sakon Puerta Oeste resta 16 puntos y Sakon Portador se queda en mano el 61 %."], "SI": ["Piezas que se necesitan entre sí", "Itachi Akatsuki se queda en mano el 48 % (necesita a Sasuke en la misión) y Tsunade resta. Gana solo el 38 % cuando pasa primero en la última ronda."], "SONC": ["Segunda ronda muy floja", "En la ronda 2 hace 2,7 puntos y encaja 4,0. Tazuna (70 % en mano) y Sakon Portador (68 %) se atascan. Gana el 33 % cuando pasa primero al final."], "SONF": ["Encaja demasiado", "Es el segundo mazo que más puntos recibe (22,6). Bomba Flash se queda en mano el 77 %. Pierde con siete de los nueve rivales."], "JIR": ["Se queda sin mesa", "Gana la ronda 1 (2,5 a 0,8) y luego se hunde (7,3 a 12,4 en la cuarta): las invocaciones vuelven a la mano cada ronda, acaba con 9,9 cartas sin jugar y no acumula chakra. Es el mazo que peor lleva el piloto automático."], "SONTS": ["No compite", "Último con el 27 %. Pierde 0-20 con Hoja y Arena y gana el 17 % cuando pasa primero al final."]}, "x": {"ORO|SONC": [50, 33, 1128, 786, 75, 219, 354, 465, 62, 96, 205, 416, 25, 16, 21, 12, 28, 8, 105, 196, 20, 5], "ORO|SP": [50, 32, 1066, 907, 90, 216, 324, 421, 56, 127, 261, 458, 25, 18, 32, 18, 17, 4, 127, 125, 7, 5], "ORO|SI": [50, 34, 1057, 769, 79, 176, 343, 457, 56, 139, 204, 370, 25, 17, 28, 18, 22, 6, 125, 143, 10, 3], "ORO|SONF": [50, 38, 1314, 824, 88, 262, 404, 556, 63, 121, 236, 404, 25, 19, 35, 26, 15, 3, 151, 183, 18, 3], "ORO|HA": [50, 39, 1083, 652, 80, 186, 328, 489, 48, 111, 193, 300, 25, 17, 18, 14, 32, 7, 154, 219, 16, 2], "ORO|JIR": [50, 36, 1344, 815, 60, 246, 419, 619, 113, 125, 229, 348, 25, 17, 14, 8, 36, 8, 126, 458, 24, 5], "ORO|CAZ": [50, 25, 981, 918, 96, 178, 295, 412, 46, 153, 275, 444, 25, 10, 28, 12, 22, 9, 181, 216, 12, 10], "ORO|SONT": [50, 31, 1051, 766, 84, 192, 305, 466, 50, 121, 237, 358, 25, 14, 31, 16, 19, 4, 135, 150, 15, 5], "ORO|SONTS": [50, 40, 1182, 648, 73, 198, 368, 543, 63, 118, 178, 289, 25, 21, 23, 18, 27, 5, 157, 184, 21, 1], "CAZ|SONF": [20, 13, 494, 395, 35, 115, 140, 204, 38, 47, 127, 183, 10, 5, 11, 6, 9, 2, 103, 105, 6, 2], "CAZ|SONTS": [20, 17, 481, 263, 33, 79, 136, 233, 20, 47, 87, 109, 10, 9, 7, 6, 13, 2, 103, 119, 9, 1], "CAZ|JIR": [20, 11, 508, 373, 11, 100, 157, 240, 57, 53, 105, 158, 10, 7, 7, 4, 13, 6, 98, 177, 6, 1], "SONT|SONC": [20, 11, 375, 370, 29, 67, 120, 159, 25, 65, 98, 180, 10, 6, 14, 6, 6, 1, 72, 74, 3, 4], "SI|SONC": [20, 12, 419, 336, 21, 85, 154, 159, 29, 41, 72, 194, 10, 4, 11, 5, 9, 2, 70, 76, 5, 2], "SONF|SONTS": [20, 12, 503, 373, 23, 85, 178, 217, 42, 76, 88, 167, 10, 5, 8, 4, 12, 4, 61, 96, 5, 1], "SONF|JIR": [20, 12, 573, 388, 15, 77, 199, 272, 56, 94, 75, 141, 10, 6, 4, 1, 15, 4, 72, 207, 10, 1], "SONT|SONTS": [20, 14, 432, 306, 31, 73, 135, 193, 25, 57, 85, 139, 10, 8, 7, 4, 13, 3, 59, 68, 5, 0], "SONT|JIR": [20, 10, 451, 399, 13, 53, 179, 206, 46, 88, 84, 181, 10, 5, 2, 0, 18, 8, 50, 199, 5, 3], "SP|SI": [20, 11, 411, 390, 14, 61, 155, 181, 39, 78, 82, 191, 10, 6, 12, 7, 8, 4, 53, 51, 3, 2], "JIR|SONTS": [20, 11, 402, 446, 51, 81, 113, 157, 11, 57, 145, 233, 10, 4, 15, 8, 5, 2, 222, 88, 4, 6], "HA|SI": [20, 9, 330, 380, 29, 47, 114, 140, 22, 76, 101, 181, 10, 4, 13, 6, 7, 4, 95, 73, 4, 6], "CAZ|SONC": [20, 13, 496, 305, 35, 86, 126, 249, 26, 52, 109, 118, 10, 7, 11, 5, 9, 1, 109, 109, 10, 2], "CAZ|SP": [20, 11, 449, 392, 36, 85, 130, 198, 25, 65, 125, 177, 10, 6, 14, 6, 6, 1, 93, 48, 5, 3], "CAZ|HA": [20, 11, 414, 314, 18, 61, 147, 188, 33, 70, 68, 143, 10, 5, 9, 5, 11, 5, 97, 88, 6, 3], "SONC|SONF": [20, 13, 441, 434, 24, 68, 137, 210, 42, 83, 127, 182, 10, 5, 13, 7, 7, 1, 80, 88, 2, 2], "SONC|SONTS": [20, 15, 449, 301, 24, 67, 133, 225, 31, 58, 87, 125, 10, 10, 8, 5, 12, 2, 87, 102, 7, 2], "SONC|JIR": [20, 10, 449, 433, 25, 67, 132, 225, 37, 86, 126, 184, 10, 6, 7, 2, 13, 5, 101, 178, 6, 6], "SP|SONF": [20, 13, 481, 407, 40, 82, 161, 198, 21, 73, 106, 207, 10, 7, 10, 7, 10, 4, 75, 69, 6, 2], "HA|SONF": [20, 11, 422, 389, 39, 77, 126, 180, 20, 62, 118, 189, 10, 6, 12, 6, 8, 3, 85, 73, 5, 4], "SP|SONT": [20, 11, 410, 359, 36, 75, 107, 192, 19, 55, 123, 162, 10, 4, 10, 7, 10, 6, 49, 61, 3, 2], "HA|SONT": [20, 13, 406, 293, 33, 69, 118, 186, 19, 53, 91, 130, 10, 6, 11, 8, 9, 4, 84, 61, 7, 1], "SP|SONTS": [20, 16, 484, 300, 27, 84, 160, 213, 29, 54, 74, 143, 10, 9, 6, 3, 14, 1, 60, 87, 6, 2], "SP|JIR": [20, 16, 604, 329, 17, 78, 209, 300, 55, 89, 77, 108, 10, 9, 5, 3, 15, 2, 44, 190, 10, 0], "HA|SONTS": [20, 20, 506, 196, 26, 86, 155, 239, 25, 36, 55, 80, 10, 10, 6, 6, 14, 0, 96, 104, 12, 0], "HA|JIR": [20, 14, 487, 320, 7, 74, 158, 248, 51, 62, 87, 120, 10, 6, 3, 2, 17, 5, 81, 219, 8, 3], "CAZ|SONT": [20, 11, 424, 342, 17, 72, 143, 192, 36, 60, 92, 154, 10, 4, 10, 4, 10, 3, 91, 82, 6, 3], "CAZ|SI": [20, 11, 388, 371, 33, 57, 102, 196, 22, 75, 123, 151, 10, 6, 13, 6, 7, 2, 103, 70, 5, 4], "SP|SONC": [20, 10, 411, 404, 33, 71, 118, 189, 24, 69, 121, 190, 10, 6, 9, 4, 11, 5, 45, 66, 4, 4], "HA|SONC": [20, 14, 403, 317, 28, 85, 117, 173, 21, 33, 100, 163, 10, 7, 14, 9, 6, 1, 85, 76, 6, 4], "SONT|SONF": [20, 13, 498, 367, 38, 82, 169, 209, 25, 70, 93, 179, 10, 5, 11, 6, 9, 2, 90, 74, 5, 2], "SI|SONF": [20, 10, 433, 454, 38, 72, 118, 196, 28, 86, 143, 184, 10, 6, 9, 4, 10, 4, 69, 59, 3, 4], "SONT|SI": [20, 13, 380, 341, 24, 64, 116, 176, 29, 60, 101, 151, 10, 5, 10, 5, 10, 2, 75, 57, 3, 1], "HA|SP": [20, 9, 352, 408, 40, 68, 87, 157, 16, 56, 141, 195, 10, 4, 13, 5, 7, 3, 79, 52, 0, 4], "SI|SONTS": [20, 11, 376, 357, 20, 63, 128, 165, 33, 59, 92, 173, 10, 5, 11, 4, 9, 2, 76, 88, 4, 3], "SI|JIR": [20, 13, 508, 353, 14, 96, 149, 249, 60, 61, 100, 132, 10, 6, 6, 2, 14, 3, 73, 212, 7, 1]}, "nx": 1170, "app": {"ORO": "r-mun-salih", "CAZ": "r-mun-1", "HA": "r-mun-8", "SP": "b-t2-sonido4", "SONT": "r-mun-3", "SONC": "c-sonido", "SONF": "r-mun-2", "JIR": "r-jiraiya-sapos"}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=(w,n)=>Math.round(100*w/n);
+const com=x=>String(x).replace('.',',');
+/* cruce visto desde A: la tabla guarda cada pareja una sola vez */
+function cr(a,b){
+  let v=T.x[a+'|'+b];if(v)return {n:v[0],wa:v[1],wb:v[0]-v[1],pa:v[2],pb:v[3],ra:v.slice(4,8),rb:v.slice(8,12),a1:v[12],a1w:v[13],fa:v[14],faw:v[15],fb:v[16],fbw:v[17],ma:v[18],mb:v[19],za:v[20],zb:v[21]};
+  v=T.x[b+'|'+a];if(!v)return null;
+  return {n:v[0],wa:v[0]-v[1],wb:v[1],pa:v[3],pb:v[2],ra:v.slice(8,12),rb:v.slice(4,8),a1:v[0]-v[12],a1w:(v[0]-v[1])-(v[12]-v[13]),fa:v[16],faw:v[17],fb:v[14],fbw:v[15],ma:v[19],mb:v[18],za:v[21],zb:v[20]};
+}
+const m1=(x,n)=>com((x/n).toFixed(1));
+/* ¿la ventaja se sale del azar? intervalo del 95 % alrededor del 50 % */
+const clara=(w,n)=>Math.abs(w-n/2)>0.98*Math.sqrt(n);
+function veredicto(c,a,b){
+  if(!clara(c.wa,c.n))return `<span class="pill warn">≈ Igualado</span> <span class="tiny">la diferencia cabe en el azar con ${c.n} partidas</span>`;
+  const g=c.wa>c.wb?a:b;return `<span class="pill ok">▲ Ventaja de ${esc(T.nombre[g])}</span>`;
+}
+function cmpHtml(a,b){
+  if(a===b)return '<p class="muted small">Elige dos mazos distintos.</p>';
+  const c=cr(a,b);if(!c)return '';
+  const A=esc(T.nombre[a]),B=esc(T.nombre[b]),da='<i class="tn-dot" style="background:var(--orange)"></i>',db='<i class="tn-dot" style="background:#338ced"></i>';
+  const fila=(l,x,y,t)=>`<tr${t?` title="${t}"`:''}><td>${l}</td><td class="n">${x}</td><td class="n">${y}</td></tr>`;
+  const de=(w,n)=>n?`${w} de ${n}`:'—';
+  return `<div class="tn-score"><span>${da}${A}<br><b>${c.wa}</b></span><span class="tiny" style="text-align:center">${c.n} partidas</span><span style="text-align:right">${db}${B}<br><b>${c.wb}</b></span></div>
+   <div class="tn-duo" title="${A} ${c.wa} – ${c.wb} ${B}"><i class="tn-a" style="width:${(100*c.wa/c.n).toFixed(1)}%"></i><i class="tn-b" style="flex:1"></i></div>
+   <p>${veredicto(c,a,b)}</p>
+   <details class="tn-mas"><summary>Ver el detalle del cruce</summary><div class="tn-scroll"><table class="tn-ct"><thead><tr><th></th><th class="n" title="${A}">${da}${a}</th><th class="n" title="${B}">${db}${b}</th></tr></thead><tbody>
+   ${fila('Victorias',c.wa+' ('+pc(c.wa,c.n)+' %)',c.wb+' ('+pc(c.wb,c.n)+' %)')}
+   ${fila('Puntos por partida',m1(c.pa,c.n),m1(c.pb,c.n))}
+   ${[0,1,2,3].map(i=>fila('Puntos en la ronda '+(i+1),m1(c.ra[i],c.n),m1(c.rb[i],c.n))).join('')}
+   ${fila('Gana saliendo primero',de(c.a1w,c.a1),de((c.n-c.a1)-(c.wa-c.a1w),c.n-c.a1),'Partidas en las que ese mazo empieza la ronda 1')}
+   ${fila('Gana saliendo segundo',de(c.wa-c.a1w,c.n-c.a1),de(c.a1-c.a1w,c.a1))}
+   ${fila('Pasa primero en la ronda 4',de(c.fa,c.n),de(c.fb,c.n))}
+   ${fila('Gana cuando pasa primero',de(c.faw,c.fa),de(c.fbw,c.fb))}
+   ${fila('Palizas (15 puntos o más)',c.za,c.zb)}
+   ${fila('Cartas que se quedan en la mano',m1(c.ma,c.n),m1(c.mb,c.n))}
+   </tbody></table></div>
+   <p class="tiny">Error típico del porcentaje de victorias: ±${Math.round(50/Math.sqrt(c.n))} puntos. Los cruces del Orochimaru tienen 50 partidas; el resto, 20.</p></details>`;
+}
+function cmpPinta(){
+  const sa=document.getElementById('tn-sa'),sb=document.getElementById('tn-sb'),o=document.getElementById('tn-cmp');
+  if(!(sa&&sb&&o))return;const ab=!!o.querySelector('details[open]');o.innerHTML=cmpHtml(sa.value,sb.value);const d=o.querySelector('details');if(d&&ab)d.open=true;
+}
+let PEND=null;
+function cmpAbre(a,b){
+  PEND=[a,b];if(typeof go==='function')go('competicion');
+  let n=0;(function f(){const sa=document.getElementById('tn-sa'),sb=document.getElementById('tn-sb');
+    if(sa&&sb){sa.value=a;sb.value=b;PEND=null;cmpPinta();const p=document.getElementById('tn-cmpp');if(p)p.scrollIntoView({block:'start'});}
+    else if(n++<40)setTimeout(f,50)})();
+}
+/* ---- pestaña Rivales de la guía de cada mazo ---- */
+function rivHtml(k){
+  const L=T.orden.filter(o=>o!==k).map(o=>({o,c:cr(k,o)})).sort((x,y)=>y.c.wa/y.c.n-x.c.wa/x.c.n);
+  const W=L.reduce((s,x)=>s+x.c.wa,0),N=L.reduce((s,x)=>s+x.c.n,0);
+  const rows=L.map(({o,c})=>{const cl=clara(c.wa,c.n),up=c.wa>c.wb,id=T.app[o];
+    return `<div class="tn-rr"><span class="pill ${cl?(up?'ok':'bad'):'warn'}">${cl?(up?'▲':'▼'):'≈'}</span>
+     <div class="tn-rn">${id?`<a href="#guia-${id}" data-go="guia-${id}">${esc(T.nombre[o])}</a>`:esc(T.nombre[o])}<div class="tiny">${m1(c.pa,c.n)} – ${m1(c.pb,c.n)} puntos de media</div></div>
+     <div class="tn-track" title="${c.wa} victorias de ${c.n}"><div class="tn-fill" style="width:${(100*c.wa/c.n).toFixed(1)}%"></div><div class="tn-mid"></div></div>
+     <div class="tn-rv"><b>${c.wa}</b> de ${c.n}</div>
+     <button type="button" class="tn-go" data-tn-cmp="${k}|${o}">Comparar</button></div>`}).join('');
+  return `<span class="eyebrow">Laboratorio · ${T.fecha}</span><h3>Medido en el simulador</h3>
+   <p class="small">Partidas de este mazo contra cada rival, jugadas por un piloto automático con el motor real del juego. En total gana <b>${W} de ${N}</b> (${pc(W,N)} %).</p>
+   <div>${rows}</div>
+   <p class="tiny">▲ ventaja clara · ▼ desventaja clara · ≈ la diferencia cabe en el azar. El piloto juega sencillo: los mazos de técnica rinden más en buenas manos. «Comparar» abre el detalle en Competir.</p>`;
+}
+function rivPinta(){
+  if(typeof G==='undefined'||G.tab!=='rivales')return;
+  const B=document.getElementById('gd-body');if(!B||document.getElementById('tn-riv'))return;
+  const k=Object.keys(T.app).find(x=>T.app[x]===G.id);if(!k)return;
+  B.querySelectorAll('p.small').forEach(p=>{if(p.textContent.indexOf('todavía no hay porcentajes')>=0)p.textContent='Cruces razonados desde el texto de las cartas. Debajo, lo medido en el laboratorio.'});
+  const d=document.createElement('div');d.id='tn-riv';d.className='panel stack';d.innerHTML=rivHtml(k);B.appendChild(d);
+}
+function html(){
+  const opts=s=>T.orden.map(k=>`<option value="${k}"${k===s?' selected':''}>${esc(T.nombre[k])}</option>`).join('');
+  const bars=T.rank.map(r=>`<div class="tn-row" title="${esc(T.nombre[r.k])}: ${r.w} victorias de ${r.n}"><div class="tn-lab">${esc(T.nombre[r.k])}</div><div class="tn-track"><div class="tn-fill" style="width:${(100*r.w/r.n).toFixed(1)}%"></div><div class="tn-mid"></div></div><div class="tn-val">${pc(r.w,r.n)} %</div></div>`).join('');
+  const defs=T.rank.map(r=>`<details class="tn-def"><summary><span>${esc(T.nombre[r.k])}</span><span class="tiny">${esc(T.def[r.k][0])}</span></summary><p class="small">${esc(T.def[r.k][1])}</p></details>`).join('');
+  const heat='<table class="tn-heat"><thead><tr><th></th>'+T.orden.map(k=>`<th>${k}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+T.orden.map(k=>{
+    const row=T.mat[k];let tot=0;
+    const tds=row.map((v,j)=>{if(v==null)return '<td>·</td>';tot+=v;const d=(v-10)/10,m=Math.min(80,Math.round(Math.abs(d)*100));
+      return `<td style="background:color-mix(in oklab,${d>0?'#338ced':'#eb6263'} ${m}%,transparent)" title="${esc(T.nombre[k])} gana ${v} de 20 a ${esc(T.nombre[T.orden[j]])}">${v}</td>`}).join('');
+    return `<tr><th class="rl">${k} · ${esc(T.nombre[k])}</th>${tds}<td><b>${tot}</b></td></tr>`}).join('')+'</tbody></table>';
+  const prof=T.rank.map(r=>`<tr><td>${esc(T.nombre[r.k])}</td><td class="n">${com(r.pf)}–${com(r.pc)}</td>${r.rr.map(x=>`<td class="n">${com(x)}</td>`).join('')}<td class="n">${r.fp} %</td><td class="n">${r.fw} %</td><td class="n">${com(r.mano)}</td></tr>`).join('');
+  return `<div><span class="eyebrow">Laboratorio · ${T.fecha}</span><h2>Los diez mazos, todos contra todos</h2>
+   <p class="muted" style="max-width:68ch">${T.n} partidas en el simulador (modo Solo v Self), 20 por cruce, jugadas por un piloto automático que usa el motor real del juego. Mide qué mazo rinde jugado de forma sencilla.</p></div>
+  <div class="panel stack"><h3>Quién gana más</h3><div>${bars}</div><p class="tiny">Porcentaje de victorias sobre 180 partidas por mazo. La línea de puntos marca el 50 %.</p></div>
+  <div class="panel stack" id="tn-cmpp"><h3>Comparar dos mazos</h3><p class="small muted">Elige dos mazos y mira cómo fue su cruce: ${T.nx.toLocaleString("es-ES",{useGrouping:"always"})} partidas entre los diez.</p>
+   <div class="tn-sel"><select id="tn-sa" aria-label="Primer mazo">${opts(PEND?PEND[0]:'ORO')}</select><span class="tiny">contra</span><select id="tn-sb" aria-label="Segundo mazo">${opts(PEND?PEND[1]:'CAZ')}</select></div>
+   <div id="tn-cmp" class="stack"></div></div>
+  <div class="panel stack"><h3>Más datos</h3>
+   <details><summary>El defecto de cada mazo</summary><p class="tiny">Toca un mazo para ver dónde falla.</p><div>${defs}</div></details>
+   <details><summary>Matriz de cruces</summary><p class="tiny">Victorias de la fila sobre la columna, de 20. Azul: gana la fila. Rojo: gana la columna. Error típico de cada celda: ±11 puntos.</p><div class="tn-scroll">${heat}</div></details>
+   <details><summary>Perfil por rondas</summary><p class="tiny">Puntos a favor / en contra en cada ronda, cuántas veces pasa primero en la ronda 4, cuánto gana cuando lo hace y cartas que se quedan en la mano.</p><div class="tn-scroll"><table><thead><tr><th>Mazo</th><th class="n">Puntos</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">R4</th><th class="n">Pasa 1.º</th><th class="n">Gana si pasa 1.º</th><th class="n">En mano</th></tr></thead><tbody>${prof}</tbody></table></div></details>
+   <div class="tn-warn"><p class="small"><b>Cómo leerlo.</b> El piloto solo mira una jugada por delante: castiga a los mazos de técnica (Jiraiya, Cazador, los Sonido con accesorios), que valen más en buenas manos. En los torneos reales el Sonido rinde mejor que en esta tabla.</p></div></div>`;
+}
+function pinta(){
+  const root=document.getElementById('cp-root');if(!root||document.getElementById('tn-lab'))return;
+  if(!root.children.length)return;
+  const d=document.createElement('div');d.id='tn-lab';d.className='stack';d.innerHTML=html();root.appendChild(d);cmpPinta();
+}
+function vigila(){
+  const root=document.getElementById('cp-root');if(!root||root._tn)return;root._tn=1;
+  new MutationObserver(()=>{if(!document.getElementById('tn-lab'))pinta()}).observe(root,{childList:true});
+  pinta();
+  document.addEventListener('change',e=>{if(e.target&&(e.target.id==='tn-sa'||e.target.id==='tn-sb'))cmpPinta()});
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-tn-cmp]');if(b){const p=b.dataset.tnCmp.split('|');cmpAbre(p[0],p[1])}});
+  const gd=document.getElementById('g-deck');
+  if(gd){new MutationObserver(rivPinta).observe(gd,{childList:true,subtree:true});rivPinta()}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vigila);else vigila();
+})();
+</script>
+<!--TORNEO:FIN-->
 <!--VALORACIONES:INICIO-->
 <style id="valoraciones-css">
 /* ===== Valoraciones ===== */
@@ -3753,6 +3917,41 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
   #v-valorar .va-cn .pill{align-self:center}
   #v-valorar .va-form{grid-template-columns:1fr}
 }
+/* carteras */
+#v-valorar .va-cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#v-valorar .va-car{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-width:0;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+#v-valorar .va-car b{font-family:var(--f-display);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-valorar .va-car .tiny{color:var(--muted)}
+#v-valorar .va-car:hover{border-color:var(--line2)}
+#v-valorar .va-car.on{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 12%,var(--surface))}
+#v-valorar .va-car.nueva{border-style:dashed;background:transparent}
+#v-valorar .va-car.nueva b{color:var(--orange2)}
+#v-valorar .va-cform{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#v-valorar .va-cform input{flex:1 1 180px;min-width:0;min-height:40px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit;font-size:var(--fs-base,.9375rem)}
+#v-valorar .va-cacc{flex-wrap:wrap;gap:6px}
+#v-valorar .va-cacc .ic{width:14px;height:14px}
+#v-valorar .va-dest{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+#v-valorar .va-dest select{flex:1 1 160px;min-width:0;min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid var(--orange);background:var(--bg2);color:var(--text);font:inherit}
+#v-valorar .va-evo{padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);gap:6px}
+#v-valorar .va-graf{display:block;width:100%;height:auto;max-height:180px;overflow:visible}
+#v-valorar .va-graf polyline{fill:none;stroke:var(--orange);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#v-valorar .va-graf circle{fill:var(--orange2);stroke:var(--bg2);stroke-width:1.5}
+#v-valorar .va-bajas summary{cursor:pointer;color:var(--muted);padding:6px 0}
+#v-valorar .va-bajas .va-row{opacity:.8}
+/* ventana inferior (fuera de #v-valorar): ver una sesión, mover una carta */
+#sheet-b .va-list{display:flex;flex-direction:column}
+#sheet-b .va-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);min-width:0}
+#sheet-b .va-row:first-child{border-top:0}
+#sheet-b .va-rt{min-width:0;overflow-wrap:anywhere}
+#sheet-b .va-mvc{align-items:flex-start;gap:10px}
+#sheet-b .va-mvc .th{pointer-events:none;flex:none}
+#sheet-b .va-mvc .grow{min-width:0;overflow-wrap:anywhere}
+#sheet-b .va-mvsel{flex:1 1 160px;min-width:0;min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit}
+#sheet-b .va-step{display:inline-flex;align-items:center;gap:8px}
+#sheet-b .va-step b{min-width:1.6em;text-align:center;font-family:var(--f-display)}
+#sheet-b .va-step .ibtn{width:34px;height:34px;font-size:var(--fs-lg,1.1rem);font-weight:700}
+#v-valorar .va-car.nueva b{white-space:normal}
+@media (max-width:560px){#v-valorar .va-rowc{flex-wrap:wrap}#v-valorar .va-rowc .va-rt{flex:1 1 0}#v-valorar .va-rowc .va-rc{flex-direction:row;flex-wrap:wrap;width:100%;justify-content:flex-end;align-items:center}}
 
 </style>
 <script id="va-motor">
@@ -3960,7 +4159,7 @@ return api})();
 (function(){
 'use strict';
 if(!document.getElementById('va-root'))return;
-const K={ses:'nm_val_sesion',hist:'nm_val_sesiones',car:'nm_val_cartera',tab:'nm_val_tab',son:'nm_val_sonido'},VIEJA='nm_valoraciones_v1';
+const K={ses:'nm_val_sesion',hist:'nm_val_sesiones',cars:'nm_val_carteras',car:'nm_val_cartera',tab:'nm_val_tab',son:'nm_val_sonido'},VIEJA='nm_valoraciones_v1';
 const $v=id=>document.getElementById(id);
 const E=s=>esc(s==null?'':s);
 const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -3977,28 +4176,67 @@ const ASP=63/88;
 
 /* ---------------- guardado: localStorage, leído en cada pintado ---------------- */
 const nueva=()=>({id:nid(),nombre:'',creada:hoyISO(),items:[]});
-function limpiaItem(x){if(!x||typeof x!=='object')return null;const q=Math.max(1,Math.min(999,Math.round(num(x.q,1))));
-  return {id:String(x.id||nid()),n:x.n==null?null:num(x.n,null),im:String(x.im||''),nm:String(x.nm||''),sub:String(x.sub||''),imp:String(x.imp||''),
+/* Cada carta se guarda en corto (va en el documento del perfil, que tiene límite de tamaño): lo que se saca de los datos
+   de mercado por su número (nombre, subtítulo, impresión, imagen) no se guarda. Se leen las dos formas (corta y la larga de antes). */
+function limpiaItem(x){if(!x||typeof x!=='object')return null;
+  if(x.id==null&&x.i!=null)x={id:x.i,n:x.n,im:x.im,nm:x.nm,sub:x.sb,imp:x.ip,q:x.q==null?1:x.q,precio:x.p,fuente:x.m?'manual':'mercado',fecha:x.f,estado:x.e,nota:x.o,ses:x.s,rev:x.r,baja:x.b,via:x.v};
+  const q=Math.max(1,Math.min(999,Math.round(num(x.q,1)))),n=x.n==null?null:num(x.n,null),r=n!=null?NCMAP.get(n):null,fuente=x.fuente==='manual'?'manual':'mercado';
+  const im=String(x.im||(r&&r.im)||''),e=!r&&!x.nm&&im?indice()[THIDX.get(im)]:null;
+  const b=Array.isArray(x.baja)?{t:x.baja[0],f:x.baja[1]}:x.baja,baja=b&&(b.t==='v'||b.t==='c')?{t:b.t,f:String(b.f||'').slice(0,10)}:undefined;
+  return {id:String(x.id||nid()),n,im,nm:r?r.nm:String(x.nm||(e?e.title:'')||im),sub:r?(r.sub||''):String(x.sub||(e?e.ver:'')||''),imp:r?impTxt(r):String(x.imp||''),
     q,estado:ESTN[x.estado]!==undefined?x.estado:'',nota:String(x.nota||'').slice(0,200),precio:x.precio==null?null:num(x.precio,null),
-    fuente:x.fuente==='manual'?'manual':'mercado',t:String(x.t||''),fecha:String(x.fecha||'').slice(0,10),ses:x.ses?String(x.ses):undefined,
-    via:['foto','directo','video','mano'].indexOf(x.via)>=0?x.via:undefined,rev:x.rev?1:undefined}}
+    fuente,t:fuente==='manual'?'precio puesto a mano':r?(r.p!=null?r.t+' · '+FUENTE_NCC:'sin ventas registradas'):'sin impresión en la base de mercado',
+    fecha:String(x.fecha||'').slice(0,10),ses:x.ses?String(x.ses):undefined,rev:x.rev?1:undefined,baja,
+    via:['foto','directo','video','mano'].indexOf(x.via)>=0?x.via:undefined}}
+function corto(x){const r=x.n!=null?NCMAP.get(x.n):null,o={i:x.id};if(x.n!=null)o.n=x.n;if(!r||r.im!==x.im)o.im=x.im;
+  if(!r){o.nm=x.nm;if(x.sub)o.sb=x.sub;if(x.imp)o.ip=x.imp}
+  if(x.q!==1)o.q=x.q;if(x.precio!=null)o.p=x.precio;if(x.fuente==='manual')o.m=1;if(x.fecha)o.f=x.fecha;if(x.estado)o.e=x.estado;if(x.nota)o.o=x.nota;
+  if(x.ses)o.s=x.ses;if(x.rev)o.r=1;if(x.via)o.v=x.via;if(x.baja)o.b=[x.baja.t,x.baja.f];return o}
 const limpiaLista=a=>Array.isArray(a)?a.map(limpiaItem).filter(Boolean):[];
+const cortaLista=a=>a.map(corto);
 function limpiaSes(s){if(!s||typeof s!=='object')return null;const items=limpiaLista(s.items);
   return {id:String(s.id||nid()),nombre:String(s.nombre||'').slice(0,80),creada:String(s.creada||'').slice(0,10),cerrada:String(s.cerrada||'').slice(0,10),items,total:sumItems(items)}}
 function limpiaAbierta(a){if(!a||typeof a!=='object')return nueva();return {id:String(a.id||nid()),nombre:String(a.nombre||'').slice(0,80),creada:String(a.creada||hoyISO()).slice(0,10),items:limpiaLista(a.items)}}
-const sumItems=it=>it.reduce((s,x)=>s+(x.precio!=null?x.precio*x.q:0),0);
-const cuenta=it=>it.reduce((s,x)=>s+x.q,0);
+const r2=v=>Math.round(v*100)/100;
+const sumItems=it=>it.reduce((s,x)=>s+(x.precio!=null&&!x.baja?x.precio*x.q:0),0);
+const cuenta=it=>it.reduce((s,x)=>s+(x.baja?0:x.q),0);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}};
 function escribe(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){toast('No se ha podido guardar en este dispositivo (¿memoria llena?)');return false}}
-/* una vez por perfil: lo que se guardó con la versión anterior (una sola clave) pasa a las claves nuevas */
-function migrar(){let v=null;try{v=localStorage.getItem(VIEJA)}catch(_){}if(!v)return;
-  if(lee(K.ses)||lee(K.hist)||lee(K.car)){return}
-  try{const o=JSON.parse(v);if(o&&o.v===1){escribe(K.ses,limpiaAbierta(o.abierta));escribe(K.hist,(o.sesiones||[]).map(limpiaSes).filter(Boolean));escribe(K.car,limpiaLista(o.cartera))}}catch(_){}
-  try{localStorage.removeItem(VIEJA)}catch(_){}}
+/* carteras: {v:1, lista:[{id,nombre,creada,items}], destino, ver, hist:{<id>:[[fecha de los datos de mercado, total, cartas]]}} */
+const MICOL='Mi colección';
+function limpiaCarteras(o){const lista=(o&&Array.isArray(o.lista)?o.lista:[]).filter(c=>c&&typeof c==='object').map(c=>({id:String(c.id||nid()),nombre:String(c.nombre||'Cartera').slice(0,60),creada:String(c.creada||'').slice(0,10),items:limpiaLista(c.items)}));
+  if(!lista.length)lista.push({id:'col',nombre:MICOL,creada:'',items:[]});   // id fijo: leer no escribe nada
+  const ids=lista.map(c=>c.id),hist={},h=o&&o.hist&&typeof o.hist==='object'?o.hist:{};
+  ids.forEach(id=>{if(Array.isArray(h[id]))hist[id]=h[id].filter(p=>Array.isArray(p)&&p.length>=3).map(p=>[String(p[0]).slice(0,10),num(p[1],0),num(p[2],0)]).slice(-120)});
+  return {v:1,lista,destino:ids.indexOf(o&&o.destino)>=0?o.destino:ids[0],ver:ids.indexOf(o&&o.ver)>=0?o.ver:ids[0],hist}}
+const escCarteras=C=>escribe(K.cars,{v:1,lista:C.lista.map(c=>({id:c.id,nombre:c.nombre,creada:c.creada,items:cortaLista(c.items.map(x=>({...x,via:undefined})))})),destino:C.destino,ver:C.ver,hist:C.hist});
+const escAbierta=a=>escribe(K.ses,{...a,items:cortaLista(a.items)});
+const escHist=h=>escribe(K.hist,h.map(s=>({id:s.id,nombre:s.nombre,creada:s.creada,cerrada:s.cerrada,items:cortaLista(s.items.map(x=>({...x,via:undefined})))})));
+/* LEER NO ESCRIBE NADA. La capa de perfiles marca como «cambiado ahora» cualquier escritura, y lo último cambiado gana a la nube:
+   si al abrir la app se escribiera algo (migrar lo de antes, apuntar el valor del día), un dispositivo con datos viejos
+   podría pisar lo guardado desde otro. Por eso lo de versiones anteriores y el punto de historial se montan en memoria
+   y se guardan con la primera acción de la persona (asienta). */
+function viejo(){try{const o=JSON.parse(localStorage.getItem(VIEJA)||'null');return o&&o.v===1?o:null}catch(_){return null}}
+function hayViejo(){try{return localStorage.getItem(VIEJA)!=null||localStorage.getItem(K.car)!=null}catch(_){return false}}
+/* punto de historial del día en memoria: uno por fecha de los datos de mercado; mientras no cambia, se pone al día el último */
+function puntoHist(C){const f=NCC.fecha;let cambio=false;
+  C.lista.forEach(c=>{const v=valorHoy(c.items),h=C.hist[c.id]||[],u=h[h.length-1],p=[f,r2(v.hoy),v.q];
+    if(!v.q&&!h.length)return;
+    if(u&&u[0]===f){if(u[1]!==p[1]||u[2]!==p[2]){h[h.length-1]=p;cambio=true}}
+    else if(!u||u[0]<f){h.push(p);cambio=true}
+    C.hist[c.id]=h.slice(-120)});
+  return cambio}
 /* estado actual, siempre recién leído (un cambio de perfil cambia lo que hay debajo) */
-function est(){migrar();const h=lee(K.hist);
-  return {abierta:limpiaAbierta(lee(K.ses)),sesiones:Array.isArray(h)?h.map(limpiaSes).filter(Boolean):[],cartera:limpiaLista(lee(K.car))}}
-const guardaAbierta=a=>escribe(K.ses,a),guardaHist=h=>escribe(K.hist,h),guardaCartera=c=>escribe(K.car,c);
+function est(){const nuevas=lee(K.ses)||lee(K.hist)||lee(K.car)||lee(K.cars),V=nuevas?null:viejo();
+  const h=V?V.sesiones:lee(K.hist),ab=V?V.abierta:lee(K.ses);
+  let cs=lee(K.cars);if(!cs){const old=V?V.cartera:lee(K.car);if(Array.isArray(old)&&old.length)cs={v:1,lista:[{id:'col',nombre:MICOL,creada:hoyISO(),items:old}],destino:'col',ver:'col',hist:{}}}
+  const C=limpiaCarteras(cs),pend=puntoHist(C)||(!!cs&&!lee(K.cars)),car=C.lista.find(c=>c.id===C.ver);
+  return {abierta:limpiaAbierta(ab),sesiones:Array.isArray(h)?h.map(limpiaSes).filter(Boolean):[],C,car,cartera:car.items,pend}}
+/* primera escritura de la persona: pasa a las claves nuevas lo que aún esté en las de antes y las retira */
+function asienta(){if(!hayViejo())return;const S=est();
+  const ok=(lee(K.cars)||escCarteras(S.C))&&(lee(K.ses)||escAbierta(S.abierta))&&(lee(K.hist)||escHist(S.sesiones));
+  if(ok)try{localStorage.removeItem(VIEJA);localStorage.removeItem(K.car)}catch(_){}}
+const guardaCarteras=C=>{asienta();return escCarteras(C)},guardaAbierta=a=>{asienta();return escAbierta(a)},guardaHist=h=>{asienta();return escHist(h)};
 const leeTab=()=>{try{const t=localStorage.getItem(K.tab);return ['sesion','sesiones','cartera'].indexOf(t)>=0?t:'sesion'}catch(_){return 'sesion'}};
 const ponTab=t=>{try{localStorage.setItem(K.tab,t)}catch(_){}};
 
@@ -4274,11 +4512,11 @@ function render(){const root=$v('va-root');if(!root)return;
   const foco=document.activeElement&&root.contains(document.activeElement)?document.activeElement.id:null;
   const S=est(),TAB=leeTab(),a=S.abierta,tot=sumItems(a.items),nc=cuenta(a.items);
   root.innerHTML=`<div><span class="eyebrow">Mercado · tus cartas</span><h2>Valoraciones</h2>
-      <p class="muted" style="margin:0">Pasa tus cartas por delante de la cámara y te digo lo que valen según las ventas reales que lleva la app. Se suman en una sesión; al terminar, la guardas en tu cartera.</p></div>
+      <p class="muted" style="margin:0">Pasa tus cartas por delante de la cámara y te digo lo que valen según las ventas reales que lleva la app. Se suman en una sesión; al terminar, la guardas en la cartera que elijas («Mi colección», «Repetidas»…).</p></div>
     <div class="va-save">${ic('info')} Se guarda en tu perfil: cada persona tiene su cartera.</div>
     <div class="va-top"><div class="va-bar" id="va-bar"><div class="grow va-bar-t"><span class="tiny">${E(nombreSes(a))} · ${nc} ${nc===1?'carta':'cartas'}</span><b>${eur(tot)}</b></div>
         ${camaraPosible()&&!DIR.bloq?`<button type="button" class="btn" data-vx="dir">${ic('scan')} Escanear</button>`:`<button type="button" class="btn" data-vx="cam">${ic('scan')} ${MOVIL?'Hacer foto':'Elegir foto'}</button>`}</div>
-      <div class="seg va-tabs" role="tablist">${[['sesion','Sesión'],['sesiones','Sesiones'],['cartera','Cartera']].map(([k,t])=>`<button type="button" role="tab" aria-selected="${TAB===k}" class="${TAB===k?'on':''}" data-vx="tab" data-vi="${k}">${t}${k==='sesion'&&nc?` <span class="va-cnt">${nc}</span>`:''}</button>`).join('')}</div></div>
+      <div class="seg va-tabs" role="tablist">${[['sesion','Sesión'],['sesiones','Sesiones'],['cartera','Carteras']].map(([k,t])=>`<button type="button" role="tab" aria-selected="${TAB===k}" class="${TAB===k?'on':''}" data-vx="tab" data-vi="${k}">${t}${k==='sesion'&&nc?` <span class="va-cnt">${nc}</span>`:''}</button>`).join('')}</div></div>
     ${TAB==='sesion'?escaner()+sesion(S):TAB==='sesiones'?historial(S):cartera(S)}`;
   pintaFoto();
   if(foco){const el=$v(foco);if(el){el.focus();if(el.setSelectionRange&&el.value!=null)try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}}}
@@ -4358,24 +4596,28 @@ function confirmar(){const s=SC.sel,e=s.e,{prim,otras}=impresiones(e),r=s.r;
     ${r&&r.p!=null?`<label class="small va-chk"><input type="checkbox" id="va-usarman"${s.usarManual?' checked':''}> Usar otro precio, puesto a mano</label>`:''}
     <div class="row"><button type="button" class="btn" data-vx="anadir">Añadir a la sesión · ${eur(manualVis?(precioTxt(s.manual)>=0?precioTxt(s.manual)*s.q:null):r.p*s.q)}</button><button type="button" class="btn ghost" data-vx="reset">Cancelar</button></div>`}
 function fila(x,opt){const pin=[x.fuente==='manual'?'<span class="pill warn">manual</span>':'',x.rev?'<span class="pill warn">comprueba la impresión</span>':'',x.estado?`<span class="pill line">${E(ESTN[x.estado]||x.estado)}</span>`:''].join('');
-  const ctl=opt.edit?`<div class="va-rc"><span class="va-step"><button type="button" class="ibtn" data-vx="${opt.edit}-" data-vi="${E(opt.key||x.id)}" aria-label="Una menos">−</button><b>${opt.q!=null?opt.q:x.q}</b><button type="button" class="ibtn" data-vx="${opt.edit}+" data-vi="${E(opt.key||x.id)}" aria-label="Una más">+</button></span>
+  const ctl=opt.ctl!=null?opt.ctl:opt.edit?`<div class="va-rc"><span class="va-step"><button type="button" class="ibtn" data-vx="${opt.edit}-" data-vi="${E(opt.key||x.id)}" aria-label="Una menos">−</button><b>${opt.q!=null?opt.q:x.q}</b><button type="button" class="ibtn" data-vx="${opt.edit}+" data-vi="${E(opt.key||x.id)}" aria-label="Una más">+</button></span>
+      ${opt.mas?`<button type="button" class="btn ghost sm" data-vx="cmas" data-vi="${E(opt.mas)}">Mover o vender</button>`:''}
       ${preg((opt.del||'qi')+':'+(opt.key||x.id),'¿Quitar?','Quitar')||`<button type="button" class="btn ghost sm" data-vx="ask" data-vi="${E((opt.del||'qi')+':'+(opt.key||x.id))}">Quitar</button>`}</div>`:'';
   let sel='';
   if(opt.cambiar){const e=indice()[THIDX.get(x.im)],ops=e?todas(e):[];
     if(ops.length>1&&x.fuente!=='manual')sel=`<select class="va-sel" data-isel="${E(x.id)}" aria-label="Impresión">${ops.map(o=>`<option value="${o.n}"${o.n===x.n?' selected':''}>${E(impTxt(o))}${o.p!=null?' · '+eur(o.p):' · sin ventas'}</option>`).join('')}</select>`}
   const sinP=opt.cambiar&&x.precio==null?`<label class="va-pm"><span class="tiny">Sin ventas: precio a mano</span><input type="text" inputmode="decimal" data-pm="${E(x.id)}" placeholder="€ por carta"></label>`:'';
-  return `<div class="va-row">${th(x.im,'sm')}<div class="grow va-rt"><b>${E(x.nm)}</b>${x.sub?`<span class="small"> · ${E(x.sub)}</span>`:''}
+  return `<div class="va-row${opt.mas?' va-rowc':''}">${th(x.im,'sm')}<div class="grow va-rt"><b>${E(x.nm)}</b>${x.sub?`<span class="small"> · ${E(x.sub)}</span>`:''}
       ${sel||`<div class="tiny muted">${E(x.imp)}</div>`}${pin?`<div class="row" style="gap:4px;margin-top:2px">${pin}</div>`:''}${x.nota?`<div class="tiny">${E(x.nota)}</div>`:''}
       ${opt.precios||`<div class="small">${x.q}× ${x.precio!=null?eur(x.precio):'sin precio'} = <b>${eur(x.precio!=null?x.precio*x.q:null)}</b></div>`}${sinP}</div>${ctl}</div>`}
 function sesion(S){const a=S.abierta,tot=sumItems(a.items),n=cuenta(a.items),sin=a.items.filter(x=>x.precio==null).reduce((s,x)=>s+x.q,0),rev=a.items.filter(x=>x.rev).length;
+  const dest=S.C.lista.find(c=>c.id===S.C.destino)||S.C.lista[0];
+  const elige=`<label class="va-dest"><span class="small">Al cerrar, va a la cartera</span><select id="va-dest" aria-label="Cartera a la que va esta sesión">${S.C.lista.map(c=>`<option value="${E(c.id)}"${c.id===dest.id?' selected':''}>${E(c.nombre)}</option>`).join('')}</select></label>`;
   return `<div class="panel stack"><div class="va-total"><div class="grow"><label class="tiny muted" for="va-nom">Nombre de la sesión</label>
       <input id="va-nom" type="text" maxlength="80" placeholder="${E('Valoración del '+fmtF(a.creada))}" value="${E(a.nombre)}"></div>
       <div class="va-sum"><span class="tiny muted">${n} ${n===1?'carta':'cartas'}${sin?' · '+sin+' sin precio':''}</span><b>${eur(tot)}</b></div></div>
+    ${elige}
     ${rev?`<div class="note">${rev===1?'Una carta tiene':rev+' cartas tienen'} varias impresiones con precios distintos: elige la tuya en su desplegable («comprueba la impresión»).</div>`:''}
     ${a.items.length?`<div class="va-list">${a.items.map(x=>fila(x,{edit:'si',cambiar:true})).join('')}</div>
-      <div class="row"><button type="button" class="btn" data-vx="cerrar">Cerrar y guardar en cartera</button>${preg('vaciar','¿Vaciar la sesión entera?','Vaciar')||`<button type="button" class="btn ghost" data-vx="ask" data-vi="vaciar">Vaciar sesión</button>`}</div>
+      <div class="row"><button type="button" class="btn" data-vx="cerrar">Cerrar y guardar en «${E(dest.nombre)}»</button>${preg('vaciar','¿Vaciar la sesión entera?','Vaciar')||`<button type="button" class="btn ghost" data-vx="ask" data-vi="vaciar">Vaciar sesión</button>`}</div>
       <p class="tiny muted" style="margin:0">Precios de referencia de ${E(FUENTE_NCC)} (ventas sin gradear), salvo los marcados «manual». Las cartas sin ventas no suman hasta que les pongas precio.</p>`
-    :`<div class="va-empty"><b>Sesión vacía</b><p class="small" style="margin:4px 0 0">Escanea en directo, pasa un vídeo o haz una foto: cada carta se suma aquí con su precio. Al terminar, «Cerrar y guardar en cartera».</p></div>`}</div>`}
+    :`<div class="va-empty"><b>Sesión vacía</b><p class="small" style="margin:4px 0 0">Escanea en directo, pasa un vídeo o haz una foto: cada carta se suma aquí con su precio. Al terminar, «Cerrar y guardar» la pasa a la cartera elegida arriba.</p></div>`}</div>`}
 function historial(S){
   if(!S.sesiones.length)return `<div class="panel"><div class="va-empty"><b>Aún no has cerrado ninguna sesión</b><p class="small" style="margin:4px 0 0">Cuando cierres una desde la pestaña «Sesión», aparecerá aquí con su fecha, cuántas cartas tenía y su total.</p></div></div>`;
   const tot=S.sesiones.reduce((s,x)=>s+x.total,0);
@@ -4384,33 +4626,147 @@ function historial(S){
 function verSes(id){const s=est().sesiones.find(x=>x.id===id);if(!s)return;
   openSheet(s.nombre||'Valoración del '+fmtF(s.creada),`<div class="stack" id="va-sheet"><div class="row"><span class="small muted grow">Creada el ${fmtF(s.creada)} · cerrada el ${fmtF(s.cerrada)} · ${cuenta(s.items)} cartas</span><b class="va-big">${eur(s.total)}</b></div>
     <div class="va-list">${s.items.map(x=>fila(x,{})).join('')}</div>
-    <p class="tiny muted" style="margin:0">Precios del momento en que se valoró. Borrarla del historial no la quita de la cartera.</p>
+    <p class="tiny muted" style="margin:0">Precios del momento en que se valoró. Borrarla del historial no quita sus cartas de ninguna cartera.</p>
     <div class="row" id="va-sheet-del">${preg('ds:'+s.id,'¿Borrar esta sesión del historial?')||`<button type="button" class="btn ghost sm" data-vx="ask" data-vi="ds:${E(s.id)}">Borrar del historial</button>`}</div></div>`)}
-/* cartera: agrupada por impresión (o por imagen si no hay impresión) */
-function grupos(C){const m=new Map();C.forEach(x=>{const k=x.n!=null?'n'+x.n:'i'+x.im+'|'+x.precio;let g=m.get(k);if(!g){g={k,x,lots:[],q:0,guard:0,man:false};m.set(k,g)}g.lots.push(x);g.q+=x.q;g.guard+=x.precio!=null?x.precio*x.q:0;if(x.fuente==='manual')g.man=true});
+/* ---------------- carteras: varias, con nombre; cada una agrupada por impresión ---------------- */
+let CR=null,MV=null;   // CR: formulario abierto ('nueva' | 'renombrar'); MV: carta abierta en «Mover o ya no la tengo»
+function grupos(C){const m=new Map();C.filter(x=>!x.baja).forEach(x=>{const k=x.n!=null?'n'+x.n:'i'+x.im+'|'+x.precio;let g=m.get(k);if(!g){g={k,x,lots:[],q:0,guard:0,man:false};m.set(k,g)}g.lots.push(x);g.q+=x.q;g.guard+=x.precio!=null?x.precio*x.q:0;if(x.fuente==='manual')g.man=true});
   return [...m.values()].map(g=>{const r=g.x.n!=null?NCMAP.get(g.x.n):null;g.hoyU=g.man?null:(r&&r.p!=null?r.p:null);g.hoy=g.hoyU!=null?g.hoyU*g.q:null;return g}).sort((a,b)=>(b.hoy??b.guard)-(a.hoy??a.guard))}
-function cartera(S){const G=grupos(S.cartera);
-  if(!G.length)return `<div class="panel"><div class="va-empty"><b>Tu cartera está vacía</b><p class="small" style="margin:4px 0 0">Lo que valores en una sesión pasa aquí al pulsar «Cerrar y guardar en cartera». Aquí verás cuánto valía al guardarlo y cuánto vale con los precios de hoy.</p></div></div>`;
-  const guard=G.reduce((s,g)=>s+g.guard,0),conHoy=G.filter(g=>g.hoy!=null),hoy=conHoy.reduce((s,g)=>s+g.hoy,0),guardC=conHoy.reduce((s,g)=>s+g.guard,0),dif=hoy-guardC,sin=G.length-conHoy.length;
-  const q=G.reduce((s,g)=>s+g.q,0);
-  return `<div class="panel stack"><div class="va-hero"><span class="tiny muted">Tu cartera vale hoy</span><b>${eur(hoy)}</b><span class="small muted">${q} ${q===1?'carta':'cartas'} en ${G.length} ${G.length===1?'impresión':'impresiones'}</span></div>
+function valorHoy(items){const G=grupos(items),con=G.filter(g=>g.hoy!=null);
+  return {G,hoy:con.reduce((s,g)=>s+g.hoy,0),q:G.reduce((s,g)=>s+g.q,0),sin:G.length-con.length,guard:G.reduce((s,g)=>s+g.guard,0),guardC:con.reduce((s,g)=>s+g.guard,0)}}
+function grafica(h){if(h.length<2)return '';
+  const W=320,H=120,px=10,py=14,xs=h.map(p=>Date.parse(p[0])),vs=h.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),v0=Math.min(...vs),v1=Math.max(...vs);
+  const X=t=>(px+(x1>x0?(t-x0)/(x1-x0):.5)*(W-2*px)).toFixed(1),Y=v=>(H-py-(v1>v0?(v-v0)/(v1-v0):.5)*(H-2*py)).toFixed(1);
+  return `<svg class="va-graf" viewBox="0 0 ${W} ${H}" role="img" aria-label="Valor de la cartera en cada actualización del mercado, de ${eur(vs[0])} a ${eur(vs[vs.length-1])}">
+      <polyline points="${h.map((p,i)=>X(xs[i])+','+Y(vs[i])).join(' ')}"/>${h.map((p,i)=>`<circle cx="${X(xs[i])}" cy="${Y(vs[i])}" r="3.5"><title>${fmtF(p[0])}: ${eur(p[1])} (${p[2]} cartas)</title></circle>`).join('')}</svg>
+    <div class="row tiny muted"><span class="grow">${fmtF(h[0][0])} · ${eur(vs[0])}</span><span>${fmtF(h[h.length-1][0])} · ${eur(vs[vs.length-1])}</span></div>`}
+function evolucion(h){if(!h||!h.length)return '';
+  const u=h[h.length-1],a=h.length>1?h[h.length-2]:null;let txt;
+  if(!a)txt=`Primer punto: ${eur(u[1])} con los precios del ${fmtF(u[0])}. Cada vez que la app traiga precios nuevos se guarda otro punto y verás aquí si sube o baja.`;
+  else{const d=u[1]-a[1],pc=a[1]>0?d/a[1]*100:null,sg=d>0.005?'+':'';
+    txt=`<b class="${d>0.005?'va-up':d<-0.005?'va-down':''}">${sg}${eur(d)}${pc!=null?' ('+sg+pc.toFixed(1).replace('.',',')+' %)':''}</b> desde los precios del ${fmtF(a[0])}.`
+      +(u[2]!==a[2]?` Entonces tenía ${a[2]} ${a[2]===1?'carta':'cartas'} y ahora ${u[2]}: la diferencia incluye las que has añadido o quitado.`:'')}
+  return `<div class="va-evo stack"><b class="small">Cómo cambia su valor con el mercado</b><p class="small" style="margin:0">${txt}</p>${grafica(h)}</div>`}
+function selCarteras(S){const C=S.C;
+  return `<div class="va-cars" role="tablist" aria-label="Carteras">${C.lista.map(c=>{const v=valorHoy(c.items);
+      return `<button type="button" role="tab" aria-selected="${c.id===C.ver}" class="va-car${c.id===C.ver?' on':''}" data-vx="ver" data-vi="${E(c.id)}"><b>${E(c.nombre)}</b><span class="tiny">${v.q} ${v.q===1?'carta':'cartas'} · ${eur(v.hoy)}</span></button>`}).join('')}
+    <button type="button" class="va-car nueva" data-vx="cnueva"><b>+ Nueva cartera</b><span class="tiny">por ejemplo «Repetidas»</span></button></div>
+    ${CR?`<div class="va-cform"><input id="va-cnom" type="text" maxlength="60" placeholder="Nombre de la cartera" aria-label="Nombre de la cartera" value="${CR==='renombrar'?E(S.car.nombre):''}">
+      <button type="button" class="btn sm" data-vx="cguardar">${CR==='nueva'?'Crear':'Guardar nombre'}</button><button type="button" class="btn ghost sm" data-vx="ccancel">Cancelar</button></div>`:''}`}
+function cartera(S){const c=S.car,C=S.C,v=valorHoy(c.items),G=v.G,bajas=c.items.filter(x=>x.baja),h=C.hist[c.id]||[],n=cuenta(c.items)+bajas.reduce((s,x)=>s+x.q,0);
+  const borrar=C.lista.length>1?(preg('dc:'+c.id,`¿Borrar «${c.nombre}»${n?(n===1?' y su carta':' y sus '+n+' cartas'):''}? No se puede deshacer.`,'Sí, borrar')||`<button type="button" class="btn ghost sm" data-vx="ask" data-vi="dc:${E(c.id)}">Borrar cartera</button>`):'';
+  const acc=`<div class="row va-cacc"><button type="button" class="btn ghost sm" data-vx="cren">Renombrar</button>${G.length?`<button type="button" class="btn sec sm" data-vx="xpdf">Exportar PDF</button><button type="button" class="btn sec sm" data-vx="xhtml">Exportar HTML</button><button type="button" class="btn ghost sm" data-vx="copiar">${ic('copy')} Copiar CSV</button>`:''}${borrar}</div>`;
+  const cab=`<div class="panel stack">${selCarteras(S)}</div>`;
+  if(!G.length&&!bajas.length)return cab+`<div class="panel stack">${acc}<div class="va-empty"><b>«${E(c.nombre)}» está vacía</b><p class="small" style="margin:4px 0 0">Elige esta cartera en la pestaña «Sesión» antes de pulsar «Cerrar y guardar», o mueve aquí cartas desde otra cartera con «Mover».</p></div></div>`;
+  const dif=v.hoy-v.guardC;
+  const lista=G.map(g=>{const d=g.hoy!=null?g.hoy-g.guard:null;
+    return fila(g.x,{edit:'ca',key:g.k,del:'qc',q:g.q,mas:g.k,precios:`<div class="small va-cp"><span>${g.q}×</span><span>guardado <b>${eur(g.guard)}</b></span><span>hoy <b>${g.hoy!=null?eur(g.hoy):'–'}</b></span>${d!=null?`<span class="${d>0.005?'va-up':d<-0.005?'va-down':''}">${d>0.005?'+':''}${eur(d)}</span>`:''}</div>`})}).join('');
+  const bj=bajas.length?`<details class="va-bajas"${PREG&&PREG.indexOf('qb:')===0?' open':''}><summary class="small">Vendidas o cambiadas (${bajas.reduce((s,x)=>s+x.q,0)})</summary><div class="va-list">${bajas.map(x=>fila(x,{
+      precios:`<div class="small">${x.q}× · ${x.baja.t==='v'?'vendida':'cambiada'}${x.baja.f?' el '+fmtF(x.baja.f):''} · valía ${eur(x.precio!=null?x.precio*x.q:null)} al guardarla</div>`,
+      ctl:`<div class="va-rc"><button type="button" class="btn ghost sm" data-vx="brec" data-vi="${E(x.id)}">Recuperar</button>${preg('qb:'+x.id,'¿Borrarla del todo?','Borrar')||`<button type="button" class="btn ghost sm" data-vx="ask" data-vi="qb:${E(x.id)}">Borrar</button>`}</div>`})).join('')}</div>
+      <p class="tiny muted" style="margin:0">No cuentan en el total. «Recuperar» la vuelve a la cartera.</p></details>`:'';
+  return cab+`<div class="panel stack"><div class="va-hero"><span class="tiny muted">«${E(c.nombre)}» vale hoy</span><b>${eur(v.hoy)}</b><span class="small muted">${v.q} ${v.q===1?'carta':'cartas'} en ${G.length} ${G.length===1?'impresión':'impresiones'}</span></div>
     <div class="stats va-stats">
-      <div class="stat"><b>${eur(guard)}</b><span>valor cuando lo guardaste</span></div>
-      <div class="stat"><b class="${dif>0.005?'va-up':dif<-0.005?'va-down':''}">${dif>0.005?'+':''}${eur(dif)}</b><span>diferencia${sin?(sin===1?' (sin contar la que no tiene precio hoy)':' (sin contar las '+sin+' sin precio hoy)'):''}</span></div></div>
-    <p class="tiny muted" style="margin:0">«Hoy» = precio de referencia de ${E(FUENTE_NCC)}. ${sin?sin+(sin===1?' impresión no tiene':' impresiones no tienen')+' precio de mercado (o se valoró a mano) y sale «–».':''}</p>
-    <div class="row"><button type="button" class="btn sec sm" data-vx="copiar">${ic('copy')} Copiar como CSV</button></div>
-    <div class="va-list">${G.map(g=>{const d=g.hoy!=null?g.hoy-g.guard:null;
-      return fila(g.x,{edit:'ca',key:g.k,del:'qc',q:g.q,precios:`<div class="small va-cp"><span>${g.q}×</span><span>guardado <b>${eur(g.guard)}</b></span><span>hoy <b>${g.hoy!=null?eur(g.hoy):'–'}</b></span>${d!=null?`<span class="${d>0.005?'va-up':d<-0.005?'va-down':''}">${d>0.005?'+':''}${eur(d)}</span>`:''}</div>`})}).join('')}</div></div>`}
+      <div class="stat"><b>${eur(v.guard)}</b><span>valor cuando lo guardaste</span></div>
+      <div class="stat"><b class="${dif>0.005?'va-up':dif<-0.005?'va-down':''}">${dif>0.005?'+':''}${eur(dif)}</b><span>diferencia${v.sin?(v.sin===1?' (sin contar la que no tiene precio hoy)':' (sin contar las '+v.sin+' sin precio hoy)'):''}</span></div></div>
+    <p class="tiny muted" style="margin:0">«Hoy» = precio de referencia de ${E(FUENTE_NCC)}: ventas reales sin gradear. ${v.sin?v.sin+(v.sin===1?' impresión no tiene':' impresiones no tienen')+' precio de mercado (o se valoró a mano) y sale «–».':''}</p>
+    ${acc}${evolucion(h)}
+    <div class="va-list">${lista}</div>${bj}</div>`}
+/* «Mover o ya no la tengo» de una impresión de la cartera */
+function verGrupo(k){const S=est(),g=grupos(S.cartera).find(x=>x.k===k);if(!g){MV=null;closeSheet();return}
+  if(!MV||MV.k!==k)MV={k,q:1};MV.q=Math.max(1,Math.min(MV.q,g.q));
+  const otras=S.C.lista.filter(c=>c.id!==S.car.id);
+  openSheet('Mover o ya no la tengo',`<div class="stack va-mv">
+    <div class="row va-mvc">${th(g.x.im,'sm')}<div class="grow"><b>${E(g.x.nm)}</b>${g.x.sub?`<span class="small"> · ${E(g.x.sub)}</span>`:''}<div class="tiny muted">${E(g.x.imp)}</div><div class="small">Tienes ${g.q} en «${E(S.car.nombre)}»</div></div></div>
+    ${g.q>1?`<div class="row"><span class="small grow">¿Cuántas?</span><span class="va-step"><button type="button" class="ibtn" data-vx="mv-" aria-label="Una menos">−</button><b>${MV.q}</b><button type="button" class="ibtn" data-vx="mv+" aria-label="Una más">+</button></span></div>`:''}
+    <div class="stack" style="gap:6px"><b class="small">Mover a otra cartera</b>${otras.length?`<div class="row"><select id="va-mvdest" class="va-mvsel" aria-label="Cartera de destino">${otras.map(c=>`<option value="${E(c.id)}">${E(c.nombre)}</option>`).join('')}</select><button type="button" class="btn sm" data-vx="mover">Mover ${MV.q}</button></div>`
+      :`<p class="small muted" style="margin:0">No tienes otra cartera: créala con «+ Nueva cartera».</p>`}</div>
+    <div class="stack" style="gap:6px"><b class="small">Ya no la tengo</b><div class="row"><button type="button" class="btn sec sm" data-vx="baja" data-vi="v">Vendida</button><button type="button" class="btn sec sm" data-vx="baja" data-vi="c">Cambiada</button></div>
+      <p class="tiny muted" style="margin:0">Sale del total y queda en «Vendidas o cambiadas», de donde la puedes recuperar.</p></div></div>`)}
+/* saca q cartas de una impresión (de los lotes más nuevos; parte un lote si hace falta) */
+function saca(items,g,q){const out=[];for(let i=g.lots.length-1;i>=0&&q>0;i--){const l=g.lots[i];
+    if(l.q<=q){q-=l.q;items.splice(items.indexOf(l),1);out.push(l)}else{l.q-=q;out.push({...l,id:nid(),q});q=0}}
+  return out}
+function moverGrupo(baja){const S=est(),g=MV&&grupos(S.cartera).find(x=>x.k===MV.k);if(!g)return;
+  const q=Math.min(MV.q,g.q);let msg;
+  if(baja){const out=saca(S.car.items,g,q);out.forEach(x=>{x.baja={t:baja,f:hoyISO()};S.car.items.push(x)});msg=(q===1?'Marcada como ':q+' marcadas como ')+(baja==='v'?'vendida':'cambiada')+(q===1?'':'s')}
+  else{const sel=$v('va-mvdest'),d=sel&&S.C.lista.find(c=>c.id===sel.value);if(!d)return;d.items.push(...saca(S.car.items,g,q));msg=(q===1?'Movida':q+' movidas')+' a «'+d.nombre+'»'}
+  if(!guardaCarteras(S.C))return;MV=null;closeSheet();render();toast(msg)}
+function guardaNombre(){const i=$v('va-cnom'),nom=i?i.value.replace(/\s+/g,' ').trim().slice(0,60):'';if(!nom){toast('Ponle un nombre');if(i)i.focus();return}
+  const S=est(),C=S.C;if(C.lista.some(c=>c.nombre.toLowerCase()===nom.toLowerCase()&&(CR==='nueva'||c.id!==S.car.id))){toast('Ya tienes una cartera con ese nombre');return}
+  if(CR==='nueva'){const id=nid();C.lista.push({id,nombre:nom,creada:hoyISO(),items:[]});C.ver=id}else S.car.nombre=nom;
+  if(!guardaCarteras(C))return;toast(CR==='nueva'?'Cartera «'+nom+'» creada':'Nombre cambiado');CR=null;render()}
 /* CSV con punto y coma y coma decimal (Excel y Google en español) */
-function textoCartera(){const G=grupos(est().cartera);
+function textoCartera(){const c=est().car,G=grupos(c.items);
   const n2=v=>v==null?'':String(Math.round(v*100)/100).replace('.',',');const q=s=>'"'+String(s==null?'':s).replace(/[\r\n]+/g,' ').replace(/"/g,'""')+'"';
-  const L=[['Carta','Subtítulo','Impresión','Cantidad','Valor guardado (€)','Valor hoy (€)','Diferencia (€)','Precio','Estado','Nota','Fecha de los precios'].join(';')];
-  G.forEach(g=>L.push([q(g.x.nm),q(g.x.sub),q(g.x.imp),g.q,n2(g.guard),n2(g.hoy),n2(g.hoy!=null?g.hoy-g.guard:null),q(g.man?'manual':'mercado'),q(g.x.estado?ESTN[g.x.estado]:''),q(g.lots.map(l=>l.nota).filter(Boolean).join(' / ')),q(fmtF(NCC.fecha))].join(';')));
+  const L=[['Cartera','Carta','Subtítulo','Impresión','Cantidad','Valor guardado (€)','Valor hoy (€)','Diferencia (€)','Precio','Estado','Nota','Fecha de los precios'].join(';')];
+  G.forEach(g=>L.push([q(c.nombre),q(g.x.nm),q(g.x.sub),q(g.x.imp),g.q,n2(g.guard),n2(g.hoy),n2(g.hoy!=null?g.hoy-g.guard:null),q(g.man?'manual':'mercado'),q(g.x.estado?ESTN[g.x.estado]:''),q(g.lots.map(l=>l.nota).filter(Boolean).join(' / ')),q(fmtF(NCC.fecha))].join(';')));
   return L.join('\r\n')}
 async function copiar(){const t=textoCartera();
   try{await navigator.clipboard.writeText(t);toast('Copiado: pégalo en una hoja de cálculo');return}catch(_){}
   openSheet('Copiar la cartera',`<div class="stack"><p class="small" style="margin:0">Este navegador no deja copiar solo. Mantén pulsado el texto, «Seleccionar todo» y «Copiar».</p><textarea id="va-txt" readonly rows="12" class="va-txt">${E(t)}</textarea></div>`);
   const ta=$v('va-txt');if(ta){ta.focus();ta.select()}}
+
+/* ---------------- exportar una cartera: un .html suelto (se abre sin la app y se puede tachar y quitar líneas) o PDF ----------------
+   Solo lleva esa cartera: ni las otras, ni el perfil, ni nada guardado. Las miniaturas van dentro del archivo. */
+async function miniaturas(ims){const out=new Map(),hojas=new Map();
+  ims.forEach(im=>{const i=THIDX.get(im);if(i==null)return;const s=Math.floor(i/100);(hojas.get(s)||hojas.set(s,[]).get(s)).push([im,i])});
+  for(const [s,l] of hojas){let img;try{img=await new Promise((ok,ko)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=ko;m.src='img/t'+s+'.webp'})}catch(_){continue}
+    const cw=img.naturalWidth/10,ch=img.naturalHeight/10,W=60,H=Math.round(W*ch/cw),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    for(const [im,i] of l){const k=i%100;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,(k%10)*cw,Math.floor(k/10)*ch,cw,ch,0,0,W,H);try{out.set(im,cv.toDataURL('image/jpeg',.72))}catch(_){return out}}}
+  return out}
+const SC_A='<'+'script>',SC_C='<'+'/script>';
+function docCartera(c,minis,imprimir){const v=valorHoy(c.items),hoy=hoyISO();
+  const filas=v.G.map(g=>{const r=g.x.n!=null?NCMAP.get(g.x.n):null,pu=g.hoyU!=null?g.hoyU:(g.man&&g.q?g.guard/g.q:null),src=minis.get(g.x.im);
+    const det=[g.x.imp,g.x.estado?ESTN[g.x.estado]:'',g.man?'precio puesto a mano':(g.hoyU==null?'sin ventas registradas':(r&&r.t?r.t:'')),g.lots.map(l=>l.nota).filter(Boolean).join(' / ')].filter(Boolean).join(' · ');
+    return `<tr data-p="${pu==null?'':r2(pu)}"><td class="x"><input type="checkbox" aria-label="Tachar"></td><td class="c">${src?`<img src="${src}" alt="">`:''}<div><b>${E(g.x.nm)}</b>${g.x.sub?' · '+E(g.x.sub):''}<br><small>${E(det)}</small></div></td>
+      <td><input class="q" type="number" min="0" max="999" value="${g.q}" aria-label="Cantidad"></td><td class="pu">${pu==null?'–':eur(pu)}${g.man?' <small>(a mano)</small>':''}</td><td class="lt"></td><td class="np"><button type="button" class="del" aria-label="Quitar esta línea" title="Quitar esta línea">✕</button></td></tr>`}).join('\n');
+  const css=`*{box-sizing:border-box}body{margin:0 auto;padding:20px;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fff;max-width:900px}
+h1{margin:0;font-size:1.5rem}.sub{margin:2px 0 12px;color:#555;font-size:.85rem}.tot{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:8px 0 14px}.tot b{font-size:1.8rem}.tot small{color:#555}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:.85rem;color:#555}button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid #bbb;background:#f4f4f5;color:#1d1d1f;cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 4px;border-bottom:1px solid #ddd;text-align:left;vertical-align:middle}th{font-size:.75rem;color:#555;font-weight:600}
+td.c{display:flex;gap:8px;align-items:center;min-width:0}td.c img{width:40px;border-radius:4px;flex:none}td.c small,td.pu small{color:#555}td.pu,td.lt{white-space:nowrap;text-align:right}th.r{text-align:right}
+input.q{width:56px;font:inherit;padding:4px;border:1px solid #bbb;border-radius:6px}tr.tach td.c,tr.tach td.pu,tr.tach td.lt{text-decoration:line-through;color:#888}tr.tach img{opacity:.45}
+footer{margin-top:14px;font-size:.75rem;color:#555}
+@media (max-width:560px){body{padding:12px;font-size:14px}td.c{gap:6px}td.c img{width:30px}th.hp,td.pu{display:none}input.q{width:42px}button.del{padding:4px 8px}th,td{padding:6px 2px}}
+@media print{.np,.bar{display:none!important}body{padding:0}input.q{border:0;width:2.5em;padding:0}tr{break-inside:avoid}}`;
+  const js=`(function(){var fm=function(n){return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'};
+function calc(){var t=0,n=0,s=0;document.querySelectorAll('tbody tr').forEach(function(r){var q=Math.max(0,parseInt(r.querySelector('.q').value,10)||0),p=r.getAttribute('data-p'),x=r.querySelector('.x input').checked;
+p=p===''?null:Number(p);r.classList.toggle('tach',x);r.querySelector('.lt').textContent=p==null?'–':fm(p*q);if(!x){n+=q;if(p!=null)t+=p*q;else s+=q}});
+document.getElementById('tot').textContent=fm(t);document.getElementById('totn').textContent=n+(n===1?' carta':' cartas')+(s?' · '+s+' sin precio, no suman':'')+' · sin contar las tachadas'}
+function bajar(){document.querySelectorAll('tbody tr').forEach(function(r){var q=r.querySelector('.q'),x=r.querySelector('.x input');q.setAttribute('value',q.value);if(x.checked)x.setAttribute('checked','');else x.removeAttribute('checked')});
+var h='<!DOCTYPE html>\\n'+document.documentElement.outerHTML,a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download=document.body.getAttribute('data-f');document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
+document.addEventListener('input',calc);document.addEventListener('change',calc);
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.className==='del'){b.closest('tr').remove();calc()}else if(b.id==='imp')window.print();else if(b.id==='baj')bajar()});
+calc();if(document.body.getAttribute('data-imp')==='1'){document.body.setAttribute('data-imp','0');setTimeout(function(){window.print()},400)}})();`;
+  return `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${E(c.nombre)} · cartas de Naruto Mythos</title><style>${css}</style></head>
+<body data-f="${E(archivo(c))}" data-imp="${imprimir?'1':'0'}">
+<h1>${E(c.nombre)}</h1><p class="sub">Cartas de Naruto Mythos TCG · lista hecha el ${fmtF(hoy)}</p>
+<div class="tot"><span>Total</span><b id="tot"></b><small id="totn"></small></div>
+<div class="bar"><button type="button" id="imp">Imprimir o guardar en PDF</button><button type="button" id="baj">Descargar copia editada</button><span>Marca la casilla para tachar una carta, cambia la cantidad o quítala con ✕: el total se recalcula.</span></div>
+<table><thead><tr><th></th><th>Carta</th><th>Cant.</th><th class="r hp">Precio</th><th class="r">Total</th><th class="np"></th></tr></thead><tbody>
+${filas}
+</tbody></table>
+<footer>Precios de referencia de narutocardcollector.com, datos del ${fmtF(NCC.fecha)}: ventas reales de cartas sin gradear (sobre todo eBay), pasadas a euros. Las marcadas «a mano» llevan el precio que puso quien hizo la lista. Las que no tienen ventas registradas salen con «–» y no suman.</footer>
+${SC_A}${js}${SC_C}
+</body></html>`}
+const archivo=c=>'cartera-'+(nrm(c.nombre).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'cartas')+'-'+hoyISO()+'.html';
+function descarga(txt,nombre){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/html'}));a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}catch(_){return false}}
+/* PDF: la lista en otra ventana con «Imprimir» (ahí se elige «Guardar como PDF»); si el navegador no deja abrir ventanas,
+   se imprime desde un marco invisible dentro de la propia página */
+function imprimeEnMarco(html){const old=$v('va-print');if(old)old.remove();
+  const f=document.createElement('iframe');f.id='va-print';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.title='Lista para imprimir';
+  f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+  f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast('No se ha podido abrir la impresión: usa «Exportar HTML» y pulsa «Imprimir» en el archivo')}},350);
+  f.srcdoc=html;document.body.appendChild(f)}
+function exportar(modo){const c=est().car;if(!grupos(c.items).length){toast('Esta cartera está vacía');return}
+  let w=null;if(modo==='pdf'){try{w=window.open('','_blank')}catch(_){}   // la ventana se abre ya, con el toque (si no, el navegador la bloquea)
+    if(w)try{w.document.write('<p style="font-family:sans-serif">Preparando la lista…</p>')}catch(_){}}
+  toast(modo==='pdf'?'Preparando la lista para imprimir o guardar en PDF…':'Preparando el archivo…');
+  miniaturas(grupos(c.items).map(g=>g.x.im)).then(m=>{
+    if(modo==='pdf'){if(w){try{w.document.open();w.document.write(docCartera(c,m,true));w.document.close();return}catch(_){}}imprimeEnMarco(docCartera(c,m,false));return}
+    const html=docCartera(c,m,false);if(descarga(html,archivo(c)))toast('Descargado: '+archivo(c));else toast('Este navegador no deja descargar el archivo')})}
 
 /* foto y recuadro */
 function pintaFoto(){const box=$v('va-photo');if(!box||!SC.cv)return;
@@ -4436,10 +4792,10 @@ function arrastre(box){const el=$v('va-crop');if(!el)return;
 function cambiaGrupo(k,d){const S=est(),g=grupos(S.cartera).find(x=>x.k===k);if(!g)return;
   if(d>0){g.lots[g.lots.length-1].q+=1}
   else{if(g.q<=1)return;const l=g.lots[g.lots.length-1];l.q-=1;if(l.q<=0)S.cartera.splice(S.cartera.indexOf(l),1)}
-  guardaCartera(S.cartera);render()}
+  guardaCarteras(S.C);render()}
 function accion(a,v){
   switch(a){
-    case 'tab':ponTab(v);PREG=null;render();break;
+    case 'tab':{const S=est();if(S.pend)guardaCarteras(S.C)}ponTab(v);PREG=null;render();break;   // toque de la persona: guarda el punto de historial del día
     case 'dir':ponTab('sesion');abrirDirecto();break;
     case 'vid':ponTab('sesion');abrirArchivo('va-vid');break;
     case 'cam':ponTab('sesion');abrirArchivo(MOVIL?'va-cam':'va-file');break;
@@ -4475,19 +4831,35 @@ function accion(a,v){
     case 'si':confirma(v);break;
     case 'cerrar':cerrarSesion();break;
     case 'verses':PREG=null;verSes(v);break;
-    case 'copiar':copiar();break}}
+    case 'copiar':copiar();break
+    case 'ver':{const S=est();if(S.C.lista.some(c=>c.id===v)){S.C.ver=v;guardaCarteras(S.C)}CR=null;PREG=null;render();break}
+    case 'cnueva':CR='nueva';render();setTimeout(()=>{const i=$v('va-cnom');if(i)i.focus()},30);break;
+    case 'cren':CR='renombrar';render();setTimeout(()=>{const i=$v('va-cnom');if(i){i.focus();i.select()}},30);break;
+    case 'ccancel':CR=null;render();break;
+    case 'cguardar':guardaNombre();break;
+    case 'cmas':MV=null;verGrupo(v);break;
+    case 'mv-':case 'mv+':if(MV){MV.q+=a==='mv+'?1:-1;verGrupo(MV.k)}break;
+    case 'mover':moverGrupo(null);break;
+    case 'baja':moverGrupo(v==='c'?'c':'v');break;
+    case 'brec':{const S=est(),x=S.car.items.find(y=>y.id===v);if(x){x.baja=undefined;guardaCarteras(S.C);toast('Vuelve a contar en «'+S.car.nombre+'»')}render();break}
+    case 'xpdf':exportar('pdf');break;
+    case 'xhtml':exportar('html');break}}
 function confirma(clave){PREG=null;const t=clave.split(':')[0],id=clave.slice(clave.indexOf(':')+1),S=est();
   if(clave==='vaciar'){S.abierta.items=[];guardaAbierta(S.abierta);toast('Sesión vaciada')}
   else if(t==='qi'){const i=S.abierta.items.findIndex(x=>x.id===id);if(i>=0){S.abierta.items.splice(i,1);guardaAbierta(S.abierta)}}
-  else if(t==='qc'){const g=grupos(S.cartera).find(x=>x.k===id);if(g){guardaCartera(S.cartera.filter(x=>g.lots.indexOf(x)<0));toast('Quitada de la cartera')}}
+  else if(t==='qc'){const g=grupos(S.cartera).find(x=>x.k===id);if(g){S.car.items=S.cartera.filter(x=>g.lots.indexOf(x)<0);guardaCarteras(S.C);toast('Quitada de «'+S.car.nombre+'»')}}
+  else if(t==='qb'){const i=S.car.items.findIndex(x=>x.id===id);if(i>=0){S.car.items.splice(i,1);guardaCarteras(S.C);toast('Borrada')}}
+  else if(t==='dc'){const C=S.C,i=C.lista.findIndex(c=>c.id===id);if(i>=0&&C.lista.length>1){const nom=C.lista[i].nombre;C.lista.splice(i,1);delete C.hist[id];
+      if(C.ver===id)C.ver=C.lista[0].id;if(C.destino===id)C.destino=C.lista[0].id;guardaCarteras(C);toast('Cartera «'+nom+'» borrada')}}
   else if(t==='ds'){const i=S.sesiones.findIndex(x=>x.id===id);if(i>=0){S.sesiones.splice(i,1);guardaHist(S.sesiones);closeSheet();toast('Sesión borrada del historial')}}
   render()}
 function cerrarSesion(){const S=est(),a=S.abierta;if(!a.items.length)return;
   const s=limpiaSes({id:a.id,nombre:a.nombre||'Valoración del '+fmtF(a.creada),creada:a.creada,cerrada:hoyISO(),items:a.items});
-  S.sesiones.unshift(s);s.items.forEach(x=>S.cartera.push({...x,ses:s.id,rev:undefined}));
-  if(!guardaHist(S.sesiones)||!guardaCartera(S.cartera))return;
-  guardaAbierta(nueva());ponTab('cartera');
-  SC.fase='inicio';SC.ult=null;render();window.scrollTo({top:0,behavior:'smooth'});toast('Guardada: '+s.nombre+' · '+eur(s.total))}
+  const dest=S.C.lista.find(c=>c.id===S.C.destino)||S.C.lista[0];
+  S.sesiones.unshift(s);s.items.forEach(x=>dest.items.push({...x,ses:s.id,rev:undefined,via:undefined}));S.C.ver=dest.id;
+  if(!guardaHist(S.sesiones)||!guardaCarteras(S.C))return;
+  guardaAbierta(nueva());ponTab('cartera');CR=null;
+  SC.fase='inicio';SC.ult=null;render();window.scrollTo({top:0,behavior:'smooth'});toast('Guardada en «'+dest.nombre+'»: '+s.nombre+' · '+eur(s.total))}
 
 /* ---------------- enganche ---------------- */
 let atado=false;
@@ -4502,7 +4874,9 @@ function atar(){const root=$v('va-root');if(!root||atado)return;atado=true;
     else if(t.id==='va-nom'){const v=t.value.slice(0,80);clearTimeout(atar._n);atar._n=setTimeout(()=>{const a=est().abierta;a.nombre=v;guardaAbierta(a);const b=root.querySelector('.va-bar-t .tiny');if(b)b.textContent=nombreSes(a)+' · '+cuenta(a.items)+(cuenta(a.items)===1?' carta':' cartas')},500)}
     else if(t.id==='va-nota'&&SC.sel)SC.sel.nota=t.value.slice(0,200);
     else if(t.id==='va-man'&&SC.sel){SC.sel.manual=t.value;const b=root.querySelector('[data-vx="anadir"]');if(b){const v=precioTxt(t.value);b.textContent='Añadir a la sesión · '+(v>=0?eur(v*SC.sel.q):'–')}}});
+  root.addEventListener('keydown',ev=>{if(ev.target.id==='va-cnom'){if(ev.key==='Enter'){ev.preventDefault();guardaNombre()}else if(ev.key==='Escape'){CR=null;render()}}});
   root.addEventListener('change',ev=>{const t=ev.target;
+    if(t.id==='va-dest'){const S=est();if(S.C.lista.some(c=>c.id===t.value)){S.C.destino=t.value;guardaCarteras(S.C);render()}return}
     if(t.id==='va-est'&&SC.sel)SC.sel.estado=t.value;
     if(t.id==='va-usarman'&&SC.sel){SC.sel.usarManual=t.checked;render();if(t.checked)setTimeout(()=>{const i=$v('va-man');if(i)i.focus()},30)}
     if(t.dataset.isel){const a=est().abierta,x=a.items.find(y=>y.id===t.dataset.isel),r=NCMAP.get(Number(t.value));if(x&&r){ponImpresion(x,r);guardaAbierta(a);render()}}
@@ -6722,168 +7096,4 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
     if (v && window.MutationObserver) new MutationObserver(function () { if (!pintando) pinta(); }).observe(v, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
-})();</script><!--INSTALAR:FIN--><!--TORNEO:INICIO-->
-<style>
-/* ===== Competir · Laboratorio (torneo interno) ===== */
-#tn-lab .tn-row{display:grid;grid-template-columns:minmax(96px,34%) 1fr 48px;gap:10px;align-items:center;padding:4px 0}
-#tn-lab .tn-lab{font-size:.84rem;line-height:1.2}
-#tn-lab .tn-val{font-size:.86rem;font-variant-numeric:tabular-nums}
-#tn-lab .tn-track{position:relative;height:12px;border-left:1px solid var(--line)}
-#tn-lab .tn-fill{height:12px;border-radius:0 4px 4px 0;background:var(--orange)}
-#tn-lab .tn-mid{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--muted);opacity:.6}
-#tn-lab .tn-scroll{overflow-x:auto}
-#tn-lab table{border-collapse:collapse;width:100%;font-size:.84rem}
-#tn-lab th,#tn-lab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-#tn-lab th{color:var(--muted);font-weight:600;font-size:.78rem}
-#tn-lab td.n,#tn-lab th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-#tn-lab .tn-heat th,#tn-lab .tn-heat td{text-align:center;padding:5px 4px;border:2px solid var(--surface)}
-#tn-lab .tn-heat th.rl{text-align:right;white-space:nowrap;color:var(--text);font-weight:500}
-#tn-lab .tn-heat td{min-width:34px;font-variant-numeric:tabular-nums}
-#tn-lab details{border-top:1px solid var(--line);padding-top:10px}
-#tn-lab summary{cursor:pointer;font-weight:700}
-#tn-lab .tn-sel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
-#tn-lab .tn-sel select{width:100%;min-width:0;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.86rem}
-#tn-lab .tn-duo{display:flex;height:14px;gap:2px}
-#tn-lab .tn-duo i{display:block;height:14px;min-width:2px}
-#tn-lab .tn-a{background:var(--orange);border-radius:4px 0 0 4px}
-#tn-lab .tn-b{background:#338ced;border-radius:0 4px 4px 0}
-#tn-lab .tn-score{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.9rem}
-#tn-lab .tn-score b{font-size:1.5rem;font-variant-numeric:tabular-nums}
-#tn-lab .tn-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
-#tn-riv .tn-rr{display:grid;grid-template-columns:auto minmax(0,1fr) 84px 58px auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-#tn-riv .tn-rr:last-of-type{border-bottom:0}
-#tn-riv .tn-rn{font-size:.86rem;line-height:1.2}
-#tn-riv .tn-rv{font-size:.86rem;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-#tn-riv .tn-track{position:relative;height:10px;border-left:1px solid var(--line)}
-#tn-riv .tn-fill{height:10px;border-radius:0 4px 4px 0;background:var(--orange)}
-#tn-riv .tn-mid{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--muted);opacity:.6}
-#tn-riv .tn-go{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:5px 8px;font:inherit;font-size:.78rem;cursor:pointer}
-@media(max-width:520px){#tn-riv .tn-rr{grid-template-columns:auto minmax(0,1fr) 58px auto}#tn-riv .tn-track{display:none}}
-#tn-lab .tn-ct td{padding:6px 6px}
-#tn-lab .tn-ct td:first-child{white-space:normal}
-#tn-lab details.tn-def{border-top:1px solid var(--line);padding:8px 0}
-#tn-lab details.tn-def:first-child{border-top:0}
-#tn-lab details.tn-def summary{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:.88rem}
-#tn-lab details.tn-def summary .tiny{font-weight:400}
-#tn-lab details.tn-def p{margin:6px 0 0}
-#tn-lab details.tn-mas{border-top:0;padding-top:0}
-#tn-lab details.tn-mas summary{font-weight:600;font-size:.86rem}
-#tn-lab .tn-warn{border-left:3px solid var(--orange);padding-left:12px}
-</style>
-<script>
-/* ===================== COMPETIR · LABORATORIO · torneo interno de 10 mazos (07/12/2026) ===================== */
-(function(){
-'use strict';
-const T={"fecha": "7 de diciembre de 2026", "n": 900, "orden": ["ORO", "CAZ", "HA", "SP", "SONT", "SI", "SONC", "SONF", "JIR", "SONTS"], "nombre": {"ORO": "Orochimaru (Salih)", "CAZ": "Cazador de Sonido (Mroz)", "HA": "Hoja y Arena", "SP": "Sound Four Puertas", "SONT": "Sonido Tedd", "SI": "Sasuke-Itachi", "SONC": "Sonido de campeón", "SONF": "Sonido finalista", "JIR": "Jiraiya y ranas", "SONTS": "Sonido con Tsunade"}, "rank": [{"k": "ORO", "w": 128, "n": 180, "pf": 22.9, "pc": 15.5, "rr": ["1.6/1.2", "4.1/2.4", "6.9/4.4", "10.0/7.3"], "fp": 52, "fw": 63, "mano": 3.0}, {"k": "CAZ", "w": 107, "n": 180, "pf": 22.3, "pc": 17.5, "rr": ["1.4/1.6", "3.9/3.0", "6.6/5.4", "10.4/7.6"], "fp": 49, "fw": 48, "mano": 4.9}, {"k": "HA", "w": 105, "n": 180, "pf": 19.4, "pc": 17.4, "rr": ["1.4/1.2", "3.4/2.9", "5.7/5.3", "8.9/7.9"], "fp": 53, "fw": 53, "mano": 4.3}, {"k": "SP", "w": 104, "n": 180, "pf": 21.9, "pc": 19.0, "rr": ["1.3/1.6", "3.4/3.7", "7.1/5.2", "10.1/8.5"], "fp": 39, "fw": 49, "mano": 2.6}, {"k": "SONT", "w": 93, "n": 180, "pf": 19.0, "pc": 19.2, "rr": ["1.2/1.5", "3.1/3.5", "6.2/5.3", "8.4/8.9"], "fp": 44, "fw": 44, "mano": 3.4}, {"k": "SI", "w": 88, "n": 180, "pf": 19.6, "pc": 19.1, "rr": ["1.3/1.6", "3.6/3.1", "5.7/5.7", "8.9/8.6"], "fp": 43, "fw": 38, "mano": 3.3}, {"k": "SONC", "w": 82, "n": 180, "pf": 18.7, "pc": 20.8, "rr": ["1.2/1.6", "2.7/4.0", "5.4/6.2", "9.3/8.9"], "fp": 45, "fw": 33, "mano": 4.2}, {"k": "SONF", "w": 74, "n": 180, "pf": 21.4, "pc": 22.6, "rr": ["1.3/1.9", "3.5/4.3", "6.7/6.5", "9.7/9.8"], "fp": 39, "fw": 31, "mano": 3.7}, {"k": "JIR", "w": 71, "n": 180, "pf": 18.5, "pc": 25.4, "rr": ["2.5/0.8", "3.7/3.8", "4.8/8.3", "7.3/12.4"], "fp": 74, "fw": 33, "mano": 9.9}, {"k": "SONTS", "w": 48, "n": 180, "pf": 15.6, "pc": 22.8, "rr": ["1.3/1.5", "2.7/3.9", "4.4/7.1", "7.2/10.3"], "fp": 58, "fw": 17, "mano": 4.6}], "mat": {"ORO": [null, 11, 14, 13, 13, 14, 16, 17, 14, 16], "CAZ": [9, null, 11, 11, 11, 11, 13, 13, 11, 17], "HA": [6, 9, null, 9, 13, 9, 14, 11, 14, 20], "SP": [7, 9, 11, null, 11, 11, 10, 13, 16, 16], "SONT": [7, 9, 7, 9, null, 13, 11, 13, 10, 14], "SI": [6, 9, 11, 9, 7, null, 12, 10, 13, 11], "SONC": [4, 7, 6, 10, 9, 8, null, 13, 10, 15], "SONF": [3, 7, 9, 7, 7, 10, 7, null, 12, 12], "JIR": [6, 9, 6, 4, 10, 7, 10, 8, null, 11], "SONTS": [4, 3, 0, 4, 6, 9, 5, 8, 9, null]}, "def": {"ORO": ["Dos cartas flojas y poco más", "Es el mejor de los diez. Sus dos Refuerzos Planeados se quedan en la mano el 60 % de las veces que salen y Tenten resta. Solo Cazador le aguanta (11-9)."], "CAZ": ["Se le atascan cartas y exige técnica", "No tiene ningún cruce malo salvo Orochimaru (9-11), pero acaba con 4,9 cartas sin jugar: Refuerzos Planeados (65 % en mano), Gaara Tácticas (59 %) y Sakura Genin (51 %). Depende de jugar bien las ocultas."], "HA": ["Techo de puntos bajo", "Aplasta al Sonido flojo (20-0 a Sonido con Tsunade) pero hace pocos puntos (19,4 por partida) y pierde 6-14 con Orochimaru. Ebisu resta 11 puntos de victoria y Gaara Escudo se queda en mano el 52 %."], "SP": ["Arranca tarde", "Pierde las rondas 1 y 2 (3,4 a 3,7 en la segunda) y remonta en la 3 y la 4. Las bombas (Flash 70 % en mano, Humo 48 %) casi no se juegan. 7-13 con Orochimaru."], "SONT": ["Mazo de mitad de tabla", "Ni gana ni pierde claro contra nadie, salvo 7-13 con Orochimaru y con Hoja y Arena. Sakon Puerta Oeste resta 16 puntos y Sakon Portador se queda en mano el 61 %."], "SI": ["Piezas que se necesitan entre sí", "Itachi Akatsuki se queda en mano el 48 % (necesita a Sasuke en la misión) y Tsunade resta. Gana solo el 38 % cuando pasa primero en la última ronda."], "SONC": ["Segunda ronda muy floja", "En la ronda 2 hace 2,7 puntos y encaja 4,0. Tazuna (70 % en mano) y Sakon Portador (68 %) se atascan. Gana el 33 % cuando pasa primero al final."], "SONF": ["Encaja demasiado", "Es el segundo mazo que más puntos recibe (22,6). Bomba Flash se queda en mano el 77 %. Pierde con siete de los nueve rivales."], "JIR": ["Se queda sin mesa", "Gana la ronda 1 (2,5 a 0,8) y luego se hunde (7,3 a 12,4 en la cuarta): las invocaciones vuelven a la mano cada ronda, acaba con 9,9 cartas sin jugar y no acumula chakra. Es el mazo que peor lleva el piloto automático."], "SONTS": ["No compite", "Último con el 27 %. Pierde 0-20 con Hoja y Arena y gana el 17 % cuando pasa primero al final."]}, "x": {"ORO|SONC": [50, 33, 1128, 786, 75, 219, 354, 465, 62, 96, 205, 416, 25, 16, 21, 12, 28, 8, 105, 196, 20, 5], "ORO|SP": [50, 32, 1066, 907, 90, 216, 324, 421, 56, 127, 261, 458, 25, 18, 32, 18, 17, 4, 127, 125, 7, 5], "ORO|SI": [50, 34, 1057, 769, 79, 176, 343, 457, 56, 139, 204, 370, 25, 17, 28, 18, 22, 6, 125, 143, 10, 3], "ORO|SONF": [50, 38, 1314, 824, 88, 262, 404, 556, 63, 121, 236, 404, 25, 19, 35, 26, 15, 3, 151, 183, 18, 3], "ORO|HA": [50, 39, 1083, 652, 80, 186, 328, 489, 48, 111, 193, 300, 25, 17, 18, 14, 32, 7, 154, 219, 16, 2], "ORO|JIR": [50, 36, 1344, 815, 60, 246, 419, 619, 113, 125, 229, 348, 25, 17, 14, 8, 36, 8, 126, 458, 24, 5], "ORO|CAZ": [50, 25, 981, 918, 96, 178, 295, 412, 46, 153, 275, 444, 25, 10, 28, 12, 22, 9, 181, 216, 12, 10], "ORO|SONT": [50, 31, 1051, 766, 84, 192, 305, 466, 50, 121, 237, 358, 25, 14, 31, 16, 19, 4, 135, 150, 15, 5], "ORO|SONTS": [50, 40, 1182, 648, 73, 198, 368, 543, 63, 118, 178, 289, 25, 21, 23, 18, 27, 5, 157, 184, 21, 1], "CAZ|SONF": [20, 13, 494, 395, 35, 115, 140, 204, 38, 47, 127, 183, 10, 5, 11, 6, 9, 2, 103, 105, 6, 2], "CAZ|SONTS": [20, 17, 481, 263, 33, 79, 136, 233, 20, 47, 87, 109, 10, 9, 7, 6, 13, 2, 103, 119, 9, 1], "CAZ|JIR": [20, 11, 508, 373, 11, 100, 157, 240, 57, 53, 105, 158, 10, 7, 7, 4, 13, 6, 98, 177, 6, 1], "SONT|SONC": [20, 11, 375, 370, 29, 67, 120, 159, 25, 65, 98, 180, 10, 6, 14, 6, 6, 1, 72, 74, 3, 4], "SI|SONC": [20, 12, 419, 336, 21, 85, 154, 159, 29, 41, 72, 194, 10, 4, 11, 5, 9, 2, 70, 76, 5, 2], "SONF|SONTS": [20, 12, 503, 373, 23, 85, 178, 217, 42, 76, 88, 167, 10, 5, 8, 4, 12, 4, 61, 96, 5, 1], "SONF|JIR": [20, 12, 573, 388, 15, 77, 199, 272, 56, 94, 75, 141, 10, 6, 4, 1, 15, 4, 72, 207, 10, 1], "SONT|SONTS": [20, 14, 432, 306, 31, 73, 135, 193, 25, 57, 85, 139, 10, 8, 7, 4, 13, 3, 59, 68, 5, 0], "SONT|JIR": [20, 10, 451, 399, 13, 53, 179, 206, 46, 88, 84, 181, 10, 5, 2, 0, 18, 8, 50, 199, 5, 3], "SP|SI": [20, 11, 411, 390, 14, 61, 155, 181, 39, 78, 82, 191, 10, 6, 12, 7, 8, 4, 53, 51, 3, 2], "JIR|SONTS": [20, 11, 402, 446, 51, 81, 113, 157, 11, 57, 145, 233, 10, 4, 15, 8, 5, 2, 222, 88, 4, 6], "HA|SI": [20, 9, 330, 380, 29, 47, 114, 140, 22, 76, 101, 181, 10, 4, 13, 6, 7, 4, 95, 73, 4, 6], "CAZ|SONC": [20, 13, 496, 305, 35, 86, 126, 249, 26, 52, 109, 118, 10, 7, 11, 5, 9, 1, 109, 109, 10, 2], "CAZ|SP": [20, 11, 449, 392, 36, 85, 130, 198, 25, 65, 125, 177, 10, 6, 14, 6, 6, 1, 93, 48, 5, 3], "CAZ|HA": [20, 11, 414, 314, 18, 61, 147, 188, 33, 70, 68, 143, 10, 5, 9, 5, 11, 5, 97, 88, 6, 3], "SONC|SONF": [20, 13, 441, 434, 24, 68, 137, 210, 42, 83, 127, 182, 10, 5, 13, 7, 7, 1, 80, 88, 2, 2], "SONC|SONTS": [20, 15, 449, 301, 24, 67, 133, 225, 31, 58, 87, 125, 10, 10, 8, 5, 12, 2, 87, 102, 7, 2], "SONC|JIR": [20, 10, 449, 433, 25, 67, 132, 225, 37, 86, 126, 184, 10, 6, 7, 2, 13, 5, 101, 178, 6, 6], "SP|SONF": [20, 13, 481, 407, 40, 82, 161, 198, 21, 73, 106, 207, 10, 7, 10, 7, 10, 4, 75, 69, 6, 2], "HA|SONF": [20, 11, 422, 389, 39, 77, 126, 180, 20, 62, 118, 189, 10, 6, 12, 6, 8, 3, 85, 73, 5, 4], "SP|SONT": [20, 11, 410, 359, 36, 75, 107, 192, 19, 55, 123, 162, 10, 4, 10, 7, 10, 6, 49, 61, 3, 2], "HA|SONT": [20, 13, 406, 293, 33, 69, 118, 186, 19, 53, 91, 130, 10, 6, 11, 8, 9, 4, 84, 61, 7, 1], "SP|SONTS": [20, 16, 484, 300, 27, 84, 160, 213, 29, 54, 74, 143, 10, 9, 6, 3, 14, 1, 60, 87, 6, 2], "SP|JIR": [20, 16, 604, 329, 17, 78, 209, 300, 55, 89, 77, 108, 10, 9, 5, 3, 15, 2, 44, 190, 10, 0], "HA|SONTS": [20, 20, 506, 196, 26, 86, 155, 239, 25, 36, 55, 80, 10, 10, 6, 6, 14, 0, 96, 104, 12, 0], "HA|JIR": [20, 14, 487, 320, 7, 74, 158, 248, 51, 62, 87, 120, 10, 6, 3, 2, 17, 5, 81, 219, 8, 3], "CAZ|SONT": [20, 11, 424, 342, 17, 72, 143, 192, 36, 60, 92, 154, 10, 4, 10, 4, 10, 3, 91, 82, 6, 3], "CAZ|SI": [20, 11, 388, 371, 33, 57, 102, 196, 22, 75, 123, 151, 10, 6, 13, 6, 7, 2, 103, 70, 5, 4], "SP|SONC": [20, 10, 411, 404, 33, 71, 118, 189, 24, 69, 121, 190, 10, 6, 9, 4, 11, 5, 45, 66, 4, 4], "HA|SONC": [20, 14, 403, 317, 28, 85, 117, 173, 21, 33, 100, 163, 10, 7, 14, 9, 6, 1, 85, 76, 6, 4], "SONT|SONF": [20, 13, 498, 367, 38, 82, 169, 209, 25, 70, 93, 179, 10, 5, 11, 6, 9, 2, 90, 74, 5, 2], "SI|SONF": [20, 10, 433, 454, 38, 72, 118, 196, 28, 86, 143, 184, 10, 6, 9, 4, 10, 4, 69, 59, 3, 4], "SONT|SI": [20, 13, 380, 341, 24, 64, 116, 176, 29, 60, 101, 151, 10, 5, 10, 5, 10, 2, 75, 57, 3, 1], "HA|SP": [20, 9, 352, 408, 40, 68, 87, 157, 16, 56, 141, 195, 10, 4, 13, 5, 7, 3, 79, 52, 0, 4], "SI|SONTS": [20, 11, 376, 357, 20, 63, 128, 165, 33, 59, 92, 173, 10, 5, 11, 4, 9, 2, 76, 88, 4, 3], "SI|JIR": [20, 13, 508, 353, 14, 96, 149, 249, 60, 61, 100, 132, 10, 6, 6, 2, 14, 3, 73, 212, 7, 1]}, "nx": 1170, "app": {"ORO": "r-mun-salih", "CAZ": "r-mun-1", "HA": "r-mun-8", "SP": "b-t2-sonido4", "SONT": "r-mun-3", "SONC": "c-sonido", "SONF": "r-mun-2", "JIR": "r-jiraiya-sapos"}};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const pc=(w,n)=>Math.round(100*w/n);
-const com=x=>String(x).replace('.',',');
-/* cruce visto desde A: la tabla guarda cada pareja una sola vez */
-function cr(a,b){
-  let v=T.x[a+'|'+b];if(v)return {n:v[0],wa:v[1],wb:v[0]-v[1],pa:v[2],pb:v[3],ra:v.slice(4,8),rb:v.slice(8,12),a1:v[12],a1w:v[13],fa:v[14],faw:v[15],fb:v[16],fbw:v[17],ma:v[18],mb:v[19],za:v[20],zb:v[21]};
-  v=T.x[b+'|'+a];if(!v)return null;
-  return {n:v[0],wa:v[0]-v[1],wb:v[1],pa:v[3],pb:v[2],ra:v.slice(8,12),rb:v.slice(4,8),a1:v[0]-v[12],a1w:(v[0]-v[1])-(v[12]-v[13]),fa:v[16],faw:v[17],fb:v[14],fbw:v[15],ma:v[19],mb:v[18],za:v[21],zb:v[20]};
-}
-const m1=(x,n)=>com((x/n).toFixed(1));
-/* ¿la ventaja se sale del azar? intervalo del 95 % alrededor del 50 % */
-const clara=(w,n)=>Math.abs(w-n/2)>0.98*Math.sqrt(n);
-function veredicto(c,a,b){
-  if(!clara(c.wa,c.n))return `<span class="pill warn">≈ Igualado</span> <span class="tiny">la diferencia cabe en el azar con ${c.n} partidas</span>`;
-  const g=c.wa>c.wb?a:b;return `<span class="pill ok">▲ Ventaja de ${esc(T.nombre[g])}</span>`;
-}
-function cmpHtml(a,b){
-  if(a===b)return '<p class="muted small">Elige dos mazos distintos.</p>';
-  const c=cr(a,b);if(!c)return '';
-  const A=esc(T.nombre[a]),B=esc(T.nombre[b]),da='<i class="tn-dot" style="background:var(--orange)"></i>',db='<i class="tn-dot" style="background:#338ced"></i>';
-  const fila=(l,x,y,t)=>`<tr${t?` title="${t}"`:''}><td>${l}</td><td class="n">${x}</td><td class="n">${y}</td></tr>`;
-  const de=(w,n)=>n?`${w} de ${n}`:'—';
-  return `<div class="tn-score"><span>${da}${A}<br><b>${c.wa}</b></span><span class="tiny" style="text-align:center">${c.n} partidas</span><span style="text-align:right">${db}${B}<br><b>${c.wb}</b></span></div>
-   <div class="tn-duo" title="${A} ${c.wa} – ${c.wb} ${B}"><i class="tn-a" style="width:${(100*c.wa/c.n).toFixed(1)}%"></i><i class="tn-b" style="flex:1"></i></div>
-   <p>${veredicto(c,a,b)}</p>
-   <details class="tn-mas"><summary>Ver el detalle del cruce</summary><div class="tn-scroll"><table class="tn-ct"><thead><tr><th></th><th class="n" title="${A}">${da}${a}</th><th class="n" title="${B}">${db}${b}</th></tr></thead><tbody>
-   ${fila('Victorias',c.wa+' ('+pc(c.wa,c.n)+' %)',c.wb+' ('+pc(c.wb,c.n)+' %)')}
-   ${fila('Puntos por partida',m1(c.pa,c.n),m1(c.pb,c.n))}
-   ${[0,1,2,3].map(i=>fila('Puntos en la ronda '+(i+1),m1(c.ra[i],c.n),m1(c.rb[i],c.n))).join('')}
-   ${fila('Gana saliendo primero',de(c.a1w,c.a1),de((c.n-c.a1)-(c.wa-c.a1w),c.n-c.a1),'Partidas en las que ese mazo empieza la ronda 1')}
-   ${fila('Gana saliendo segundo',de(c.wa-c.a1w,c.n-c.a1),de(c.a1-c.a1w,c.a1))}
-   ${fila('Pasa primero en la ronda 4',de(c.fa,c.n),de(c.fb,c.n))}
-   ${fila('Gana cuando pasa primero',de(c.faw,c.fa),de(c.fbw,c.fb))}
-   ${fila('Palizas (15 puntos o más)',c.za,c.zb)}
-   ${fila('Cartas que se quedan en la mano',m1(c.ma,c.n),m1(c.mb,c.n))}
-   </tbody></table></div>
-   <p class="tiny">Error típico del porcentaje de victorias: ±${Math.round(50/Math.sqrt(c.n))} puntos. Los cruces del Orochimaru tienen 50 partidas; el resto, 20.</p></details>`;
-}
-function cmpPinta(){
-  const sa=document.getElementById('tn-sa'),sb=document.getElementById('tn-sb'),o=document.getElementById('tn-cmp');
-  if(!(sa&&sb&&o))return;const ab=!!o.querySelector('details[open]');o.innerHTML=cmpHtml(sa.value,sb.value);const d=o.querySelector('details');if(d&&ab)d.open=true;
-}
-let PEND=null;
-function cmpAbre(a,b){
-  PEND=[a,b];if(typeof go==='function')go('competicion');
-  let n=0;(function f(){const sa=document.getElementById('tn-sa'),sb=document.getElementById('tn-sb');
-    if(sa&&sb){sa.value=a;sb.value=b;PEND=null;cmpPinta();const p=document.getElementById('tn-cmpp');if(p)p.scrollIntoView({block:'start'});}
-    else if(n++<40)setTimeout(f,50)})();
-}
-/* ---- pestaña Rivales de la guía de cada mazo ---- */
-function rivHtml(k){
-  const L=T.orden.filter(o=>o!==k).map(o=>({o,c:cr(k,o)})).sort((x,y)=>y.c.wa/y.c.n-x.c.wa/x.c.n);
-  const W=L.reduce((s,x)=>s+x.c.wa,0),N=L.reduce((s,x)=>s+x.c.n,0);
-  const rows=L.map(({o,c})=>{const cl=clara(c.wa,c.n),up=c.wa>c.wb,id=T.app[o];
-    return `<div class="tn-rr"><span class="pill ${cl?(up?'ok':'bad'):'warn'}">${cl?(up?'▲':'▼'):'≈'}</span>
-     <div class="tn-rn">${id?`<a href="#guia-${id}" data-go="guia-${id}">${esc(T.nombre[o])}</a>`:esc(T.nombre[o])}<div class="tiny">${m1(c.pa,c.n)} – ${m1(c.pb,c.n)} puntos de media</div></div>
-     <div class="tn-track" title="${c.wa} victorias de ${c.n}"><div class="tn-fill" style="width:${(100*c.wa/c.n).toFixed(1)}%"></div><div class="tn-mid"></div></div>
-     <div class="tn-rv"><b>${c.wa}</b> de ${c.n}</div>
-     <button type="button" class="tn-go" data-tn-cmp="${k}|${o}">Comparar</button></div>`}).join('');
-  return `<span class="eyebrow">Laboratorio · ${T.fecha}</span><h3>Medido en el simulador</h3>
-   <p class="small">Partidas de este mazo contra cada rival, jugadas por un piloto automático con el motor real del juego. En total gana <b>${W} de ${N}</b> (${pc(W,N)} %).</p>
-   <div>${rows}</div>
-   <p class="tiny">▲ ventaja clara · ▼ desventaja clara · ≈ la diferencia cabe en el azar. El piloto juega sencillo: los mazos de técnica rinden más en buenas manos. «Comparar» abre el detalle en Competir.</p>`;
-}
-function rivPinta(){
-  if(typeof G==='undefined'||G.tab!=='rivales')return;
-  const B=document.getElementById('gd-body');if(!B||document.getElementById('tn-riv'))return;
-  const k=Object.keys(T.app).find(x=>T.app[x]===G.id);if(!k)return;
-  B.querySelectorAll('p.small').forEach(p=>{if(p.textContent.indexOf('todavía no hay porcentajes')>=0)p.textContent='Cruces razonados desde el texto de las cartas. Debajo, lo medido en el laboratorio.'});
-  const d=document.createElement('div');d.id='tn-riv';d.className='panel stack';d.innerHTML=rivHtml(k);B.appendChild(d);
-}
-function html(){
-  const opts=s=>T.orden.map(k=>`<option value="${k}"${k===s?' selected':''}>${esc(T.nombre[k])}</option>`).join('');
-  const bars=T.rank.map(r=>`<div class="tn-row" title="${esc(T.nombre[r.k])}: ${r.w} victorias de ${r.n}"><div class="tn-lab">${esc(T.nombre[r.k])}</div><div class="tn-track"><div class="tn-fill" style="width:${(100*r.w/r.n).toFixed(1)}%"></div><div class="tn-mid"></div></div><div class="tn-val">${pc(r.w,r.n)} %</div></div>`).join('');
-  const defs=T.rank.map(r=>`<details class="tn-def"><summary><span>${esc(T.nombre[r.k])}</span><span class="tiny">${esc(T.def[r.k][0])}</span></summary><p class="small">${esc(T.def[r.k][1])}</p></details>`).join('');
-  const heat='<table class="tn-heat"><thead><tr><th></th>'+T.orden.map(k=>`<th>${k}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+T.orden.map(k=>{
-    const row=T.mat[k];let tot=0;
-    const tds=row.map((v,j)=>{if(v==null)return '<td>·</td>';tot+=v;const d=(v-10)/10,m=Math.min(80,Math.round(Math.abs(d)*100));
-      return `<td style="background:color-mix(in oklab,${d>0?'#338ced':'#eb6263'} ${m}%,transparent)" title="${esc(T.nombre[k])} gana ${v} de 20 a ${esc(T.nombre[T.orden[j]])}">${v}</td>`}).join('');
-    return `<tr><th class="rl">${k} · ${esc(T.nombre[k])}</th>${tds}<td><b>${tot}</b></td></tr>`}).join('')+'</tbody></table>';
-  const prof=T.rank.map(r=>`<tr><td>${esc(T.nombre[r.k])}</td><td class="n">${com(r.pf)}–${com(r.pc)}</td>${r.rr.map(x=>`<td class="n">${com(x)}</td>`).join('')}<td class="n">${r.fp} %</td><td class="n">${r.fw} %</td><td class="n">${com(r.mano)}</td></tr>`).join('');
-  return `<div><span class="eyebrow">Laboratorio · ${T.fecha}</span><h2>Los diez mazos, todos contra todos</h2>
-   <p class="muted" style="max-width:68ch">${T.n} partidas en el simulador (modo Solo v Self), 20 por cruce, jugadas por un piloto automático que usa el motor real del juego. Mide qué mazo rinde jugado de forma sencilla.</p></div>
-  <div class="panel stack"><h3>Quién gana más</h3><div>${bars}</div><p class="tiny">Porcentaje de victorias sobre 180 partidas por mazo. La línea de puntos marca el 50 %.</p></div>
-  <div class="panel stack" id="tn-cmpp"><h3>Comparar dos mazos</h3><p class="small muted">Elige dos mazos y mira cómo fue su cruce: ${T.nx.toLocaleString("es-ES",{useGrouping:"always"})} partidas entre los diez.</p>
-   <div class="tn-sel"><select id="tn-sa" aria-label="Primer mazo">${opts(PEND?PEND[0]:'ORO')}</select><span class="tiny">contra</span><select id="tn-sb" aria-label="Segundo mazo">${opts(PEND?PEND[1]:'CAZ')}</select></div>
-   <div id="tn-cmp" class="stack"></div></div>
-  <div class="panel stack"><h3>Más datos</h3>
-   <details><summary>El defecto de cada mazo</summary><p class="tiny">Toca un mazo para ver dónde falla.</p><div>${defs}</div></details>
-   <details><summary>Matriz de cruces</summary><p class="tiny">Victorias de la fila sobre la columna, de 20. Azul: gana la fila. Rojo: gana la columna. Error típico de cada celda: ±11 puntos.</p><div class="tn-scroll">${heat}</div></details>
-   <details><summary>Perfil por rondas</summary><p class="tiny">Puntos a favor / en contra en cada ronda, cuántas veces pasa primero en la ronda 4, cuánto gana cuando lo hace y cartas que se quedan en la mano.</p><div class="tn-scroll"><table><thead><tr><th>Mazo</th><th class="n">Puntos</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">R4</th><th class="n">Pasa 1.º</th><th class="n">Gana si pasa 1.º</th><th class="n">En mano</th></tr></thead><tbody>${prof}</tbody></table></div></details>
-   <div class="tn-warn"><p class="small"><b>Cómo leerlo.</b> El piloto solo mira una jugada por delante: castiga a los mazos de técnica (Jiraiya, Cazador, los Sonido con accesorios), que valen más en buenas manos. En los torneos reales el Sonido rinde mejor que en esta tabla.</p></div></div>`;
-}
-function pinta(){
-  const root=document.getElementById('cp-root');if(!root||document.getElementById('tn-lab'))return;
-  if(!root.children.length)return;
-  const d=document.createElement('div');d.id='tn-lab';d.className='stack';d.innerHTML=html();root.appendChild(d);cmpPinta();
-}
-function vigila(){
-  const root=document.getElementById('cp-root');if(!root||root._tn)return;root._tn=1;
-  new MutationObserver(()=>{if(!document.getElementById('tn-lab'))pinta()}).observe(root,{childList:true});
-  pinta();
-  document.addEventListener('change',e=>{if(e.target&&(e.target.id==='tn-sa'||e.target.id==='tn-sb'))cmpPinta()});
-  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-tn-cmp]');if(b){const p=b.dataset.tnCmp.split('|');cmpAbre(p[0],p[1])}});
-  const gd=document.getElementById('g-deck');
-  if(gd){new MutationObserver(rivPinta).observe(gd,{childList:true,subtree:true});rivPinta()}
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vigila);else vigila();
-})();
-</script>
-<!--TORNEO:FIN-->
-</body></html>
+})();</script><!--INSTALAR:FIN--></body></html>
