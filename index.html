@@ -6741,19 +6741,115 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
 #tn-lab .tn-heat td{min-width:34px;font-variant-numeric:tabular-nums}
 #tn-lab details{border-top:1px solid var(--line);padding-top:10px}
 #tn-lab summary{cursor:pointer;font-weight:700}
+#tn-lab .tn-sel{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+#tn-lab .tn-sel select{width:100%;min-width:0;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.86rem}
+#tn-lab .tn-duo{display:flex;height:14px;gap:2px}
+#tn-lab .tn-duo i{display:block;height:14px;min-width:2px}
+#tn-lab .tn-a{background:var(--orange);border-radius:4px 0 0 4px}
+#tn-lab .tn-b{background:#338ced;border-radius:0 4px 4px 0}
+#tn-lab .tn-score{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.9rem}
+#tn-lab .tn-score b{font-size:1.5rem;font-variant-numeric:tabular-nums}
+#tn-lab .tn-dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+#tn-riv .tn-rr{display:grid;grid-template-columns:auto minmax(0,1fr) 84px 58px auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+#tn-riv .tn-rr:last-of-type{border-bottom:0}
+#tn-riv .tn-rn{font-size:.86rem;line-height:1.2}
+#tn-riv .tn-rv{font-size:.86rem;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+#tn-riv .tn-track{position:relative;height:10px;border-left:1px solid var(--line)}
+#tn-riv .tn-fill{height:10px;border-radius:0 4px 4px 0;background:var(--orange)}
+#tn-riv .tn-mid{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--muted);opacity:.6}
+#tn-riv .tn-go{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:8px;padding:5px 8px;font:inherit;font-size:.78rem;cursor:pointer}
+@media(max-width:520px){#tn-riv .tn-rr{grid-template-columns:auto minmax(0,1fr) 58px auto}#tn-riv .tn-track{display:none}}
+#tn-lab .tn-ct td{padding:6px 6px}
+#tn-lab .tn-ct td:first-child{white-space:normal}
+#tn-lab details.tn-def{border-top:1px solid var(--line);padding:8px 0}
+#tn-lab details.tn-def:first-child{border-top:0}
+#tn-lab details.tn-def summary{display:flex;flex-direction:column;gap:2px;font-weight:600;font-size:.88rem}
+#tn-lab details.tn-def summary .tiny{font-weight:400}
+#tn-lab details.tn-def p{margin:6px 0 0}
+#tn-lab details.tn-mas{border-top:0;padding-top:0}
+#tn-lab details.tn-mas summary{font-weight:600;font-size:.86rem}
 #tn-lab .tn-warn{border-left:3px solid var(--orange);padding-left:12px}
 </style>
 <script>
 /* ===================== COMPETIR · LABORATORIO · torneo interno de 10 mazos (07/12/2026) ===================== */
 (function(){
 'use strict';
-const T={"fecha": "7 de diciembre de 2026", "n": 900, "orden": ["ORO", "CAZ", "HA", "SP", "SONT", "SI", "SONC", "SONF", "JIR", "SONTS"], "nombre": {"ORO": "Orochimaru (Salih)", "CAZ": "Cazador de Sonido (Mroz)", "HA": "Hoja y Arena", "SP": "Sound Four Puertas", "SONT": "Sonido Tedd", "SI": "Sasuke-Itachi", "SONC": "Sonido de campeón", "SONF": "Sonido finalista", "JIR": "Jiraiya y ranas", "SONTS": "Sonido con Tsunade"}, "rank": [{"k": "ORO", "w": 128, "n": 180, "pf": 22.9, "pc": 15.5, "rr": ["1.6/1.2", "4.1/2.4", "6.9/4.4", "10.0/7.3"], "fp": 52, "fw": 63, "mano": 3.0}, {"k": "CAZ", "w": 107, "n": 180, "pf": 22.3, "pc": 17.5, "rr": ["1.4/1.6", "3.9/3.0", "6.6/5.4", "10.4/7.6"], "fp": 49, "fw": 48, "mano": 4.9}, {"k": "HA", "w": 105, "n": 180, "pf": 19.4, "pc": 17.4, "rr": ["1.4/1.2", "3.4/2.9", "5.7/5.3", "8.9/7.9"], "fp": 53, "fw": 53, "mano": 4.3}, {"k": "SP", "w": 104, "n": 180, "pf": 21.9, "pc": 19.0, "rr": ["1.3/1.6", "3.4/3.7", "7.1/5.2", "10.1/8.5"], "fp": 39, "fw": 49, "mano": 2.6}, {"k": "SONT", "w": 93, "n": 180, "pf": 19.0, "pc": 19.2, "rr": ["1.2/1.5", "3.1/3.5", "6.2/5.3", "8.4/8.9"], "fp": 44, "fw": 44, "mano": 3.4}, {"k": "SI", "w": 88, "n": 180, "pf": 19.6, "pc": 19.1, "rr": ["1.3/1.6", "3.6/3.1", "5.7/5.7", "8.9/8.6"], "fp": 43, "fw": 38, "mano": 3.3}, {"k": "SONC", "w": 82, "n": 180, "pf": 18.7, "pc": 20.8, "rr": ["1.2/1.6", "2.7/4.0", "5.4/6.2", "9.3/8.9"], "fp": 45, "fw": 33, "mano": 4.2}, {"k": "SONF", "w": 74, "n": 180, "pf": 21.4, "pc": 22.6, "rr": ["1.3/1.9", "3.5/4.3", "6.7/6.5", "9.7/9.8"], "fp": 39, "fw": 31, "mano": 3.7}, {"k": "JIR", "w": 71, "n": 180, "pf": 18.5, "pc": 25.4, "rr": ["2.5/0.8", "3.7/3.8", "4.8/8.3", "7.3/12.4"], "fp": 74, "fw": 33, "mano": 9.9}, {"k": "SONTS", "w": 48, "n": 180, "pf": 15.6, "pc": 22.8, "rr": ["1.3/1.5", "2.7/3.9", "4.4/7.1", "7.2/10.3"], "fp": 58, "fw": 17, "mano": 4.6}], "mat": {"ORO": [null, 11, 14, 13, 13, 14, 16, 17, 14, 16], "CAZ": [9, null, 11, 11, 11, 11, 13, 13, 11, 17], "HA": [6, 9, null, 9, 13, 9, 14, 11, 14, 20], "SP": [7, 9, 11, null, 11, 11, 10, 13, 16, 16], "SONT": [7, 9, 7, 9, null, 13, 11, 13, 10, 14], "SI": [6, 9, 11, 9, 7, null, 12, 10, 13, 11], "SONC": [4, 7, 6, 10, 9, 8, null, 13, 10, 15], "SONF": [3, 7, 9, 7, 7, 10, 7, null, 12, 12], "JIR": [6, 9, 6, 4, 10, 7, 10, 8, null, 11], "SONTS": [4, 3, 0, 4, 6, 9, 5, 8, 9, null]}, "def": {"ORO": ["Dos cartas flojas y poco más", "Es el mejor de los diez. Sus dos Refuerzos Planeados se quedan en la mano el 60 % de las veces que salen y Tenten resta. Solo Cazador le aguanta (11-9)."], "CAZ": ["Se le atascan cartas y exige técnica", "No tiene ningún cruce malo salvo Orochimaru (9-11), pero acaba con 4,9 cartas sin jugar: Refuerzos Planeados (65 % en mano), Gaara Tácticas (59 %) y Sakura Genin (51 %). Depende de jugar bien las ocultas."], "HA": ["Techo de puntos bajo", "Aplasta al Sonido flojo (20-0 a Sonido con Tsunade) pero hace pocos puntos (19,4 por partida) y pierde 6-14 con Orochimaru. Ebisu resta 11 puntos de victoria y Gaara Escudo se queda en mano el 52 %."], "SP": ["Arranca tarde", "Pierde las rondas 1 y 2 (3,4 a 3,7 en la segunda) y remonta en la 3 y la 4. Las bombas (Flash 70 % en mano, Humo 48 %) casi no se juegan. 7-13 con Orochimaru."], "SONT": ["Mazo de mitad de tabla", "Ni gana ni pierde claro contra nadie, salvo 7-13 con Orochimaru y con Hoja y Arena. Sakon Puerta Oeste resta 16 puntos y Sakon Portador se queda en mano el 61 %."], "SI": ["Piezas que se necesitan entre sí", "Itachi Akatsuki se queda en mano el 48 % (necesita a Sasuke en la misión) y Tsunade resta. Gana solo el 38 % cuando pasa primero en la última ronda."], "SONC": ["Segunda ronda muy floja", "En la ronda 2 hace 2,7 puntos y encaja 4,0. Tazuna (70 % en mano) y Sakon Portador (68 %) se atascan. Gana el 33 % cuando pasa primero al final."], "SONF": ["Encaja demasiado", "Es el segundo mazo que más puntos recibe (22,6). Bomba Flash se queda en mano el 77 %. Pierde con siete de los nueve rivales."], "JIR": ["Se queda sin mesa", "Gana la ronda 1 (2,5 a 0,8) y luego se hunde (7,3 a 12,4 en la cuarta): las invocaciones vuelven a la mano cada ronda, acaba con 9,9 cartas sin jugar y no acumula chakra. Es el mazo que peor lleva el piloto automático."], "SONTS": ["No compite", "Último con el 27 %. Pierde 0-20 con Hoja y Arena y gana el 17 % cuando pasa primero al final."]}};
+const T={"fecha": "7 de diciembre de 2026", "n": 900, "orden": ["ORO", "CAZ", "HA", "SP", "SONT", "SI", "SONC", "SONF", "JIR", "SONTS"], "nombre": {"ORO": "Orochimaru (Salih)", "CAZ": "Cazador de Sonido (Mroz)", "HA": "Hoja y Arena", "SP": "Sound Four Puertas", "SONT": "Sonido Tedd", "SI": "Sasuke-Itachi", "SONC": "Sonido de campeón", "SONF": "Sonido finalista", "JIR": "Jiraiya y ranas", "SONTS": "Sonido con Tsunade"}, "rank": [{"k": "ORO", "w": 128, "n": 180, "pf": 22.9, "pc": 15.5, "rr": ["1.6/1.2", "4.1/2.4", "6.9/4.4", "10.0/7.3"], "fp": 52, "fw": 63, "mano": 3.0}, {"k": "CAZ", "w": 107, "n": 180, "pf": 22.3, "pc": 17.5, "rr": ["1.4/1.6", "3.9/3.0", "6.6/5.4", "10.4/7.6"], "fp": 49, "fw": 48, "mano": 4.9}, {"k": "HA", "w": 105, "n": 180, "pf": 19.4, "pc": 17.4, "rr": ["1.4/1.2", "3.4/2.9", "5.7/5.3", "8.9/7.9"], "fp": 53, "fw": 53, "mano": 4.3}, {"k": "SP", "w": 104, "n": 180, "pf": 21.9, "pc": 19.0, "rr": ["1.3/1.6", "3.4/3.7", "7.1/5.2", "10.1/8.5"], "fp": 39, "fw": 49, "mano": 2.6}, {"k": "SONT", "w": 93, "n": 180, "pf": 19.0, "pc": 19.2, "rr": ["1.2/1.5", "3.1/3.5", "6.2/5.3", "8.4/8.9"], "fp": 44, "fw": 44, "mano": 3.4}, {"k": "SI", "w": 88, "n": 180, "pf": 19.6, "pc": 19.1, "rr": ["1.3/1.6", "3.6/3.1", "5.7/5.7", "8.9/8.6"], "fp": 43, "fw": 38, "mano": 3.3}, {"k": "SONC", "w": 82, "n": 180, "pf": 18.7, "pc": 20.8, "rr": ["1.2/1.6", "2.7/4.0", "5.4/6.2", "9.3/8.9"], "fp": 45, "fw": 33, "mano": 4.2}, {"k": "SONF", "w": 74, "n": 180, "pf": 21.4, "pc": 22.6, "rr": ["1.3/1.9", "3.5/4.3", "6.7/6.5", "9.7/9.8"], "fp": 39, "fw": 31, "mano": 3.7}, {"k": "JIR", "w": 71, "n": 180, "pf": 18.5, "pc": 25.4, "rr": ["2.5/0.8", "3.7/3.8", "4.8/8.3", "7.3/12.4"], "fp": 74, "fw": 33, "mano": 9.9}, {"k": "SONTS", "w": 48, "n": 180, "pf": 15.6, "pc": 22.8, "rr": ["1.3/1.5", "2.7/3.9", "4.4/7.1", "7.2/10.3"], "fp": 58, "fw": 17, "mano": 4.6}], "mat": {"ORO": [null, 11, 14, 13, 13, 14, 16, 17, 14, 16], "CAZ": [9, null, 11, 11, 11, 11, 13, 13, 11, 17], "HA": [6, 9, null, 9, 13, 9, 14, 11, 14, 20], "SP": [7, 9, 11, null, 11, 11, 10, 13, 16, 16], "SONT": [7, 9, 7, 9, null, 13, 11, 13, 10, 14], "SI": [6, 9, 11, 9, 7, null, 12, 10, 13, 11], "SONC": [4, 7, 6, 10, 9, 8, null, 13, 10, 15], "SONF": [3, 7, 9, 7, 7, 10, 7, null, 12, 12], "JIR": [6, 9, 6, 4, 10, 7, 10, 8, null, 11], "SONTS": [4, 3, 0, 4, 6, 9, 5, 8, 9, null]}, "def": {"ORO": ["Dos cartas flojas y poco más", "Es el mejor de los diez. Sus dos Refuerzos Planeados se quedan en la mano el 60 % de las veces que salen y Tenten resta. Solo Cazador le aguanta (11-9)."], "CAZ": ["Se le atascan cartas y exige técnica", "No tiene ningún cruce malo salvo Orochimaru (9-11), pero acaba con 4,9 cartas sin jugar: Refuerzos Planeados (65 % en mano), Gaara Tácticas (59 %) y Sakura Genin (51 %). Depende de jugar bien las ocultas."], "HA": ["Techo de puntos bajo", "Aplasta al Sonido flojo (20-0 a Sonido con Tsunade) pero hace pocos puntos (19,4 por partida) y pierde 6-14 con Orochimaru. Ebisu resta 11 puntos de victoria y Gaara Escudo se queda en mano el 52 %."], "SP": ["Arranca tarde", "Pierde las rondas 1 y 2 (3,4 a 3,7 en la segunda) y remonta en la 3 y la 4. Las bombas (Flash 70 % en mano, Humo 48 %) casi no se juegan. 7-13 con Orochimaru."], "SONT": ["Mazo de mitad de tabla", "Ni gana ni pierde claro contra nadie, salvo 7-13 con Orochimaru y con Hoja y Arena. Sakon Puerta Oeste resta 16 puntos y Sakon Portador se queda en mano el 61 %."], "SI": ["Piezas que se necesitan entre sí", "Itachi Akatsuki se queda en mano el 48 % (necesita a Sasuke en la misión) y Tsunade resta. Gana solo el 38 % cuando pasa primero en la última ronda."], "SONC": ["Segunda ronda muy floja", "En la ronda 2 hace 2,7 puntos y encaja 4,0. Tazuna (70 % en mano) y Sakon Portador (68 %) se atascan. Gana el 33 % cuando pasa primero al final."], "SONF": ["Encaja demasiado", "Es el segundo mazo que más puntos recibe (22,6). Bomba Flash se queda en mano el 77 %. Pierde con siete de los nueve rivales."], "JIR": ["Se queda sin mesa", "Gana la ronda 1 (2,5 a 0,8) y luego se hunde (7,3 a 12,4 en la cuarta): las invocaciones vuelven a la mano cada ronda, acaba con 9,9 cartas sin jugar y no acumula chakra. Es el mazo que peor lleva el piloto automático."], "SONTS": ["No compite", "Último con el 27 %. Pierde 0-20 con Hoja y Arena y gana el 17 % cuando pasa primero al final."]}, "x": {"ORO|SONC": [50, 33, 1128, 786, 75, 219, 354, 465, 62, 96, 205, 416, 25, 16, 21, 12, 28, 8, 105, 196, 20, 5], "ORO|SP": [50, 32, 1066, 907, 90, 216, 324, 421, 56, 127, 261, 458, 25, 18, 32, 18, 17, 4, 127, 125, 7, 5], "ORO|SI": [50, 34, 1057, 769, 79, 176, 343, 457, 56, 139, 204, 370, 25, 17, 28, 18, 22, 6, 125, 143, 10, 3], "ORO|SONF": [50, 38, 1314, 824, 88, 262, 404, 556, 63, 121, 236, 404, 25, 19, 35, 26, 15, 3, 151, 183, 18, 3], "ORO|HA": [50, 39, 1083, 652, 80, 186, 328, 489, 48, 111, 193, 300, 25, 17, 18, 14, 32, 7, 154, 219, 16, 2], "ORO|JIR": [50, 36, 1344, 815, 60, 246, 419, 619, 113, 125, 229, 348, 25, 17, 14, 8, 36, 8, 126, 458, 24, 5], "ORO|CAZ": [50, 25, 981, 918, 96, 178, 295, 412, 46, 153, 275, 444, 25, 10, 28, 12, 22, 9, 181, 216, 12, 10], "ORO|SONT": [50, 31, 1051, 766, 84, 192, 305, 466, 50, 121, 237, 358, 25, 14, 31, 16, 19, 4, 135, 150, 15, 5], "ORO|SONTS": [50, 40, 1182, 648, 73, 198, 368, 543, 63, 118, 178, 289, 25, 21, 23, 18, 27, 5, 157, 184, 21, 1], "CAZ|SONF": [20, 13, 494, 395, 35, 115, 140, 204, 38, 47, 127, 183, 10, 5, 11, 6, 9, 2, 103, 105, 6, 2], "CAZ|SONTS": [20, 17, 481, 263, 33, 79, 136, 233, 20, 47, 87, 109, 10, 9, 7, 6, 13, 2, 103, 119, 9, 1], "CAZ|JIR": [20, 11, 508, 373, 11, 100, 157, 240, 57, 53, 105, 158, 10, 7, 7, 4, 13, 6, 98, 177, 6, 1], "SONT|SONC": [20, 11, 375, 370, 29, 67, 120, 159, 25, 65, 98, 180, 10, 6, 14, 6, 6, 1, 72, 74, 3, 4], "SI|SONC": [20, 12, 419, 336, 21, 85, 154, 159, 29, 41, 72, 194, 10, 4, 11, 5, 9, 2, 70, 76, 5, 2], "SONF|SONTS": [20, 12, 503, 373, 23, 85, 178, 217, 42, 76, 88, 167, 10, 5, 8, 4, 12, 4, 61, 96, 5, 1], "SONF|JIR": [20, 12, 573, 388, 15, 77, 199, 272, 56, 94, 75, 141, 10, 6, 4, 1, 15, 4, 72, 207, 10, 1], "SONT|SONTS": [20, 14, 432, 306, 31, 73, 135, 193, 25, 57, 85, 139, 10, 8, 7, 4, 13, 3, 59, 68, 5, 0], "SONT|JIR": [20, 10, 451, 399, 13, 53, 179, 206, 46, 88, 84, 181, 10, 5, 2, 0, 18, 8, 50, 199, 5, 3], "SP|SI": [20, 11, 411, 390, 14, 61, 155, 181, 39, 78, 82, 191, 10, 6, 12, 7, 8, 4, 53, 51, 3, 2], "JIR|SONTS": [20, 11, 402, 446, 51, 81, 113, 157, 11, 57, 145, 233, 10, 4, 15, 8, 5, 2, 222, 88, 4, 6], "HA|SI": [20, 9, 330, 380, 29, 47, 114, 140, 22, 76, 101, 181, 10, 4, 13, 6, 7, 4, 95, 73, 4, 6], "CAZ|SONC": [20, 13, 496, 305, 35, 86, 126, 249, 26, 52, 109, 118, 10, 7, 11, 5, 9, 1, 109, 109, 10, 2], "CAZ|SP": [20, 11, 449, 392, 36, 85, 130, 198, 25, 65, 125, 177, 10, 6, 14, 6, 6, 1, 93, 48, 5, 3], "CAZ|HA": [20, 11, 414, 314, 18, 61, 147, 188, 33, 70, 68, 143, 10, 5, 9, 5, 11, 5, 97, 88, 6, 3], "SONC|SONF": [20, 13, 441, 434, 24, 68, 137, 210, 42, 83, 127, 182, 10, 5, 13, 7, 7, 1, 80, 88, 2, 2], "SONC|SONTS": [20, 15, 449, 301, 24, 67, 133, 225, 31, 58, 87, 125, 10, 10, 8, 5, 12, 2, 87, 102, 7, 2], "SONC|JIR": [20, 10, 449, 433, 25, 67, 132, 225, 37, 86, 126, 184, 10, 6, 7, 2, 13, 5, 101, 178, 6, 6], "SP|SONF": [20, 13, 481, 407, 40, 82, 161, 198, 21, 73, 106, 207, 10, 7, 10, 7, 10, 4, 75, 69, 6, 2], "HA|SONF": [20, 11, 422, 389, 39, 77, 126, 180, 20, 62, 118, 189, 10, 6, 12, 6, 8, 3, 85, 73, 5, 4], "SP|SONT": [20, 11, 410, 359, 36, 75, 107, 192, 19, 55, 123, 162, 10, 4, 10, 7, 10, 6, 49, 61, 3, 2], "HA|SONT": [20, 13, 406, 293, 33, 69, 118, 186, 19, 53, 91, 130, 10, 6, 11, 8, 9, 4, 84, 61, 7, 1], "SP|SONTS": [20, 16, 484, 300, 27, 84, 160, 213, 29, 54, 74, 143, 10, 9, 6, 3, 14, 1, 60, 87, 6, 2], "SP|JIR": [20, 16, 604, 329, 17, 78, 209, 300, 55, 89, 77, 108, 10, 9, 5, 3, 15, 2, 44, 190, 10, 0], "HA|SONTS": [20, 20, 506, 196, 26, 86, 155, 239, 25, 36, 55, 80, 10, 10, 6, 6, 14, 0, 96, 104, 12, 0], "HA|JIR": [20, 14, 487, 320, 7, 74, 158, 248, 51, 62, 87, 120, 10, 6, 3, 2, 17, 5, 81, 219, 8, 3], "CAZ|SONT": [20, 11, 424, 342, 17, 72, 143, 192, 36, 60, 92, 154, 10, 4, 10, 4, 10, 3, 91, 82, 6, 3], "CAZ|SI": [20, 11, 388, 371, 33, 57, 102, 196, 22, 75, 123, 151, 10, 6, 13, 6, 7, 2, 103, 70, 5, 4], "SP|SONC": [20, 10, 411, 404, 33, 71, 118, 189, 24, 69, 121, 190, 10, 6, 9, 4, 11, 5, 45, 66, 4, 4], "HA|SONC": [20, 14, 403, 317, 28, 85, 117, 173, 21, 33, 100, 163, 10, 7, 14, 9, 6, 1, 85, 76, 6, 4], "SONT|SONF": [20, 13, 498, 367, 38, 82, 169, 209, 25, 70, 93, 179, 10, 5, 11, 6, 9, 2, 90, 74, 5, 2], "SI|SONF": [20, 10, 433, 454, 38, 72, 118, 196, 28, 86, 143, 184, 10, 6, 9, 4, 10, 4, 69, 59, 3, 4], "SONT|SI": [20, 13, 380, 341, 24, 64, 116, 176, 29, 60, 101, 151, 10, 5, 10, 5, 10, 2, 75, 57, 3, 1], "HA|SP": [20, 9, 352, 408, 40, 68, 87, 157, 16, 56, 141, 195, 10, 4, 13, 5, 7, 3, 79, 52, 0, 4], "SI|SONTS": [20, 11, 376, 357, 20, 63, 128, 165, 33, 59, 92, 173, 10, 5, 11, 4, 9, 2, 76, 88, 4, 3], "SI|JIR": [20, 13, 508, 353, 14, 96, 149, 249, 60, 61, 100, 132, 10, 6, 6, 2, 14, 3, 73, 212, 7, 1]}, "nx": 1170, "app": {"ORO": "r-mun-salih", "CAZ": "r-mun-1", "HA": "r-mun-8", "SP": "b-t2-sonido4", "SONT": "r-mun-3", "SONC": "c-sonido", "SONF": "r-mun-2", "JIR": "r-jiraiya-sapos"}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pc=(w,n)=>Math.round(100*w/n);
 const com=x=>String(x).replace('.',',');
+/* cruce visto desde A: la tabla guarda cada pareja una sola vez */
+function cr(a,b){
+  let v=T.x[a+'|'+b];if(v)return {n:v[0],wa:v[1],wb:v[0]-v[1],pa:v[2],pb:v[3],ra:v.slice(4,8),rb:v.slice(8,12),a1:v[12],a1w:v[13],fa:v[14],faw:v[15],fb:v[16],fbw:v[17],ma:v[18],mb:v[19],za:v[20],zb:v[21]};
+  v=T.x[b+'|'+a];if(!v)return null;
+  return {n:v[0],wa:v[0]-v[1],wb:v[1],pa:v[3],pb:v[2],ra:v.slice(8,12),rb:v.slice(4,8),a1:v[0]-v[12],a1w:(v[0]-v[1])-(v[12]-v[13]),fa:v[16],faw:v[17],fb:v[14],fbw:v[15],ma:v[19],mb:v[18],za:v[21],zb:v[20]};
+}
+const m1=(x,n)=>com((x/n).toFixed(1));
+/* ¿la ventaja se sale del azar? intervalo del 95 % alrededor del 50 % */
+const clara=(w,n)=>Math.abs(w-n/2)>0.98*Math.sqrt(n);
+function veredicto(c,a,b){
+  if(!clara(c.wa,c.n))return `<span class="pill warn">≈ Igualado</span> <span class="tiny">la diferencia cabe en el azar con ${c.n} partidas</span>`;
+  const g=c.wa>c.wb?a:b;return `<span class="pill ok">▲ Ventaja de ${esc(T.nombre[g])}</span>`;
+}
+function cmpHtml(a,b){
+  if(a===b)return '<p class="muted small">Elige dos mazos distintos.</p>';
+  const c=cr(a,b);if(!c)return '';
+  const A=esc(T.nombre[a]),B=esc(T.nombre[b]),da='<i class="tn-dot" style="background:var(--orange)"></i>',db='<i class="tn-dot" style="background:#338ced"></i>';
+  const fila=(l,x,y,t)=>`<tr${t?` title="${t}"`:''}><td>${l}</td><td class="n">${x}</td><td class="n">${y}</td></tr>`;
+  const de=(w,n)=>n?`${w} de ${n}`:'—';
+  return `<div class="tn-score"><span>${da}${A}<br><b>${c.wa}</b></span><span class="tiny" style="text-align:center">${c.n} partidas</span><span style="text-align:right">${db}${B}<br><b>${c.wb}</b></span></div>
+   <div class="tn-duo" title="${A} ${c.wa} – ${c.wb} ${B}"><i class="tn-a" style="width:${(100*c.wa/c.n).toFixed(1)}%"></i><i class="tn-b" style="flex:1"></i></div>
+   <p>${veredicto(c,a,b)}</p>
+   <details class="tn-mas"><summary>Ver el detalle del cruce</summary><div class="tn-scroll"><table class="tn-ct"><thead><tr><th></th><th class="n" title="${A}">${da}${a}</th><th class="n" title="${B}">${db}${b}</th></tr></thead><tbody>
+   ${fila('Victorias',c.wa+' ('+pc(c.wa,c.n)+' %)',c.wb+' ('+pc(c.wb,c.n)+' %)')}
+   ${fila('Puntos por partida',m1(c.pa,c.n),m1(c.pb,c.n))}
+   ${[0,1,2,3].map(i=>fila('Puntos en la ronda '+(i+1),m1(c.ra[i],c.n),m1(c.rb[i],c.n))).join('')}
+   ${fila('Gana saliendo primero',de(c.a1w,c.a1),de((c.n-c.a1)-(c.wa-c.a1w),c.n-c.a1),'Partidas en las que ese mazo empieza la ronda 1')}
+   ${fila('Gana saliendo segundo',de(c.wa-c.a1w,c.n-c.a1),de(c.a1-c.a1w,c.a1))}
+   ${fila('Pasa primero en la ronda 4',de(c.fa,c.n),de(c.fb,c.n))}
+   ${fila('Gana cuando pasa primero',de(c.faw,c.fa),de(c.fbw,c.fb))}
+   ${fila('Palizas (15 puntos o más)',c.za,c.zb)}
+   ${fila('Cartas que se quedan en la mano',m1(c.ma,c.n),m1(c.mb,c.n))}
+   </tbody></table></div>
+   <p class="tiny">Error típico del porcentaje de victorias: ±${Math.round(50/Math.sqrt(c.n))} puntos. Los cruces del Orochimaru tienen 50 partidas; el resto, 20.</p></details>`;
+}
+function cmpPinta(){
+  const sa=document.getElementById('tn-sa'),sb=document.getElementById('tn-sb'),o=document.getElementById('tn-cmp');
+  if(!(sa&&sb&&o))return;const ab=!!o.querySelector('details[open]');o.innerHTML=cmpHtml(sa.value,sb.value);const d=o.querySelector('details');if(d&&ab)d.open=true;
+}
+let PEND=null;
+function cmpAbre(a,b){
+  PEND=[a,b];if(typeof go==='function')go('competicion');
+  let n=0;(function f(){const sa=document.getElementById('tn-sa'),sb=document.getElementById('tn-sb');
+    if(sa&&sb){sa.value=a;sb.value=b;PEND=null;cmpPinta();const p=document.getElementById('tn-cmpp');if(p)p.scrollIntoView({block:'start'});}
+    else if(n++<40)setTimeout(f,50)})();
+}
+/* ---- pestaña Rivales de la guía de cada mazo ---- */
+function rivHtml(k){
+  const L=T.orden.filter(o=>o!==k).map(o=>({o,c:cr(k,o)})).sort((x,y)=>y.c.wa/y.c.n-x.c.wa/x.c.n);
+  const W=L.reduce((s,x)=>s+x.c.wa,0),N=L.reduce((s,x)=>s+x.c.n,0);
+  const rows=L.map(({o,c})=>{const cl=clara(c.wa,c.n),up=c.wa>c.wb,id=T.app[o];
+    return `<div class="tn-rr"><span class="pill ${cl?(up?'ok':'bad'):'warn'}">${cl?(up?'▲':'▼'):'≈'}</span>
+     <div class="tn-rn">${id?`<a href="#guia-${id}" data-go="guia-${id}">${esc(T.nombre[o])}</a>`:esc(T.nombre[o])}<div class="tiny">${m1(c.pa,c.n)} – ${m1(c.pb,c.n)} puntos de media</div></div>
+     <div class="tn-track" title="${c.wa} victorias de ${c.n}"><div class="tn-fill" style="width:${(100*c.wa/c.n).toFixed(1)}%"></div><div class="tn-mid"></div></div>
+     <div class="tn-rv"><b>${c.wa}</b> de ${c.n}</div>
+     <button type="button" class="tn-go" data-tn-cmp="${k}|${o}">Comparar</button></div>`}).join('');
+  return `<span class="eyebrow">Laboratorio · ${T.fecha}</span><h3>Medido en el simulador</h3>
+   <p class="small">Partidas de este mazo contra cada rival, jugadas por un piloto automático con el motor real del juego. En total gana <b>${W} de ${N}</b> (${pc(W,N)} %).</p>
+   <div>${rows}</div>
+   <p class="tiny">▲ ventaja clara · ▼ desventaja clara · ≈ la diferencia cabe en el azar. El piloto juega sencillo: los mazos de técnica rinden más en buenas manos. «Comparar» abre el detalle en Competir.</p>`;
+}
+function rivPinta(){
+  if(typeof G==='undefined'||G.tab!=='rivales')return;
+  const B=document.getElementById('gd-body');if(!B||document.getElementById('tn-riv'))return;
+  const k=Object.keys(T.app).find(x=>T.app[x]===G.id);if(!k)return;
+  B.querySelectorAll('p.small').forEach(p=>{if(p.textContent.indexOf('todavía no hay porcentajes')>=0)p.textContent='Cruces razonados desde el texto de las cartas. Debajo, lo medido en el laboratorio.'});
+  const d=document.createElement('div');d.id='tn-riv';d.className='panel stack';d.innerHTML=rivHtml(k);B.appendChild(d);
+}
 function html(){
+  const opts=s=>T.orden.map(k=>`<option value="${k}"${k===s?' selected':''}>${esc(T.nombre[k])}</option>`).join('');
   const bars=T.rank.map(r=>`<div class="tn-row" title="${esc(T.nombre[r.k])}: ${r.w} victorias de ${r.n}"><div class="tn-lab">${esc(T.nombre[r.k])}</div><div class="tn-track"><div class="tn-fill" style="width:${(100*r.w/r.n).toFixed(1)}%"></div><div class="tn-mid"></div></div><div class="tn-val">${pc(r.w,r.n)} %</div></div>`).join('');
-  const defs=T.rank.map(r=>`<tr><td>${esc(T.nombre[r.k])}</td><td class="n">${pc(r.w,r.n)} %</td><td><b>${esc(T.def[r.k][0])}.</b> ${esc(T.def[r.k][1])}</td></tr>`).join('');
+  const defs=T.rank.map(r=>`<details class="tn-def"><summary><span>${esc(T.nombre[r.k])}</span><span class="tiny">${esc(T.def[r.k][0])}</span></summary><p class="small">${esc(T.def[r.k][1])}</p></details>`).join('');
   const heat='<table class="tn-heat"><thead><tr><th></th>'+T.orden.map(k=>`<th>${k}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+T.orden.map(k=>{
     const row=T.mat[k];let tot=0;
     const tds=row.map((v,j)=>{if(v==null)return '<td>·</td>';tot+=v;const d=(v-10)/10,m=Math.min(80,Math.round(Math.abs(d)*100));
@@ -6763,8 +6859,11 @@ function html(){
   return `<div><span class="eyebrow">Laboratorio · ${T.fecha}</span><h2>Los diez mazos, todos contra todos</h2>
    <p class="muted" style="max-width:68ch">${T.n} partidas en el simulador (modo Solo v Self), 20 por cruce, jugadas por un piloto automático que usa el motor real del juego. Mide qué mazo rinde jugado de forma sencilla.</p></div>
   <div class="panel stack"><h3>Quién gana más</h3><div>${bars}</div><p class="tiny">Porcentaje de victorias sobre 180 partidas por mazo. La línea de puntos marca el 50 %.</p></div>
-  <div class="panel stack"><h3>El defecto de cada mazo</h3><div class="tn-scroll"><table><thead><tr><th>Mazo</th><th class="n">Victorias</th><th>Dónde falla</th></tr></thead><tbody>${defs}</tbody></table></div></div>
-  <div class="panel stack"><h3>Datos Pro</h3>
+  <div class="panel stack" id="tn-cmpp"><h3>Comparar dos mazos</h3><p class="small muted">Elige dos mazos y mira cómo fue su cruce: ${T.nx.toLocaleString("es-ES",{useGrouping:"always"})} partidas entre los diez.</p>
+   <div class="tn-sel"><select id="tn-sa" aria-label="Primer mazo">${opts(PEND?PEND[0]:'ORO')}</select><span class="tiny">contra</span><select id="tn-sb" aria-label="Segundo mazo">${opts(PEND?PEND[1]:'CAZ')}</select></div>
+   <div id="tn-cmp" class="stack"></div></div>
+  <div class="panel stack"><h3>Más datos</h3>
+   <details><summary>El defecto de cada mazo</summary><p class="tiny">Toca un mazo para ver dónde falla.</p><div>${defs}</div></details>
    <details><summary>Matriz de cruces</summary><p class="tiny">Victorias de la fila sobre la columna, de 20. Azul: gana la fila. Rojo: gana la columna. Error típico de cada celda: ±11 puntos.</p><div class="tn-scroll">${heat}</div></details>
    <details><summary>Perfil por rondas</summary><p class="tiny">Puntos a favor / en contra en cada ronda, cuántas veces pasa primero en la ronda 4, cuánto gana cuando lo hace y cartas que se quedan en la mano.</p><div class="tn-scroll"><table><thead><tr><th>Mazo</th><th class="n">Puntos</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">R4</th><th class="n">Pasa 1.º</th><th class="n">Gana si pasa 1.º</th><th class="n">En mano</th></tr></thead><tbody>${prof}</tbody></table></div></details>
    <div class="tn-warn"><p class="small"><b>Cómo leerlo.</b> El piloto solo mira una jugada por delante: castiga a los mazos de técnica (Jiraiya, Cazador, los Sonido con accesorios), que valen más en buenas manos. En los torneos reales el Sonido rinde mejor que en esta tabla.</p></div></div>`;
@@ -6772,12 +6871,16 @@ function html(){
 function pinta(){
   const root=document.getElementById('cp-root');if(!root||document.getElementById('tn-lab'))return;
   if(!root.children.length)return;
-  const d=document.createElement('div');d.id='tn-lab';d.className='stack';d.innerHTML=html();root.appendChild(d);
+  const d=document.createElement('div');d.id='tn-lab';d.className='stack';d.innerHTML=html();root.appendChild(d);cmpPinta();
 }
 function vigila(){
   const root=document.getElementById('cp-root');if(!root||root._tn)return;root._tn=1;
   new MutationObserver(()=>{if(!document.getElementById('tn-lab'))pinta()}).observe(root,{childList:true});
   pinta();
+  document.addEventListener('change',e=>{if(e.target&&(e.target.id==='tn-sa'||e.target.id==='tn-sb'))cmpPinta()});
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-tn-cmp]');if(b){const p=b.dataset.tnCmp.split('|');cmpAbre(p[0],p[1])}});
+  const gd=document.getElementById('g-deck');
+  if(gd){new MutationObserver(rivPinta).observe(gd,{childList:true,subtree:true});rivPinta()}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vigila);else vigila();
 })();
