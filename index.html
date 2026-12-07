@@ -651,7 +651,7 @@ h4.role{margin:16px 0 2px;text-transform:capitalize;color:var(--chakra);display:
     </div>
 
     <!--ORDEN:NOV--><details class="acc ord-nov" data-ord-k="novedades"><summary>Novedades <span class="ord-nd">· la última, del 07/12/2026</span></summary><div class="acc-b ord-nov-b"><details class="acc" open><summary>Novedades a 07/12/2026</summary><div class="acc-b">
-      <ul>
+      <ul><!--TORNEO:NOV--><li><b>Laboratorio:</b> los diez mazos de la app, todos contra todos (900 partidas en el simulador): quién gana más y dónde falla cada uno. <a href="#competicion" data-go="competicion">Abrir Competir</a></li><!--/TORNEO:NOV-->
         <li><b>Valoraciones:</b> sección nueva. Pasa tus cartas por delante de la cámara del móvil y las reconoce y suma solas, con lo que vale cada una según las ventas reales de la base de mercado. También con un vídeo del mazo o con una foto. Guarda cada sesión en tu cartera, que compara lo que valían al guardarlas con los precios de hoy. <a href="#valorar">Abrir</a></li>
         <li data-nmh="nov_586d5a16" hidden></li><li data-nmh="nov_e45fa4ee" hidden></li><li data-nmh="nov_000eacf8" hidden></li>
         <li data-nmh="nov_eab617fe" hidden></li>
@@ -6722,4 +6722,65 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
     if (v && window.MutationObserver) new MutationObserver(function () { if (!pintando) pinta(); }).observe(v, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
-})();</script><!--INSTALAR:FIN--></body></html>
+})();</script><!--INSTALAR:FIN--><!--TORNEO:INICIO-->
+<style>
+/* ===== Competir · Laboratorio (torneo interno) ===== */
+#tn-lab .tn-row{display:grid;grid-template-columns:minmax(96px,34%) 1fr 48px;gap:10px;align-items:center;padding:4px 0}
+#tn-lab .tn-lab{font-size:.84rem;line-height:1.2}
+#tn-lab .tn-val{font-size:.86rem;font-variant-numeric:tabular-nums}
+#tn-lab .tn-track{position:relative;height:12px;border-left:1px solid var(--line)}
+#tn-lab .tn-fill{height:12px;border-radius:0 4px 4px 0;background:var(--orange)}
+#tn-lab .tn-mid{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--muted);opacity:.6}
+#tn-lab .tn-scroll{overflow-x:auto}
+#tn-lab table{border-collapse:collapse;width:100%;font-size:.84rem}
+#tn-lab th,#tn-lab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#tn-lab th{color:var(--muted);font-weight:600;font-size:.78rem}
+#tn-lab td.n,#tn-lab th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#tn-lab .tn-heat th,#tn-lab .tn-heat td{text-align:center;padding:5px 4px;border:2px solid var(--surface)}
+#tn-lab .tn-heat th.rl{text-align:right;white-space:nowrap;color:var(--text);font-weight:500}
+#tn-lab .tn-heat td{min-width:34px;font-variant-numeric:tabular-nums}
+#tn-lab details{border-top:1px solid var(--line);padding-top:10px}
+#tn-lab summary{cursor:pointer;font-weight:700}
+#tn-lab .tn-warn{border-left:3px solid var(--orange);padding-left:12px}
+</style>
+<script>
+/* ===================== COMPETIR · LABORATORIO · torneo interno de 10 mazos (07/12/2026) ===================== */
+(function(){
+'use strict';
+const T={"fecha": "7 de diciembre de 2026", "n": 900, "orden": ["ORO", "CAZ", "HA", "SP", "SONT", "SI", "SONC", "SONF", "JIR", "SONTS"], "nombre": {"ORO": "Orochimaru (Salih)", "CAZ": "Cazador de Sonido (Mroz)", "HA": "Hoja y Arena", "SP": "Sound Four Puertas", "SONT": "Sonido Tedd", "SI": "Sasuke-Itachi", "SONC": "Sonido de campeón", "SONF": "Sonido finalista", "JIR": "Jiraiya y ranas", "SONTS": "Sonido con Tsunade"}, "rank": [{"k": "ORO", "w": 128, "n": 180, "pf": 22.9, "pc": 15.5, "rr": ["1.6/1.2", "4.1/2.4", "6.9/4.4", "10.0/7.3"], "fp": 52, "fw": 63, "mano": 3.0}, {"k": "CAZ", "w": 107, "n": 180, "pf": 22.3, "pc": 17.5, "rr": ["1.4/1.6", "3.9/3.0", "6.6/5.4", "10.4/7.6"], "fp": 49, "fw": 48, "mano": 4.9}, {"k": "HA", "w": 105, "n": 180, "pf": 19.4, "pc": 17.4, "rr": ["1.4/1.2", "3.4/2.9", "5.7/5.3", "8.9/7.9"], "fp": 53, "fw": 53, "mano": 4.3}, {"k": "SP", "w": 104, "n": 180, "pf": 21.9, "pc": 19.0, "rr": ["1.3/1.6", "3.4/3.7", "7.1/5.2", "10.1/8.5"], "fp": 39, "fw": 49, "mano": 2.6}, {"k": "SONT", "w": 93, "n": 180, "pf": 19.0, "pc": 19.2, "rr": ["1.2/1.5", "3.1/3.5", "6.2/5.3", "8.4/8.9"], "fp": 44, "fw": 44, "mano": 3.4}, {"k": "SI", "w": 88, "n": 180, "pf": 19.6, "pc": 19.1, "rr": ["1.3/1.6", "3.6/3.1", "5.7/5.7", "8.9/8.6"], "fp": 43, "fw": 38, "mano": 3.3}, {"k": "SONC", "w": 82, "n": 180, "pf": 18.7, "pc": 20.8, "rr": ["1.2/1.6", "2.7/4.0", "5.4/6.2", "9.3/8.9"], "fp": 45, "fw": 33, "mano": 4.2}, {"k": "SONF", "w": 74, "n": 180, "pf": 21.4, "pc": 22.6, "rr": ["1.3/1.9", "3.5/4.3", "6.7/6.5", "9.7/9.8"], "fp": 39, "fw": 31, "mano": 3.7}, {"k": "JIR", "w": 71, "n": 180, "pf": 18.5, "pc": 25.4, "rr": ["2.5/0.8", "3.7/3.8", "4.8/8.3", "7.3/12.4"], "fp": 74, "fw": 33, "mano": 9.9}, {"k": "SONTS", "w": 48, "n": 180, "pf": 15.6, "pc": 22.8, "rr": ["1.3/1.5", "2.7/3.9", "4.4/7.1", "7.2/10.3"], "fp": 58, "fw": 17, "mano": 4.6}], "mat": {"ORO": [null, 11, 14, 13, 13, 14, 16, 17, 14, 16], "CAZ": [9, null, 11, 11, 11, 11, 13, 13, 11, 17], "HA": [6, 9, null, 9, 13, 9, 14, 11, 14, 20], "SP": [7, 9, 11, null, 11, 11, 10, 13, 16, 16], "SONT": [7, 9, 7, 9, null, 13, 11, 13, 10, 14], "SI": [6, 9, 11, 9, 7, null, 12, 10, 13, 11], "SONC": [4, 7, 6, 10, 9, 8, null, 13, 10, 15], "SONF": [3, 7, 9, 7, 7, 10, 7, null, 12, 12], "JIR": [6, 9, 6, 4, 10, 7, 10, 8, null, 11], "SONTS": [4, 3, 0, 4, 6, 9, 5, 8, 9, null]}, "def": {"ORO": ["Dos cartas flojas y poco más", "Es el mejor de los diez. Sus dos Refuerzos Planeados se quedan en la mano el 60 % de las veces que salen y Tenten resta. Solo Cazador le aguanta (11-9)."], "CAZ": ["Se le atascan cartas y exige técnica", "No tiene ningún cruce malo salvo Orochimaru (9-11), pero acaba con 4,9 cartas sin jugar: Refuerzos Planeados (65 % en mano), Gaara Tácticas (59 %) y Sakura Genin (51 %). Depende de jugar bien las ocultas."], "HA": ["Techo de puntos bajo", "Aplasta al Sonido flojo (20-0 a Sonido con Tsunade) pero hace pocos puntos (19,4 por partida) y pierde 6-14 con Orochimaru. Ebisu resta 11 puntos de victoria y Gaara Escudo se queda en mano el 52 %."], "SP": ["Arranca tarde", "Pierde las rondas 1 y 2 (3,4 a 3,7 en la segunda) y remonta en la 3 y la 4. Las bombas (Flash 70 % en mano, Humo 48 %) casi no se juegan. 7-13 con Orochimaru."], "SONT": ["Mazo de mitad de tabla", "Ni gana ni pierde claro contra nadie, salvo 7-13 con Orochimaru y con Hoja y Arena. Sakon Puerta Oeste resta 16 puntos y Sakon Portador se queda en mano el 61 %."], "SI": ["Piezas que se necesitan entre sí", "Itachi Akatsuki se queda en mano el 48 % (necesita a Sasuke en la misión) y Tsunade resta. Gana solo el 38 % cuando pasa primero en la última ronda."], "SONC": ["Segunda ronda muy floja", "En la ronda 2 hace 2,7 puntos y encaja 4,0. Tazuna (70 % en mano) y Sakon Portador (68 %) se atascan. Gana el 33 % cuando pasa primero al final."], "SONF": ["Encaja demasiado", "Es el segundo mazo que más puntos recibe (22,6). Bomba Flash se queda en mano el 77 %. Pierde con siete de los nueve rivales."], "JIR": ["Se queda sin mesa", "Gana la ronda 1 (2,5 a 0,8) y luego se hunde (7,3 a 12,4 en la cuarta): las invocaciones vuelven a la mano cada ronda, acaba con 9,9 cartas sin jugar y no acumula chakra. Es el mazo que peor lleva el piloto automático."], "SONTS": ["No compite", "Último con el 27 %. Pierde 0-20 con Hoja y Arena y gana el 17 % cuando pasa primero al final."]}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=(w,n)=>Math.round(100*w/n);
+const com=x=>String(x).replace('.',',');
+function html(){
+  const bars=T.rank.map(r=>`<div class="tn-row" title="${esc(T.nombre[r.k])}: ${r.w} victorias de ${r.n}"><div class="tn-lab">${esc(T.nombre[r.k])}</div><div class="tn-track"><div class="tn-fill" style="width:${(100*r.w/r.n).toFixed(1)}%"></div><div class="tn-mid"></div></div><div class="tn-val">${pc(r.w,r.n)} %</div></div>`).join('');
+  const defs=T.rank.map(r=>`<tr><td>${esc(T.nombre[r.k])}</td><td class="n">${pc(r.w,r.n)} %</td><td><b>${esc(T.def[r.k][0])}.</b> ${esc(T.def[r.k][1])}</td></tr>`).join('');
+  const heat='<table class="tn-heat"><thead><tr><th></th>'+T.orden.map(k=>`<th>${k}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+T.orden.map(k=>{
+    const row=T.mat[k];let tot=0;
+    const tds=row.map((v,j)=>{if(v==null)return '<td>·</td>';tot+=v;const d=(v-10)/10,m=Math.min(80,Math.round(Math.abs(d)*100));
+      return `<td style="background:color-mix(in oklab,${d>0?'#338ced':'#eb6263'} ${m}%,transparent)" title="${esc(T.nombre[k])} gana ${v} de 20 a ${esc(T.nombre[T.orden[j]])}">${v}</td>`}).join('');
+    return `<tr><th class="rl">${k} · ${esc(T.nombre[k])}</th>${tds}<td><b>${tot}</b></td></tr>`}).join('')+'</tbody></table>';
+  const prof=T.rank.map(r=>`<tr><td>${esc(T.nombre[r.k])}</td><td class="n">${com(r.pf)}–${com(r.pc)}</td>${r.rr.map(x=>`<td class="n">${com(x)}</td>`).join('')}<td class="n">${r.fp} %</td><td class="n">${r.fw} %</td><td class="n">${com(r.mano)}</td></tr>`).join('');
+  return `<div><span class="eyebrow">Laboratorio · ${T.fecha}</span><h2>Los diez mazos, todos contra todos</h2>
+   <p class="muted" style="max-width:68ch">${T.n} partidas en el simulador (modo Solo v Self), 20 por cruce, jugadas por un piloto automático que usa el motor real del juego. Mide qué mazo rinde jugado de forma sencilla.</p></div>
+  <div class="panel stack"><h3>Quién gana más</h3><div>${bars}</div><p class="tiny">Porcentaje de victorias sobre 180 partidas por mazo. La línea de puntos marca el 50 %.</p></div>
+  <div class="panel stack"><h3>El defecto de cada mazo</h3><div class="tn-scroll"><table><thead><tr><th>Mazo</th><th class="n">Victorias</th><th>Dónde falla</th></tr></thead><tbody>${defs}</tbody></table></div></div>
+  <div class="panel stack"><h3>Datos Pro</h3>
+   <details><summary>Matriz de cruces</summary><p class="tiny">Victorias de la fila sobre la columna, de 20. Azul: gana la fila. Rojo: gana la columna. Error típico de cada celda: ±11 puntos.</p><div class="tn-scroll">${heat}</div></details>
+   <details><summary>Perfil por rondas</summary><p class="tiny">Puntos a favor / en contra en cada ronda, cuántas veces pasa primero en la ronda 4, cuánto gana cuando lo hace y cartas que se quedan en la mano.</p><div class="tn-scroll"><table><thead><tr><th>Mazo</th><th class="n">Puntos</th><th class="n">R1</th><th class="n">R2</th><th class="n">R3</th><th class="n">R4</th><th class="n">Pasa 1.º</th><th class="n">Gana si pasa 1.º</th><th class="n">En mano</th></tr></thead><tbody>${prof}</tbody></table></div></details>
+   <div class="tn-warn"><p class="small"><b>Cómo leerlo.</b> El piloto solo mira una jugada por delante: castiga a los mazos de técnica (Jiraiya, Cazador, los Sonido con accesorios), que valen más en buenas manos. En los torneos reales el Sonido rinde mejor que en esta tabla.</p></div></div>`;
+}
+function pinta(){
+  const root=document.getElementById('cp-root');if(!root||document.getElementById('tn-lab'))return;
+  if(!root.children.length)return;
+  const d=document.createElement('div');d.id='tn-lab';d.className='stack';d.innerHTML=html();root.appendChild(d);
+}
+function vigila(){
+  const root=document.getElementById('cp-root');if(!root||root._tn)return;root._tn=1;
+  new MutationObserver(()=>{if(!document.getElementById('tn-lab'))pinta()}).observe(root,{childList:true});
+  pinta();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',vigila);else vigila();
+})();
+</script>
+<!--TORNEO:FIN-->
+</body></html>
