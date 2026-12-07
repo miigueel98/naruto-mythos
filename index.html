@@ -7070,7 +7070,263 @@ html[data-layout="m"] #g-cards .dcard>.mini b{font-size:.9rem}
   }
   var n = 0;
   (function intenta() { var ok = false; try { ok = monta(); } catch (e) { ok = true; if (window.console) console.error('portada', e); } if (!ok && ++n < 40) setTimeout(intenta, 150); })();
-})();</script><!--/PORTADA:JS--><!--INSTALAR:INICIO--><script>/* Instalar la app (PWA): registra el trabajador de servicio y enseña en Inicio cómo instalarla.
+})();</script><!--/PORTADA:JS--><!--CONTADOR:INICIO--><style>/* ===== Partida · mesa de juego ===== */
+#p-body .mz-viejo{display:none!important}
+#mz-card .mz-res{margin:2px 0 0;font-size:.95rem}
+html.mz-on,html.mz-on body{overflow:hidden}
+#mz{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 50%,#1b1210 0%,#0b0808 70%);color:#f6efe8;font-family:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#mz[hidden]{display:none}
+#mz button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mz button:focus-visible{outline:2px solid #ffb347;outline-offset:2px}
+#mz .mz-mesa{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto 1fr;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:6px;max-width:720px;margin:0 auto}
+#mz .mz-lado{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:0;padding:8px 10px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);transition:opacity .25s,border-color .25s}
+#mz .mz-l0{border-color:rgba(255,138,31,.28)}
+#mz .mz-l1{border-color:rgba(235,80,80,.26)}
+#mz .mz-gira{transform:rotate(180deg)}
+#mz .mz-paso{opacity:.62}
+#mz .mz-cab{display:flex;align-items:center;gap:8px;min-height:30px}
+#mz .mz-nom{background:none;border:0;padding:4px 2px;font-weight:800;font-size:1.05rem;letter-spacing:.02em;text-decoration:underline dotted rgba(255,255,255,.3);text-underline-offset:4px}
+#mz .mz-edge{padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#ffd27a,#f0a020);color:#2a1700;font-weight:800;font-size:.74rem;box-shadow:0 0 14px rgba(255,180,60,.55)}
+#mz .mz-pas{padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font-size:.72rem}
+#mz .mz-cuerpo{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;flex:1;min-height:0}
+#mz .mz-pts{display:grid;grid-template-columns:auto 1fr auto;align-items:center;justify-items:center;gap:2px 6px}
+#mz .mz-num{font-size:clamp(3.2rem,17vw,5.4rem);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+#mz .mz-et{grid-column:1/-1;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.6;text-align:center}
+#mz .mz-b{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);font-size:1.5rem;font-weight:700;line-height:1;display:grid;place-items:center}
+#mz .mz-b:active{transform:scale(.92);background:rgba(255,255,255,.16)}
+#mz .mz-b.sm{width:36px;height:36px;font-size:1rem}
+#mz .mz-chk{display:flex;flex-direction:column;align-items:center;gap:4px}
+#mz .mz-orbe{position:relative;width:min(34vw,132px);aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,160,60,.55);background:radial-gradient(circle at 50% 55%,#3a1a05,#140a04 72%);box-shadow:0 0 22px rgba(255,130,20,.35),inset 0 0 18px rgba(255,120,0,.25);padding:0;overflow:hidden}
+#mz .mz-orbe:active{transform:scale(.95)}
+#mz .mz-orbe canvas{position:absolute;inset:0;width:100%;height:100%}
+#mz .mz-orbe b{position:relative;font-size:clamp(2rem,10vw,3rem);font-weight:900;color:#fff4e0;text-shadow:0 0 12px #ff7a00,0 2px 2px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+#mz .mz-chb{display:flex;align-items:center;gap:6px}
+#mz .mz-chb .mz-et{max-width:92px;line-height:1.15}
+#mz .mz-salta{animation:mz-salta .28s ease-out}
+@keyframes mz-salta{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+#mz .mz-pie{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#mz .mz-st{display:flex;align-items:center;gap:5px;font-size:.78rem}
+#mz .mz-st span{opacity:.75;max-width:62px;line-height:1.1}
+#mz .mz-st b{min-width:20px;text-align:center;font-size:1.05rem;font-variant-numeric:tabular-nums}
+#mz .mz-pasar{padding:9px 16px;border-radius:12px;border:1px solid rgba(255,160,60,.6);background:rgba(255,138,31,.16);font-weight:800}
+#mz .mz-paso .mz-pasar{background:transparent;border-color:rgba(255,255,255,.3);font-weight:600}
+#mz .mz-sig{margin:0;font-size:.72rem;opacity:.65;text-align:center}
+#mz .mz-centro{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 0}
+#mz .mz-ic{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:1.15rem}
+#mz .mz-ic:disabled{opacity:.3}
+#mz .mz-rondas{display:flex;gap:4px}
+#mz .mz-r{display:flex;flex-direction:column;align-items:center;padding:3px 7px;border-radius:9px;border:1px solid rgba(255,255,255,.14);font-size:.72rem;line-height:1.1;opacity:.55}
+#mz .mz-r i{font-style:normal;font-size:.62rem;opacity:.8}
+#mz .mz-r.on{opacity:1;border-color:#ff9a3a;background:rgba(255,138,31,.2);box-shadow:0 0 10px rgba(255,138,31,.35)}
+#mz .mz-r.hecha{opacity:.8;text-decoration:line-through}
+#mz .mz-tok{padding:7px 10px;border-radius:999px;border:0;background:linear-gradient(180deg,#ffd27a,#f0a020);color:#2a1700;font-weight:800;font-size:.78rem}
+#mz .mz-fin{padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);font-weight:700;font-size:.8rem}
+#mz .mz-fin.listo{background:#ff8a1f;border-color:#ff8a1f;color:#1c0d00;animation:mz-late 1.2s ease-in-out infinite}
+@keyframes mz-late{50%{box-shadow:0 0 16px rgba(255,138,31,.8)}}
+#mz .mz-final{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 22px;border-radius:16px;background:rgba(20,10,4,.94);border:1px solid #ff9a3a;box-shadow:0 0 30px rgba(255,138,31,.45);pointer-events:none;margin-top:-64px;white-space:nowrap}
+#mz .mz-final span{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+#mz .mz-final b{font-size:1.3rem}
+#mz .mz-final i{font-style:normal;font-variant-numeric:tabular-nums}
+#mz .mz-aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);padding:10px 16px;border-radius:12px;background:rgba(20,10,4,.95);border:1px solid rgba(255,160,60,.6);font-weight:700;font-size:.9rem;text-align:center;max-width:86%;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:3}
+#mz .mz-aviso.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#mz .mz-hoja{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#mz .mz-hoja[hidden]{display:none}
+#mz .mz-hc{width:100%;max-width:560px;max-height:88%;overflow:auto;background:#1a1210;border:1px solid rgba(255,255,255,.14);border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;-webkit-user-select:text;user-select:text}
+#mz .mz-hc h3{margin:0;font-size:1.1rem}
+#mz .mz-ay{margin:0;font-size:.8rem;opacity:.72;line-height:1.35}
+#mz .mz-mi{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}
+#mz .mz-rg{display:flex;flex-direction:column;align-items:center;width:40px;font-weight:900;font-size:1.2rem;color:#ffc46b}
+#mz .mz-rg i{font-style:normal;font-size:.68rem;font-weight:600;opacity:.8}
+#mz .mz-seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(255,255,255,.2);border-radius:10px;overflow:hidden}
+#mz .mz-seg button{padding:9px 4px;background:transparent;border:0;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mz .mz-seg button.on{background:#ff8a1f;color:#1c0d00;font-weight:800}
+#mz .mz-mi .mz-st{grid-column:2;justify-content:flex-end}
+#mz .mz-mi .mz-st span{max-width:none}
+#mz .mz-sum{margin:0;text-align:center;font-size:.95rem}
+#mz .mz-hb{display:flex;gap:8px;justify-content:flex-end}
+#mz .mz-pri,#mz .mz-sec{padding:11px 16px;border-radius:12px;font-weight:800;border:1px solid rgba(255,255,255,.25);background:transparent}
+#mz .mz-pri{background:#ff8a1f;border-color:#ff8a1f;color:#1c0d00}
+#mz .mz-lista{display:flex;flex-direction:column;gap:6px}
+#mz .mz-lista button{text-align:left;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
+#mz #mz-in{font:inherit;font-size:1.05rem;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:#0e0908;color:#fff;-webkit-user-select:text;user-select:text}
+@media (max-height:640px){#mz .mz-sig{display:none}#mz .mz-b{width:40px;height:40px}#mz .mz-orbe{width:min(28vw,104px)}}
+@media (min-width:900px) and (orientation:landscape){#mz .mz-mesa{max-width:1100px;grid-template-rows:1fr;grid-template-columns:1fr auto 1fr}#mz .mz-l1{order:3}#mz .mz-gira{transform:none}#mz .mz-centro{flex-direction:column;order:2}#mz .mz-rondas{flex-direction:column}}
+@media (prefers-reduced-motion:reduce){#mz .mz-salta,#mz .mz-fin.listo{animation:none}}</style><script>/* ===================== PARTIDA · MESA DE JUEGO (contador interactivo) =====================
+   Marcador a pantalla completa para jugar en mesa: puntos, chakra animado, Edge, pases y recuento por ronda.
+   Se guarda en el perfil (clave nm_mesa). No depende de nada externo. */
+(function(){
+'use strict';
+const K='nm_mesa',RANGOS=['D','C','B','A'],EXTRA={D:1,C:2,B:3,A:4};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const quieto=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){return false}};
+function nueva(prev){const n=prev?[prev.pl[0].n,prev.pl[1].n]:['Tú','Rival'];
+  return {v:1,r:1,edge:0,fin:false,flip:prev?!!prev.flip:true,
+    pl:[0,1].map(i=>({n:n[i],p:0,ch:5,max:5,chars:0,bonus:0,paso:false})),
+    mis:{D:{pts:1,g:-1},C:{pts:1,g:-1},B:{pts:1,g:-1},A:{pts:1,g:-1}},hist:[]}}
+function limpia(o){try{if(!o||o.v!==1||!Array.isArray(o.pl)||o.pl.length!==2)return nueva();
+  const b=nueva(),num=(x,d,a,z)=>{x=+x;return isFinite(x)?Math.max(a,Math.min(z,Math.round(x))):d};
+  b.r=num(o.r,1,1,4);b.edge=o.edge===1?1:0;b.fin=!!o.fin;b.flip=o.flip!==false;
+  o.pl.forEach((p,i)=>{const q=b.pl[i];q.n=String(p.n||q.n).slice(0,18);q.p=num(p.p,0,0,999);q.ch=num(p.ch,5,0,99);q.max=num(p.max,5,0,99);q.chars=num(p.chars,0,0,30);q.bonus=num(p.bonus,0,0,30);q.paso=!!p.paso});
+  RANGOS.forEach(k=>{const m=o.mis&&o.mis[k];if(m){b.mis[k].pts=num(m.pts,1,0,20);b.mis[k].g=m.g===0||m.g===1?m.g:-1}});
+  if(Array.isArray(o.hist))b.hist=o.hist.slice(-8).map(h=>({r:num(h.r,1,1,4),a:num(h.a,0,0,99),b:num(h.b,0,0,99)}));
+  return b}catch(_){return nueva()}}
+let S=nueva(),UNDO=[],abierta=false,hoja=null,wake=null;
+function lee(){try{S=limpia(JSON.parse(localStorage.getItem(K)||'null'))}catch(_){S=nueva()}}
+function guarda(){try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}}
+function marca(){UNDO.push(JSON.stringify(S));if(UNDO.length>40)UNDO.shift()}
+function vibra(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(_){}}
+const empezada=()=>S.r>1||S.fin||S.pl.some(p=>p.p||p.paso||p.chars||p.bonus||p.ch!==5);
+
+/* ---------- chakra: partículas naranjas que giran dentro del orbe ---------- */
+const ORB=[null,null];let raf=0,t0=0;
+function orbe(i){const cv=$('mz-cv'+i);if(!cv)return null;const dpr=Math.min(2,window.devicePixelRatio||1),lado=cv.clientWidth||132;
+  cv.width=cv.height=Math.round(lado*dpr);const o={cv,cx:cv.getContext('2d'),w:cv.width,ps:[],ch:-1,pulso:0,sale:[]};ORB[i]=o;return o}
+function siembra(o,n){const quiero=Math.min(70,6+n*5);
+  while(o.ps.length<quiero)o.ps.push({a:Math.random()*6.283,r:0.52+Math.random()*0.46,v:0.5+Math.random()*1.3,s:0.5+Math.random()*1.4,f:Math.random()*6.283});
+  if(o.ps.length>quiero)o.ps.length=quiero}
+function pinta(o,n,max,t){const c=o.cx,w=o.w,R=w/2,k=max?Math.min(1,n/Math.max(1,max)):0;
+  c.clearRect(0,0,w,w);
+  const g=c.createRadialGradient(R,R,R*0.05,R,R,R);
+  g.addColorStop(0,'rgba(255,170,80,'+(0.06+0.16*k)+')');g.addColorStop(0.6,'rgba(255,138,31,'+(0.10+0.34*k)+')');g.addColorStop(1,'rgba(255,90,0,0)');
+  c.fillStyle=g;c.beginPath();c.arc(R,R,R,0,6.283);c.fill();
+  if(n>0){c.globalCompositeOperation='lighter';
+    for(const p of o.ps){const a=p.a+t*0.0009*p.v*(1+o.pulso*2),rr=R*0.86*p.r*(0.82+0.18*Math.sin(t*0.002*p.v+p.f)),x=R+Math.cos(a)*rr,y=R+Math.sin(a)*rr*0.92,s=w*0.015*p.s*(1+o.pulso);
+      const q=c.createRadialGradient(x,y,0,x,y,s*2.6);q.addColorStop(0,'rgba(255,236,190,.95)');q.addColorStop(0.35,'rgba(255,160,50,.55)');q.addColorStop(1,'rgba(255,100,0,0)');
+      c.fillStyle=q;c.beginPath();c.arc(x,y,s*2.6,0,6.283);c.fill()}
+    /* espiral */
+    c.lineWidth=w*0.018;c.lineCap='round';
+    for(let j=0;j<3;j++){c.strokeStyle='rgba(255,170,70,'+(0.10+0.22*k)+')';c.beginPath();const a0=t*0.0012*(1+o.pulso)+j*2.094;
+      for(let s=0;s<=26;s++){const u=s/26,a=a0+u*3.4,rr=R*(0.38+0.52*u),x=R+Math.cos(a)*rr,y=R+Math.sin(a)*rr;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+    c.globalCompositeOperation='source-over'}
+  /* chispas que salen al gastar */
+  o.sale=o.sale.filter(p=>p.l>0);
+  for(const p of o.sale){p.x+=p.vx;p.y+=p.vy;p.l-=0.035;c.fillStyle='rgba(255,190,90,'+Math.max(0,p.l)+')';c.beginPath();c.arc(R+p.x*R,R+p.y*R,w*0.014,0,6.283);c.fill()}
+  o.pulso*=0.92}
+function bucle(t){raf=0;if(!abierta)return;if(!t0)t0=t;
+  for(let i=0;i<2;i++){const o=ORB[i];if(!o)continue;const p=S.pl[i];siembra(o,p.ch);pinta(o,p.ch,Math.max(p.max,p.ch),quieto()?0:t)}
+  if(!quieto()&&!document.hidden)raf=requestAnimationFrame(bucle)}
+function arranca(){if(!raf)raf=requestAnimationFrame(bucle)}
+function chispas(i,sube){const o=ORB[i];if(!o)return;o.pulso=1;if(sube)return;
+  for(let k=0;k<10;k++){const a=Math.random()*6.283,v=0.02+Math.random()*0.03;o.sale.push({x:Math.cos(a)*0.3,y:Math.sin(a)*0.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1})}
+  if(quieto())arranca()}
+
+/* ---------- pantalla ---------- */
+const chakraRonda=p=>5+p.chars+p.bonus;
+function lado(i){const p=S.pl[i],e=S.edge===i;
+  return `<section class="mz-lado mz-l${i}${S.flip&&i===1?' mz-gira':''}${p.paso?' mz-paso':''}" aria-label="${esc(p.n)}">
+   <div class="mz-cab"><button type="button" class="mz-nom" data-mz="nom${i}" aria-label="Cambiar el nombre de ${esc(p.n)}">${esc(p.n)}</button>
+     ${e?'<span class="mz-edge" title="Gana los empates">Edge</span>':''}${p.paso?'<span class="mz-pas">Ha pasado</span>':''}</div>
+   <div class="mz-cuerpo">
+     <div class="mz-pts"><button type="button" class="mz-b" data-mz="p${i}-" aria-label="Quitar un punto a ${esc(p.n)}">−</button>
+       <div class="mz-num" id="mz-p${i}" aria-live="polite">${p.p}</div>
+       <button type="button" class="mz-b" data-mz="p${i}+" aria-label="Sumar un punto a ${esc(p.n)}">+</button><span class="mz-et">puntos</span></div>
+     <div class="mz-chk"><button type="button" class="mz-orbe" data-mz="c${i}-" aria-label="Gastar 1 de chakra de ${esc(p.n)}. Quedan ${p.ch}">
+         <canvas id="mz-cv${i}" aria-hidden="true"></canvas><b id="mz-c${i}">${p.ch}</b></button>
+       <div class="mz-chb"><button type="button" class="mz-b sm" data-mz="c${i}+" aria-label="Sumar 1 de chakra">+1</button><span class="mz-et">chakra · toca para gastar</span><button type="button" class="mz-b sm" data-mz="c${i}r" aria-label="Rellenar el chakra de la ronda">↺</button></div></div>
+   </div>
+   <div class="mz-pie"><div class="mz-st" title="Personajes tuyos en mesa, ocultos incluidos"><span>En mesa</span><button type="button" class="mz-b sm" data-mz="n${i}-" aria-label="Un personaje menos">−</button><b>${p.chars}</b><button type="button" class="mz-b sm" data-mz="n${i}+" aria-label="Un personaje más">+</button></div>
+     <div class="mz-st" title="CHAKRA +X de tus personajes visibles"><span>Chakra +X</span><button type="button" class="mz-b sm" data-mz="x${i}-" aria-label="Menos chakra extra">−</button><b>${p.bonus}</b><button type="button" class="mz-b sm" data-mz="x${i}+" aria-label="Más chakra extra">+</button></div>
+     <button type="button" class="mz-pasar" data-mz="paso${i}"${S.fin?' disabled':''}>${p.paso?'Deshacer pase':'Pasar'}</button></div>
+   <p class="mz-sig">Ronda siguiente: 5 + ${p.chars} + ${p.bonus} = <b>${chakraRonda(p)}</b> de chakra</p></section>`}
+function centro(){const dos=S.pl[0].paso&&S.pl[1].paso;
+  return `<div class="mz-centro"><button type="button" class="mz-ic" data-mz="menu" aria-label="Opciones del marcador">☰</button>
+   <div class="mz-rondas" role="group" aria-label="Ronda">${[1,2,3,4].map(r=>`<span class="mz-r${S.r===r&&!S.fin?' on':''}${r<S.r||S.fin?' hecha':''}"><b>R${r}</b><i>${RANGOS[r-1]} +${r}</i></span>`).join('')}</div>
+   <button type="button" class="mz-tok" data-mz="edge" aria-label="Pasar el Edge al otro jugador">Edge ${S.edge===0?'▼':'▲'}</button>
+   <button type="button" class="mz-fin${dos?' listo':''}" data-mz="${S.fin?'nueva':'ronda'}">${S.fin?'Partida nueva':'Puntuar R'+S.r}</button>
+   <button type="button" class="mz-ic" data-mz="undo" aria-label="Deshacer"${UNDO.length?'':' disabled'}>↶</button></div>`}
+function final(){if(!S.fin)return '';const a=S.pl[0],b=S.pl[1],g=a.p===b.p?S.edge:(a.p>b.p?0:1);
+  return `<div class="mz-final" role="status"><span>Fin de la partida</span><b>Gana ${esc(S.pl[g].n)}</b><i>${a.p} – ${b.p}${a.p===b.p?' · empate: decide el Edge':''}</i></div>`}
+function pintaTodo(){const d=$('mz');if(!d)return;d.querySelector('.mz-mesa').innerHTML=lado(1)+centro()+final()+lado(0);ORB[0]=orbe(0);ORB[1]=orbe(1);arranca();pintaHoja()}
+function toque(i,que){const el=$(que+i);if(!el)return;el.classList.remove('mz-salta');void el.offsetWidth;el.classList.add('mz-salta')}
+function aviso(txt){const a=$('mz-aviso');if(!a)return;a.textContent=txt;a.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.classList.remove('on'),2200)}
+
+/* ---------- hoja: puntuar la ronda / menú / nombre ---------- */
+function pintaHoja(){const h=$('mz-hoja');if(!h)return;if(!hoja){h.hidden=true;h.innerHTML='';return}h.hidden=false;
+  if(hoja==='ronda'){const en=RANGOS.slice(0,S.r);let s=[0,0];
+    en.forEach(k=>{const m=S.mis[k];if(m.g>=0)s[m.g]+=m.pts+EXTRA[k]});
+    h.innerHTML=`<div class="mz-hc"><h3>Puntuar la ronda ${S.r}</h3><p class="mz-ay">Quién gana cada misión. Suma los puntos impresos de la misión más el extra de su rango. En el empate gana quien tiene el Edge; sin poder, nadie puntúa.</p>
+     ${en.map(k=>{const m=S.mis[k];return `<div class="mz-mi"><span class="mz-rg">${k}<i>+${EXTRA[k]}</i></span>
+       <div class="mz-seg" role="group" aria-label="Ganador de la misión ${k}">${[[0,S.pl[0].n],[-1,'Nadie'],[1,S.pl[1].n]].map(([v,t])=>`<button type="button" data-mz="g${k}:${v}" class="${m.g===v?'on':''}" aria-pressed="${m.g===v}">${esc(t)}</button>`).join('')}</div>
+       <div class="mz-st"><span>Impresos</span><button type="button" class="mz-b sm" data-mz="m${k}-" aria-label="Menos puntos impresos">−</button><b>${m.pts}</b><button type="button" class="mz-b sm" data-mz="m${k}+" aria-label="Más puntos impresos">+</button></div></div>`}).join('')}
+     <p class="mz-sum">${esc(S.pl[0].n)} <b>+${s[0]}</b> · ${esc(S.pl[1].n)} <b>+${s[1]}</b></p>
+     <div class="mz-hb"><button type="button" class="mz-sec" data-mz="cierra">Volver</button><button type="button" class="mz-pri" data-mz="suma">${S.r<4?'Sumar y pasar a R'+(S.r+1):'Sumar y terminar'}</button></div></div>`}
+  else if(hoja==='menu'){h.innerHTML=`<div class="mz-hc"><h3>Marcador</h3>
+     <div class="mz-lista"><button type="button" data-mz="flip">${S.flip?'Poner al rival mirando hacia mí':'Girar al rival (cara a cara)'}</button>
+     <button type="button" data-mz="nueva">Partida nueva</button><button type="button" data-mz="salir">Salir del marcador</button></div>
+     ${S.hist.length?`<p class="mz-ay">Rondas: ${S.hist.map(x=>`R${x.r} ${x.a}–${x.b}`).join(' · ')}</p>`:''}
+     <p class="mz-ay">Chakra de cada ronda: 5 + tus personajes en mesa + los CHAKRA +X de los visibles. Quien pasa primero se lleva el Edge.</p>
+     <div class="mz-hb"><button type="button" class="mz-sec" data-mz="cierra">Volver</button></div></div>`}
+  else if(hoja==='nueva'){h.innerHTML=`<div class="mz-hc"><h3>¿Empezar una partida nueva?</h3><p class="mz-ay">Se borra el marcador actual. Los nombres se conservan.</p>
+     <div class="mz-hb"><button type="button" class="mz-sec" data-mz="cierra">No</button><button type="button" class="mz-pri" data-mz="nueva-si">Sí, empezar</button></div></div>`}
+  else if(hoja.indexOf('nom')===0){const i=+hoja.slice(3);h.innerHTML=`<div class="mz-hc"><h3>Nombre del jugador</h3><input id="mz-in" maxlength="18" value="${esc(S.pl[i].n)}" aria-label="Nombre">
+     <div class="mz-hb"><button type="button" class="mz-sec" data-mz="cierra">Cancelar</button><button type="button" class="mz-pri" data-mz="nomok${i}">Guardar</button></div></div>`;
+    setTimeout(()=>{const x=$('mz-in');if(x){x.focus();x.select()}},40)}}
+
+/* ---------- acciones ---------- */
+function accion(a){const m=/^([a-z]+?)([01])([+\-r]?)$/.exec(a),i=m?+m[2]:0,p=m?S.pl[i]:null;
+  if(m&&m[1]==='p'){marca();p.p=Math.max(0,Math.min(999,p.p+(m[3]==='+'?1:-1)));guarda();$('mz-p'+i).textContent=p.p;toque(i,'mz-p');vibra(12);pintaCentro();return}
+  if(m&&m[1]==='c'){if(m[3]==='-'&&p.ch<=0){aviso('Sin chakra');vibra([20,40,20]);return}marca();
+    if(m[3]==='r'){p.ch=p.max}else p.ch=Math.max(0,Math.min(99,p.ch+(m[3]==='+'?1:-1)));
+    guarda();$('mz-c'+i).textContent=p.ch;toque(i,'mz-c');chispas(i,m[3]!=='-');vibra(m[3]==='-'?18:10);pintaCentro();return}
+  if(m&&(m[1]==='n'||m[1]==='x')){marca();const k=m[1]==='n'?'chars':'bonus';p[k]=Math.max(0,Math.min(30,p[k]+(m[3]==='+'?1:-1)));guarda();pintaTodo();return}
+  if(m&&m[1]==='paso'){marca();p.paso=!p.paso;const o=S.pl[1-i];
+    if(p.paso&&!o.paso&&S.edge!==i){S.edge=i;aviso(p.n+' pasa primero y se lleva el Edge')}
+    else if(p.paso&&o.paso)aviso('Los dos han pasado: toca «Puntuar R'+S.r+'»');
+    guarda();vibra(25);pintaTodo();return}
+  if(m&&m[1]==='nom'){hoja='nom'+i;pintaHoja();return}
+  if(m&&m[1]==='nomok'){const v=($('mz-in')||{}).value;marca();p.n=String(v||'').trim().slice(0,18)||(i?'Rival':'Tú');hoja=null;guarda();pintaTodo();return}
+  const g=/^g([DCBA]):(-?[01])$/.exec(a);if(g){S.mis[g[1]].g=+g[2];guarda();pintaHoja();return}
+  const mm=/^m([DCBA])([+\-])$/.exec(a);if(mm){const x=S.mis[mm[1]];x.pts=Math.max(0,Math.min(20,x.pts+(mm[2]==='+'?1:-1)));guarda();pintaHoja();return}
+  switch(a){
+    case 'edge':marca();S.edge=1-S.edge;guarda();vibra(20);pintaTodo();break;
+    case 'undo':if(UNDO.length){S=limpia(JSON.parse(UNDO.pop()));guarda();hoja=null;pintaTodo()}break;
+    case 'menu':hoja='menu';pintaHoja();break;
+    case 'ronda':hoja='ronda';pintaHoja();break;
+    case 'cierra':hoja=null;pintaHoja();break;
+    case 'flip':S.flip=!S.flip;hoja=null;guarda();pintaTodo();break;
+    case 'nueva':if(empezada()){hoja='nueva';pintaHoja()}else{S=nueva(S);UNDO=[];hoja=null;guarda();pintaTodo()}break;
+    case 'nueva-si':marca();S=nueva(S);hoja=null;guarda();pintaTodo();break;
+    case 'suma':{marca();const s=[0,0];RANGOS.slice(0,S.r).forEach(k=>{const x=S.mis[k];if(x.g>=0)s[x.g]+=x.pts+EXTRA[k];x.g=-1});
+      S.pl[0].p+=s[0];S.pl[1].p+=s[1];S.hist.push({r:S.r,a:s[0],b:s[1]});
+      if(S.r<4){S.r++;S.pl.forEach(p=>{p.paso=false;p.max=p.ch=chakraRonda(p)});aviso('Ronda '+S.r+': chakra repartido')}else{S.fin=true;S.pl.forEach(p=>p.paso=false)}
+      hoja=null;guarda();vibra([30,50,30]);pintaTodo();ORB.forEach(o=>{if(o)o.pulso=1});break}
+    case 'salir':cierra();break}}
+function pintaCentro(){const c=document.querySelector('#mz .mz-centro');if(!c)return;const u=c.querySelector('[data-mz="undo"]');if(u)u.disabled=!UNDO.length}
+
+function abre(){lee();UNDO=[];hoja=null;
+  if(!$('mz'))document.body.insertAdjacentHTML('beforeend','<div id="mz" role="dialog" aria-modal="true" aria-label="Marcador de partida" hidden><div class="mz-mesa"></div><div class="mz-aviso" id="mz-aviso" role="status"></div><div class="mz-hoja" id="mz-hoja" hidden></div></div>');
+  const d=$('mz');d.hidden=false;abierta=true;document.documentElement.classList.add('mz-on');pintaTodo();
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wake=w}).catch(()=>{})}catch(_){}}
+function cierra(){abierta=false;hoja=null;const d=$('mz');if(d)d.hidden=true;document.documentElement.classList.remove('mz-on');
+  if(raf){cancelAnimationFrame(raf);raf=0}try{if(wake){wake.release();wake=null}}catch(_){}tarjeta(true)}
+
+/* ---------- tarjeta en la sección Partida (sustituye al marcador antiguo) ---------- */
+function tarjeta(forzar){const B=$('p-body');if(!B||!B.children.length)return;
+  B.querySelectorAll('[data-pt]').forEach(x=>{let e=x;while(e.parentElement&&e.parentElement!==B)e=e.parentElement;if(e.parentElement===B)e.classList.add('mz-viejo')});
+  [...B.children].forEach(e=>{const h=e.querySelector&&e.querySelector('h3');if(h&&/^En R\d se puntúa/.test(h.textContent.trim()))e.classList.add('mz-viejo')});
+  let c=$('mz-card');if(c&&!forzar)return;lee();
+  const html=`<span class="eyebrow">Mesa de juego</span><h3>Marcador de partida</h3>
+    <p class="small">Puntos, chakra, Edge y pases de los dos jugadores a pantalla completa, con el recuento de cada ronda. Deja el móvil en la mesa entre los dos.</p>
+    ${empezada()?`<p class="mz-res"><b>${esc(S.pl[0].n)} ${S.pl[0].p} – ${S.pl[1].p} ${esc(S.pl[1].n)}</b> · ${S.fin?'partida terminada':'ronda '+S.r}</p>`:''}
+    <div class="row"><button type="button" class="btn" data-mz-abre="1">${empezada()&&!S.fin?'Seguir la partida':'Abrir el marcador'}</button>${empezada()?'<button type="button" class="btn sec" data-mz-abre="nueva">Partida nueva</button>':''}</div>`;
+  if(!c){c=document.createElement('div');c.id='mz-card';c.className='panel stack';B.insertBefore(c,B.firstChild)}
+  c.innerHTML=html}
+function vigila(){const B=$('p-body');if(!B||B._mz)return;B._mz=1;new MutationObserver(()=>tarjeta()).observe(B,{childList:true});tarjeta()}
+
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;
+  const o=t.closest('[data-mz-abre]');if(o){if(o.dataset.mzAbre==='nueva'){lee();S=nueva(S);guarda()}abre();return}
+  const b=t.closest('#mz [data-mz]');if(b&&!b.disabled){accion(b.dataset.mz);return}
+  if(t.id==='mz-hoja'){hoja=null;pintaHoja()}});
+document.addEventListener('keydown',e=>{if(!abierta)return;if(e.key==='Escape'){if(hoja){hoja=null;pintaHoja()}else cierra()}
+  else if(e.key==='Enter'&&e.target&&e.target.id==='mz-in'){const i=+hoja.slice(3);accion('nomok'+i)}});
+document.addEventListener('visibilitychange',()=>{if(abierta&&!document.hidden){arranca();try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(w=>{wake=w}).catch(()=>{})}catch(_){}}else wake=null});
+window.addEventListener('resize',()=>{if(abierta){ORB[0]=orbe(0);ORB[1]=orbe(1);arranca()}});
+window.addEventListener('hashchange',()=>{if(abierta&&!/partida/.test(location.hash))cierra()});
+function inicia(){vigila();if(!$('p-body'))setTimeout(inicia,600)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inicia);else inicia();
+window.NM_MESA={abre,cierra};
+})();</script><!--CONTADOR:FIN--><!--INSTALAR:INICIO--><script>/* Instalar la app (PWA): registra el trabajador de servicio y enseña en Inicio cómo instalarla.
    Solo en la web: dentro de Claude no hace nada. Clave de dispositivo: nm_dev_instalar. */
 (function () {
   'use strict';
