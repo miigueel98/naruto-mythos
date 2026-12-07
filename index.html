@@ -6487,6 +6487,60 @@ main{overflow-x:clip}
 html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sec-h{align-items:center}.sec-h .btn{white-space:nowrap;flex:none}.sec-h h2,.sec-h h3{min-width:0}
 
+/* ---------- guía de mazo: cabecera con la ilustración de la carta clave (estilo.js: cabMazo) ---------- */
+.dhead.dh-nx{isolation:isolate}
+.dh-art{position:absolute;z-index:-1;inset:0 0 auto 0;height:186px;pointer-events:none;background:radial-gradient(120% 100% at 50% 0,color-mix(in srgb,var(--orange) 24%,transparent),transparent 72%);-webkit-mask-image:linear-gradient(#000 22%,transparent 90%);mask-image:linear-gradient(#000 22%,transparent 90%)}
+.dh-art i{position:absolute;inset:0;background-size:185% auto;background-position:50% 30%;background-repeat:no-repeat;opacity:0;filter:saturate(1.1) brightness(.55);transition:opacity .6s var(--ease,ease)}
+.dh-foto .dh-art i{opacity:.8}
+.dhead.dh-nx>.fan{filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.dhead.dh-nx>p{color:var(--muted);font-size:.95rem;line-height:1.5}
+.dh-kpi{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);margin-top:12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.dh-k{display:grid;align-content:center;gap:1px;padding:9px 11px;min-width:0}
+.dh-k+.dh-k{border-left:1px solid var(--line)}
+.dh-k b{font-family:var(--f-display);font-weight:400;font-size:1.05rem;line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dh-k small{font-size:.68rem;line-height:1.25;color:var(--muted)}
+.dh-kp b{color:var(--gold)}
+.dh-ki{grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center}
+.dh-kt{display:grid;gap:1px;min-width:0}
+.dh-ki .ring{width:42px;height:42px}.dh-ki .ring::before{inset:4px}.dh-ki .ring b{font-size:.92rem}
+.dh-kt b{font-size:.9rem}
+.dhead .dh-btn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dh-btn .btn{justify-content:center;min-width:0;white-space:normal;text-align:center;line-height:1.15}
+html[data-layout="m"] .dh-btn .btn:first-child{min-height:46px;font-size:1rem}
+.dh-btn .btn:first-child{grid-column:1/-1}
+.dhead>.row>.pill{min-width:0;max-width:100%;flex-shrink:1}
+.dh-btn .btn:nth-child(4):last-child{grid-column:1/-1}
+html[data-layout="pc"] .dhead.dh-nx{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,34%);column-gap:28px;align-items:start;padding:22px 24px}
+html[data-layout="pc"] .dhead.dh-nx>*{grid-column:1}
+html[data-layout="pc"] .dhead.dh-nx>.row:first-of-type{margin-top:0!important}
+html[data-layout="pc"] .dhead.dh-nx>.fan{grid-column:2;grid-row:1/span 5;align-self:center;min-height:0;padding:26px 0 10px}
+html[data-layout="pc"] .dhead.dh-nx>.fan .th.lg{width:112px;margin:0 -16px}
+html[data-layout="pc"] .dhead.dh-nx>.dh-art{inset:0 0 0 auto;width:48%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 62%);mask-image:linear-gradient(90deg,transparent,#000 62%)}
+html[data-layout="pc"] .dhead.dh-nx>.dh-art i{background-size:150% auto;background-position:50% 33%}
+html[data-layout="pc"] .dhead.dh-nx>h2{font-size:clamp(1.5rem,2.3vw,2.1rem)}
+html[data-layout="pc"] .dh-kpi{max-width:520px}
+html[data-layout="pc"] .dhead .dh-btn{display:flex;flex-wrap:wrap}
+
+/* ---------- vista Mazos en móvil: índice arriba y fichas compactas (el abanico a la izquierda, entero) ---------- */
+.gl-ix{display:none}
+html[data-layout="m"] .gl-ix{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);margin-top:-6px}
+.gl-ix::-webkit-scrollbar{display:none}
+.gl-ix button{flex:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 10px;min-height:42px;font-family:var(--f-display);font-size:.84rem;color:var(--muted);white-space:nowrap}
+.gl-ix button:first-child{color:var(--text);border-bottom-color:var(--orange);padding-left:2px}
+html[data-layout="m"] #g-list>*,html[data-layout="m"] #g-notas>*{scroll-margin-top:78px}
+html[data-layout="m"] #g-style{margin-top:-6px}
+html[data-layout="m"] #g-cards .dcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;padding:12px;align-items:start}
+html[data-layout="m"] #g-cards .dcard>.fan{grid-column:1;grid-row:1/span 3;align-self:center;min-height:0;padding:6px 15px 0}
+html[data-layout="m"] #g-cards .dcard>.fan .th{width:42px;margin:0 -9px;border-radius:5px;transform:rotate(calc(var(--rot,0deg)*.6)) translateY(calc(var(--ty,0px)*.5));box-shadow:0 5px 12px rgba(0,0,0,.55)}
+html[data-layout="m"] #g-cards .dcard>.row{grid-column:2;grid-row:1;gap:4px!important}
+html[data-layout="m"] #g-cards .dcard>.row .pill{font-size:.66rem;padding:2px 7px}
+html[data-layout="m"] #g-cards .dcard>h3{grid-column:2;grid-row:2;font-size:1rem;line-height:1.2}
+html[data-layout="m"] #g-cards .dcard>.row.small{grid-row:3;font-size:.78rem}
+html[data-layout="m"] #g-cards .dcard>p{grid-column:1/-1;grid-row:4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.8rem;line-height:1.4}
+html[data-layout="m"] #g-cards .dcard>.mini{grid-column:1/-1;grid-row:5;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);padding-top:7px;font-size:.66rem;line-height:1.2}
+html[data-layout="m"] #g-cards .dcard>.mini span{display:grid;gap:1px;min-width:0}
+html[data-layout="m"] #g-cards .dcard>.mini b{font-size:.9rem}
+
 </style>
 <script id="estilo-v3-js">
 /* Iconos v3: juego propio de motivos ninja en duotono, con luz, sombra y una insignia con textura.
@@ -6697,14 +6751,45 @@ html[data-layout="pc"] .pasos-l{grid-template-columns:repeat(2,minmax(0,1fr))}
           f.appendChild(w)});
         n.parentNode.replaceChild(f,n)})})}
 
+  /* ---------- guía de mazo: cabecera con la ilustración de la carta clave, datos en una fila y botones ordenados ----------
+     No recrea nada de la app: mueve el anillo, añade clases y un fondo. Si algo no cuadra, la cabecera queda como estaba. */
+  function cabMazo(){const d=document.querySelector('#g-deck .dhead');if(!d||d.classList.contains('dh-nx'))return;d.classList.add('dh-nx');
+    try{const t0=d.querySelector('.fan .th[data-k]');
+      if(t0){let cod='';try{const c=DBMAP.get(t0.dataset.k);cod=(c&&c.code)||''}catch(e){}
+        if(!cod)cod=String(t0.dataset.k).replace('|','-');
+        if(/^[\w-]+$/.test(cod)){const a=document.createElement('div'),f=document.createElement('i');a.className='dh-art';a.setAttribute('aria-hidden','true');a.appendChild(f);d.insertBefore(a,d.firstChild);
+          const im=new Image();im.onload=()=>{f.style.backgroundImage='url(img/'+cod+'.webp)';d.classList.add('dh-foto')};im.src='img/'+cod+'.webp'}}
+      const r=d.querySelector('.row.nowrap'),ring=r&&r.querySelector('.ring'),tx=r&&r.querySelector('.grow');
+      if(ring&&tx){const s=tx.textContent,bs=tx.querySelectorAll('b'),cm=(s.match(/coste medio\s*([\d.,]+)/)||[])[1],pr=bs[1]?bs[1].textContent.trim():'',sp=(s.match(/(\d+)\s+sin precio/)||[])[1];
+        if(cm&&pr){const k=document.createElement('div');k.className='dh-kpi';
+          const cel=(cls,v,l)=>{const c=document.createElement('div'),b=document.createElement('b'),m=document.createElement('small');c.className='dh-k'+cls;b.textContent=v;m.textContent=l;c.appendChild(b);c.appendChild(m);k.appendChild(c);return c};
+          const ci=cel(' dh-ki','Índice','Top 16 = 50');ci.title='Índice frente al Top 16: 50 es su media';
+          const w=document.createElement('span');w.className='dh-kt';while(ci.firstChild)w.appendChild(ci.firstChild);ci.appendChild(ring);ci.appendChild(w);
+          cel('',cm,'Coste medio');cel(' dh-kp',pr,'Precio aprox.'+(sp?' · '+sp+' sin precio':''));
+          r.parentNode.replaceChild(k,r)}}
+      const bt=d.lastElementChild;if(bt&&bt.classList.contains('row')&&bt.querySelector('.btn'))bt.classList.add('dh-btn');
+    }catch(e){}}
+
+  /* ---------- vista Mazos en móvil: índice para saltar a cada parte (los pliegues siguen siendo del paso «orden») ---------- */
+  function indiceMazos(){const L=$('g-list'),gc=$('g-cards');if(!L||!gc||gc.parentNode!==L||L.querySelector('.gl-ix'))return;
+    try{const emp=[...L.children].find(c=>c.matches('.panel:not([id])')&&/emparejamientos/i.test(c.textContent.slice(0,160)));
+      const it=[['Mazos',gc],['Comparativa',$('g-cmp-p')],['Qué se juega',$('g-meta')],['Notas',$('g-notas')],['Emparejamientos',emp]].filter(x=>x[1]&&x[1].parentNode===L);
+      if(it.length<3)return;const n=document.createElement('nav');n.className='gl-ix';n.setAttribute('aria-label','Partes de esta página');
+      it.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0];
+        b.addEventListener('click',()=>{const el=x[1];try{if(el.matches('.ord-col:not(.ord-open)')){const h=el.querySelector('.ord-h');if(h)h.click()}}catch(e){}
+          el.scrollIntoView({behavior:quieto?'auto':'smooth',block:'start'})});n.appendChild(b)});
+      const f=$('g-filter');L.insertBefore(n,f&&f.parentNode===L?f:gc)}catch(e){}}
+
   /* ---------- todo se rehace solo cuando cambia la navegación, la cabecera o Inicio ---------- */
   let pend=false;
-  function sync(){pend=false;iconosNav();cabecera();teselas();const S=leer(),f=JSON.stringify(S.map(s=>[s.v,s.n,s.oculto,s.d]));if(f!==firma){firma=f;pinta(S)}marca(S);tildes()}
+  function sync(){pend=false;iconosNav();cabecera();teselas();const S=leer(),f=JSON.stringify(S.map(s=>[s.v,s.n,s.oculto,s.d]));if(f!==firma){firma=f;pinta(S)}marca(S);cabMazo();indiceMazos();tildes()}
   const pide=()=>{if(pend)return;pend=true;(window.requestAnimationFrame||setTimeout)(sync)};
   if('MutationObserver' in window){const mo=new MutationObserver(pide);
     if(nav)mo.observe(nav,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','data-desc']});
     if(top)mo.observe(top,{subtree:true,childList:true});
     const vi=$('v-inicio');if(vi)mo.observe(vi,{subtree:true,childList:true});
+    /* la guía de mazo se repinta entera: la cabecera se arregla antes de que se vea */
+    const gd=$('g-deck'),gl=$('g-list');if(gd)new MutationObserver(cabMazo).observe(gd,{childList:true});if(gl)new MutationObserver(indiceMazos).observe(gl,{childList:true});
     /* títulos que otras partes de la app repintan: se vuelven a mirar (solo los de la vista abierta) */
     const mn=document.querySelector('main');if(mn){let tt=0;new MutationObserver(()=>{clearTimeout(tt);tt=setTimeout(tildes,120)}).observe(mn,{subtree:true,childList:true})}}
   sync();
