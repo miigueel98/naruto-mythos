@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de cámara · Naruto Mythos</title>
+<meta name="theme-color" content="#090d18">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<style>
+  :root{--bg:#090d18;--bg2:#0f1524;--surface:#141b2f;--line:#242e4d;--text:#f2f4fb;--muted:#a6b0d2;--orange:#ff8f2b;--chakra:#45caff;--ok:#5fe3a1;--bad:#ff6b6b}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+  h1{font-size:1.3rem;margin:6px 0 4px}
+  p{margin:6px 0;color:var(--muted)}
+  a{color:var(--chakra)}
+  .visor{position:relative;margin:14px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4}
+  video{width:100%;height:100%;object-fit:cover;display:block}
+  .marco{position:absolute;left:50%;top:50%;height:78%;aspect-ratio:63/88;transform:translate(-50%,-50%);border:3px solid var(--orange);border-radius:14px;box-shadow:0 0 0 2000px rgba(0,0,0,.35);pointer-events:none}
+  .vacio{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--muted)}
+  .fila{display:flex;flex-wrap:wrap;gap:8px}
+  button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:11px 16px;min-height:44px;cursor:pointer}
+  button.pri{background:var(--orange);border-color:var(--orange);color:#1b0c00}
+  button:disabled{opacity:.45;cursor:default}
+  button:focus-visible{outline:2px solid var(--chakra);outline-offset:2px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+  dt{color:var(--muted)}dd{margin:0;font-weight:600;text-align:right}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}
+  #aviso{margin:12px 0;padding:12px 14px;border-left:3px solid var(--bad);background:rgba(255,107,107,.08);border-radius:8px;color:var(--text)}
+  #aviso[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="./">← Volver</a></p>
+  <h1>Prueba de cámara</h1>
+  <p>Sirve para comprobar que en este dispositivo y en esta dirección la cámara se abre en directo. El escáner de cartas se montará sobre esto mismo.</p>
+
+  <div class="visor">
+    <video id="v" playsinline muted autoplay></video>
+    <div class="marco" id="marco" hidden></div>
+    <div class="vacio" id="vacio">Pulsa «Abrir cámara» y da permiso cuando el navegador lo pida.</div>
+  </div>
+
+  <div class="fila">
+    <button class="pri" id="abrir" type="button">Abrir cámara</button>
+    <button id="cambiar" type="button" disabled>Cambiar de cámara</button>
+    <button id="luz" type="button" disabled>Linterna</button>
+    <button id="cerrar" type="button" disabled>Cerrar</button>
+  </div>
+
+  <div id="aviso" role="alert" hidden></div>
+
+  <dl>
+    <dt>Conexión segura</dt><dd id="d-seg">–</dd>
+    <dt>Cámara</dt><dd id="d-cam">sin abrir</dd>
+    <dt>Resolución</dt><dd id="d-res">–</dd>
+    <dt>Imágenes por segundo</dt><dd id="d-fps">–</dd>
+    <dt>Linterna</dt><dd id="d-luz">–</dd>
+    <dt>Lectura de la imagen</dt><dd id="d-px">–</dd>
+  </dl>
+  <p>Si todo sale en verde, el escáner en directo funcionará aquí. Si algo falla, dime qué pone en el recuadro rojo.</p>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const v=$('v');let stream=null,cara='environment',luz=false,raf=0;
+  const pon=(id,txt,cls)=>{const e=$(id);e.textContent=txt;e.className=cls||''};
+  const aviso=t=>{const a=$('aviso');if(!t){a.hidden=true;a.textContent='';return}a.textContent=t;a.hidden=false};
+  pon('d-seg',window.isSecureContext?'sí':'no',window.isSecureContext?'ok':'bad');
+
+  const ERR={NotAllowedError:'No hay permiso para usar la cámara. Revisa el permiso de cámara de esta página en el navegador y vuelve a intentarlo.',
+    NotFoundError:'Este dispositivo no tiene ninguna cámara disponible.',
+    NotReadableError:'La cámara está ocupada por otra aplicación. Ciérrala y vuelve a intentarlo.',
+    OverconstrainedError:'La cámara no admite los ajustes pedidos.',
+    SecurityError:'El navegador bloquea la cámara en esta página.'};
+
+  function parar(){cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}v.srcObject=null;
+    $('marco').hidden=true;$('vacio').hidden=false;['cambiar','luz','cerrar'].forEach(i=>$(i).disabled=true);luz=false;
+    pon('d-cam','cerrada');pon('d-res','–');pon('d-fps','–');pon('d-luz','–');pon('d-px','–')}
+
+  async function abrir(){aviso('');
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){aviso('Este navegador no permite abrir la cámara desde una página web.');pon('d-cam','no disponible','bad');return}
+    parar();
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:cara},width:{ideal:1280},height:{ideal:720}}})}
+    catch(e){aviso(ERR[e.name]||('No se ha podido abrir la cámara ('+e.name+').'));pon('d-cam','error','bad');return}
+    v.srcObject=stream;try{await v.play()}catch(e){}
+    $('vacio').hidden=true;$('marco').hidden=false;$('cerrar').disabled=false;$('cambiar').disabled=false;
+    const t=stream.getVideoTracks()[0],s=t.getSettings?t.getSettings():{};
+    pon('d-cam',(s.facingMode==='user'?'frontal':s.facingMode==='environment'?'trasera':'abierta'),'ok');
+    let caps={};try{caps=t.getCapabilities?t.getCapabilities():{}}catch(e){}
+    if(caps.torch){$('luz').disabled=false;pon('d-luz','disponible','ok')}else pon('d-luz','no disponible');
+    medir()}
+
+  function medir(){let n=0,t0=performance.now();const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});let leido=false;
+    const paso=()=>{if(!stream)return;n++;const now=performance.now();
+      if(v.videoWidth){pon('d-res',v.videoWidth+' × '+v.videoHeight,'ok');
+        if(!leido){try{c.width=64;c.height=64;x.drawImage(v,0,0,64,64);const d=x.getImageData(0,0,64,64).data;let s=0;for(let i=0;i<d.length;i+=4)s+=d[i]+d[i+1]+d[i+2];pon('d-px','correcta','ok');leido=true}catch(e){pon('d-px','bloqueada','bad');leido=true}}}
+      if(now-t0>=1000){pon('d-fps',String(Math.round(n*1000/(now-t0))),'ok');n=0;t0=now}
+      raf=(v.requestVideoFrameCallback?v.requestVideoFrameCallback(paso):requestAnimationFrame(paso))};
+    paso()}
+
+  $('abrir').addEventListener('click',abrir);
+  $('cerrar').addEventListener('click',()=>{parar();aviso('')});
+  $('cambiar').addEventListener('click',()=>{cara=cara==='environment'?'user':'environment';abrir()});
+  $('luz').addEventListener('click',async()=>{if(!stream)return;const t=stream.getVideoTracks()[0];luz=!luz;
+    try{await t.applyConstraints({advanced:[{torch:luz}]});pon('d-luz',luz?'encendida':'apagada','ok')}catch(e){luz=false;pon('d-luz','no se pudo encender','bad')}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)parar()});
+  addEventListener('pagehide',parar);
+})();
+</script>
+</body>
+</html>
