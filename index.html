@@ -4381,7 +4381,7 @@ function est(){const nuevas=lee(K.ses)||lee(K.hist)||lee(K.car)||lee(K.cars),V=n
 function asienta(){if(!hayViejo())return;const S=est();
   const ok=(lee(K.cars)||escCarteras(S.C))&&(lee(K.ses)||escAbierta(S.abierta))&&(lee(K.hist)||escHist(S.sesiones));
   if(ok)try{localStorage.removeItem(VIEJA);localStorage.removeItem(K.car)}catch(_){}}
-const guardaCarteras=C=>{asienta();return escCarteras(C)},guardaAbierta=a=>{asienta();return escAbierta(a)},guardaHist=h=>{asienta();return escHist(h)};
+const guardaCarteras=C=>{asienta();const ok=escCarteras(C);if(ok)try{quitaFaltan(C)}catch(_){}return ok},guardaAbierta=a=>{asienta();return escAbierta(a)},guardaHist=h=>{asienta();return escHist(h)};
 /* tipo de cada cartera, aparte (nm_val_tipos: {<id>:{t:'col',s:[1,2]}}): una copia antigua de la app que vuelva a guardar
    nm_val_carteras no lo pisa. Sin entrada = cartera libre (así quedan las que ya había). */
 function leeTipos(){const o=lee(K.tip);return o&&typeof o==='object'&&!Array.isArray(o)?o:{}}
@@ -4652,6 +4652,11 @@ function masUna(){const a=est().abierta,x=a.items.find(y=>y.id===DIR.ultima);if(
    Si no está, la apunta en «Cartas que faltan» (clave nm_val_faltan: [{im,code,nm,sub,f}]). */
 function leeFaltan(){const a=lee(K.falt);return Array.isArray(a)?a.filter(x=>x&&x.im).map(x=>({im:String(x.im),code:String(x.code||''),nm:String(x.nm||''),sub:String(x.sub||''),f:String(x.f||'').slice(0,10)})):[]}
 const guardaFaltan=a=>escribe(K.falt,a.slice(0,500));
+/* al guardar cartas en una colección o cartera, salen solas de «Cartas que faltan» (misma imagen) */
+function quitaFaltan(C){const F=lee(K.falt);if(!Array.isArray(F)||!F.length)return;const ten=new Set();
+  C.lista.forEach(c=>c.items.forEach(x=>{if(!x.baja&&x.im)ten.add(x.im)}));
+  const R=F.filter(x=>!(x&&ten.has(x.im)));if(R.length===F.length)return;guardaFaltan(R);
+  const q=F.length-R.length;toast(q===1?'Quitada de «Cartas que faltan»':q+' cartas quitadas de «Cartas que faltan»')}
 function tengo(ent){const C=est().C,mismas=[],otras=[];
   C.lista.forEach(c=>c.items.forEach(x=>{if(x.baja)return;if(x.im===ent.im)mismas.push([c,x]);else if(ent.code&&codigoDe(x.im)===ent.code)otras.push([c,x])}));
   const suma=L=>{const m=new Map();L.forEach(([c,x])=>m.set(c.nombre,(m.get(c.nombre)||0)+x.q));return [...m].map(([n,q])=>n+(q>1?' ×'+q:'')).join(' · ')};
