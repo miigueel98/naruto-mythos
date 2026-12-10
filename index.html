@@ -3912,6 +3912,19 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 .va-dir video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .va-d-marco{position:absolute;border:3px solid var(--orange);border-radius:16px;box-shadow:0 0 0 3000px color-mix(in srgb,var(--bg) 45%,transparent);pointer-events:none;transition:border-color .15s}
 .va-d-marco.viendo{border-color:var(--chakra)}
+.va-d-marco.mal{border-color:var(--bad,#e5484d);box-shadow:0 0 0 3000px color-mix(in srgb,var(--bg) 45%,transparent),inset 0 0 0 6px var(--bad,#e5484d)}
+.va-d-chk{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;min-width:min(78vw,320px);max-width:88vw;padding:18px 20px;border-radius:18px;text-align:center;display:grid;gap:4px;pointer-events:none;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.va-d-chk b{font-size:1.6rem;letter-spacing:.04em;line-height:1.1}
+.va-d-chk span{font-weight:700;font-size:1rem}
+.va-d-chk i{font-style:normal;font-size:.85rem;opacity:.92}
+.va-d-chk.si{background:rgba(22,163,74,.92)}
+.va-d-chk.no{background:rgba(200,30,40,.92)}
+.va-d-chk.si.anim{animation:vaParpadeo .45s ease-in-out 0s 4 alternate}
+.va-d-chk.no.anim{animation:vaSacude .35s ease-in-out}
+@keyframes vaParpadeo{from{background:rgba(22,163,74,.95);box-shadow:0 0 0 0 rgba(34,197,94,.9),0 10px 40px rgba(0,0,0,.6)}to{background:rgba(34,197,94,.55);box-shadow:0 0 0 14px rgba(34,197,94,0),0 10px 40px rgba(0,0,0,.6)}}
+@keyframes vaSacude{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 8px),-50%)}75%{transform:translate(calc(-50% + 8px),-50%)}}
+@media (prefers-reduced-motion:reduce){.va-d-chk.anim{animation:none}}
+#v-valorar .va-falt summary{cursor:pointer;font-weight:700}
 .va-d-marco.ok{border-color:var(--ok);box-shadow:0 0 0 3000px color-mix(in srgb,var(--bg) 45%,transparent),inset 0 0 0 6px var(--ok)}
 .va-d-prog{position:absolute;left:10px;right:10px;bottom:10px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--text) 20%,transparent);overflow:hidden}
 .va-d-prog i{display:block;height:100%;width:0;background:var(--chakra);transition:width .12s}
@@ -4291,7 +4304,7 @@ return api})();
 (function(){
 'use strict';
 if(!document.getElementById('va-root'))return;
-const K={ses:'nm_val_sesion',hist:'nm_val_sesiones',cars:'nm_val_carteras',car:'nm_val_cartera',tab:'nm_val_tab',son:'nm_val_sonido',tip:'nm_val_tipos'},VIEJA='nm_valoraciones_v1';
+const K={ses:'nm_val_sesion',hist:'nm_val_sesiones',cars:'nm_val_carteras',car:'nm_val_cartera',tab:'nm_val_tab',son:'nm_val_sonido',tip:'nm_val_tipos',falt:'nm_val_faltan'},VIEJA='nm_valoraciones_v1';
 const $v=id=>document.getElementById(id);
 const E=s=>esc(s==null?'':s);
 const hoyISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -4511,7 +4524,7 @@ function camaraPosible(){
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return false;
   const pp=document.permissionsPolicy||document.featurePolicy;try{if(pp&&pp.allowsFeature&&!pp.allowsFeature('camera'))return false}catch(_){}
   return true}
-const DIR={on:false,stream:null,cara:'environment',luz:false,tm:0,seg:null,ms:[],ultima:null,ac:null,okTm:0,bloq:'',cv:null,cx:null,v:null};
+const DIR={modo:'contar',chk:{n:0,si:0,no:0},on:false,stream:null,cara:'environment',luz:false,tm:0,seg:null,ms:[],ultima:null,ac:null,okTm:0,bloq:'',cv:null,cx:null,v:null};
 const sonidoOn=()=>{try{return localStorage.getItem(K.son)!=='0'}catch(_){return true}};
 function htmlDirecto(){return `<div class="va-dir" id="va-dir" role="dialog" aria-modal="true" aria-label="Escáner en directo" hidden>
   <video id="va-dv" playsinline muted autoplay></video>
@@ -4520,6 +4533,7 @@ function htmlDirecto(){return `<div class="va-dir" id="va-dir" role="dialog" ari
     <div class="va-d-cuenta" aria-live="polite"><b id="va-dn">0</b> cartas · <b id="va-dtot">0,00 €</b></div>
     <button type="button" class="va-d-b" id="va-dson" data-vx="d-son" aria-pressed="true">Sonido</button></div>
   <div class="va-d-ult" id="va-dult" hidden></div>
+  <div class="va-d-chk" id="va-dchk" role="status" aria-live="assertive" hidden></div>
   <p class="va-d-pista" id="va-dpista">Pon una carta dentro del marco</p>
   <div class="va-d-cand" id="va-dcand" hidden></div>
   <div class="va-d-diag" id="va-ddiag"></div>
@@ -4581,7 +4595,7 @@ async function vuelta(v){const V=DIR.v;
     procesar(e,r.top)}
   else if(REFS_ERR){pausar('El reconocimiento no funciona en este navegador. Búscala a mano.')}}
 /* suma una carta a la sesión desde el escáner: la ha reconocido el motor o se ha tocado entre las candidatas */
-function contarDirecto(i,g,aMano){const mk=$v('va-dmarco'),ent=indice()[i];if(!ent)return;const a=est().abierta,x=itemDe(ent,'directo');
+function contarDirecto(i,g,aMano){if(DIR.modo==='comprobar'){comprobarDirecto(i,g,aMano);return}const mk=$v('va-dmarco'),ent=indice()[i];if(!ent)return;const a=est().abierta,x=itemDe(ent,'directo');
   const o=a.items.find(y=>y.via==='directo'&&y.n===x.n&&y.im===x.im&&y.fuente==='mercado');
   if(o){o.q=Math.min(999,o.q+1);DIR.ultima=o.id}else{a.items.unshift(x);DIR.ultima=x.id}
   if(!guardaAbierta(a))throw new Error('no se ha podido guardar la carta');
@@ -4613,11 +4627,18 @@ function procesar(e,top){const mk=$v('va-dmarco'),pista=$v('va-dpista');
   DIR.nv=e.estado==='nada'&&e.a&&e.a.score>=0.5?(DIR.nv||0)+1:0;
   if(mk.className!=='va-d-marco ok')mk.className=e.estado==='viendo'?'va-d-marco viendo':'va-d-marco';
   $v('va-dprog').style.width=e.estado==='viendo'?Math.round(e.prog*100)+'%':'0';
-  pista.textContent=e.estado==='viendo'?'Reconociendo…':e.estado==='misma'||deMano?'Contada. Retira la carta o pulsa +1 si tienes otra igual':duda?'No la tengo clara. ¿Es una de estas?':DIR.nv>=20?'No la distingo: inclínala para quitar el reflejo o acércala. Si no sale, termina y búscala por nombre':(est().abierta.items.length?'Siguiente carta':'Pon una carta dentro del marco')}
+  pista.textContent=e.estado==='viendo'?'Reconociendo…':DIR.modo==='comprobar'&&(e.estado==='misma'||deMano)?'Retira la carta y pon la siguiente':e.estado==='misma'||deMano?'Contada. Retira la carta o pulsa +1 si tienes otra igual':duda?'No la tengo clara. ¿Es una de estas?':DIR.nv>=20?'No la distingo: inclínala para quitar el reflejo o acércala. Si no sale, termina y búscala por nombre':(est().abierta.items.length?'Siguiente carta':'Pon una carta dentro del marco')}
 function pitar(){if(!sonidoOn()||!DIR.ac)return;try{const o=DIR.ac.createOscillator(),g=DIR.ac.createGain(),t=DIR.ac.currentTime;
   o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
   o.connect(g).connect(DIR.ac.destination);o.start(t);o.stop(t+0.13)}catch(_){}}
-function pintaDirecto(){if(!$v('va-dir'))return;const a=est().abierta;$v('va-dn').textContent=cuenta(a.items);$v('va-dtot').textContent=eur(sumItems(a.items));
+function pintaDirecto(){if(!$v('va-dir'))return;
+  if(DIR.modo==='comprobar'){const c=DIR.chk,so=sonidoOn(),b=$v('va-dson');$v('va-dir').classList.add('va-dir-chk');
+    $v('va-dn').parentNode.innerHTML='<b id="va-dn">'+c.n+'</b> comprobadas · <b id="va-dtot">'+c.no+'</b> faltan';
+    b.setAttribute('aria-pressed',so?'true':'false');b.textContent=so?'Sonido':'Sin sonido';$v('va-dult').hidden=true;
+    const f=$v('va-dir').querySelector('[data-vx="d-fin"]');if(f)f.textContent='Terminar';return}
+  $v('va-dir').classList.remove('va-dir-chk');{const f=$v('va-dir').querySelector('[data-vx="d-fin"]');if(f)f.textContent='Terminar y revisar';
+    const cu=$v('va-dir').querySelector('.va-d-cuenta');if(cu&&/comprobadas/.test(cu.textContent))cu.innerHTML='<b id="va-dn">0</b> cartas · <b id="va-dtot">0,00 €</b>'}
+  const a=est().abierta;$v('va-dn').textContent=cuenta(a.items);$v('va-dtot').textContent=eur(sumItems(a.items));
   const so=sonidoOn(),b=$v('va-dson');b.setAttribute('aria-pressed',so?'true':'false');b.textContent=so?'Sonido':'Sin sonido';
   const x=a.items.find(y=>y.id===DIR.ultima),u=$v('va-dult');if(!x){u.hidden=true;return}
   u.hidden=false;u.innerHTML=`${th(x.im,'sm')}<div class="va-d-ut"><b>${E(x.nm)}${x.q>1?' ×'+x.q:''}</b><span>${E(x.imp)} · ${x.precio!=null?eur(x.precio):'sin precio'}${x.rev?' · comprueba la impresión al revisar':''}</span></div>
@@ -4625,6 +4646,40 @@ function pintaDirecto(){if(!$v('va-dir'))return;const a=est().abierta;$v('va-dn'
 function deshacer(){const a=est().abierta,j=a.items.findIndex(y=>y.id===DIR.ultima);if(j<0)return;
   if(a.items[j].q>1)a.items[j].q--;else{a.items.splice(j,1);DIR.ultima=null}guardaAbierta(a);pintaDirecto();$v('va-dpista').textContent='Deshecho'}
 function masUna(){const a=est().abierta,x=a.items.find(y=>y.id===DIR.ultima);if(!x)return;x.q=Math.min(999,x.q+1);guardaAbierta(a);pintaDirecto()}
+
+/* ---------------- comprobar si ya la tengo (escáner en modo «¿la tengo?») ----------------
+   No guarda la carta escaneada: busca la misma imagen en todas tus colecciones y carteras.
+   Si no está, la apunta en «Cartas que faltan» (clave nm_val_faltan: [{im,code,nm,sub,f}]). */
+function leeFaltan(){const a=lee(K.falt);return Array.isArray(a)?a.filter(x=>x&&x.im).map(x=>({im:String(x.im),code:String(x.code||''),nm:String(x.nm||''),sub:String(x.sub||''),f:String(x.f||'').slice(0,10)})):[]}
+const guardaFaltan=a=>escribe(K.falt,a.slice(0,500));
+function tengo(ent){const C=est().C,mismas=[],otras=[];
+  C.lista.forEach(c=>c.items.forEach(x=>{if(x.baja)return;if(x.im===ent.im)mismas.push([c,x]);else if(ent.code&&codigoDe(x.im)===ent.code)otras.push([c,x])}));
+  const suma=L=>{const m=new Map();L.forEach(([c,x])=>m.set(c.nombre,(m.get(c.nombre)||0)+x.q));return [...m].map(([n,q])=>n+(q>1?' ×'+q:'')).join(' · ')};
+  return {si:mismas.length>0,otra:otras.length>0,donde:suma(mismas),dondeOtra:suma(otras)}}
+function comprobarDirecto(i,g,aMano){const ent=indice()[i],mk=$v('va-dmarco'),box=$v('va-dchk');if(!ent)return;
+  const t=tengo(ent),nm=ent.title+(ent.ver?' · '+ent.ver:'');DIR.chk.n++;
+  if(t.si){DIR.chk.si++;box.className='va-d-chk si';box.innerHTML='<b>EN COLECCIÓN</b><span>'+E(nm)+'</span><i>'+E(t.donde)+'</i>'}
+  else{DIR.chk.no++;const F=leeFaltan(),ya=F.some(x=>x.im===ent.im);if(!ya){F.unshift({im:ent.im,code:ent.code||'',nm:ent.title,sub:ent.ver||'',f:hoyISO()});guardaFaltan(F)}
+    box.className='va-d-chk no';box.innerHTML='<b>NO LA TIENES</b><span>'+E(nm)+'</span><i>'+(t.otra?'Tienes otra versión ('+E(t.dondeOtra)+'). ':'')+(ya?'Ya estaba en «Cartas que faltan».':'Apuntada en «Cartas que faltan».')+'</i>'}
+  box.hidden=false;void box.offsetWidth;box.classList.add('anim');
+  if(aMano){DIR.man={g,t:performance.now()};if(DIR.seg)DIR.seg.fijar(g)}
+  DIR.dn=0;DIR.dk='';$v('va-dcand').hidden=true;
+  mk.className='va-d-marco '+(t.si?'ok':'mal');clearTimeout(DIR.okTm);DIR.okTm=setTimeout(()=>{mk.className='va-d-marco';box.hidden=true},2600);$v('va-dprog').style.width='0';
+  if(t.si)pitar();else pitarNo();if(navigator.vibrate)try{navigator.vibrate(t.si?60:[40,60,40])}catch(_){}
+  $v('va-dpista').textContent='Retira la carta y pon la siguiente';try{pintaDirecto()}catch(_){}}
+function pitarNo(){if(!sonidoOn()||!DIR.ac)return;try{[0,0.16].forEach(d=>{const o=DIR.ac.createOscillator(),g=DIR.ac.createGain(),t=DIR.ac.currentTime+d;
+  o.type='sine';o.frequency.value=330;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+  o.connect(g).connect(DIR.ac.destination);o.start(t);o.stop(t+0.13)})}catch(_){}}
+function panelComprobar(){const F=leeFaltan(),dir=camaraPosible()&&!DIR.bloq;
+  return `<div class="panel stack va-chk" id="va-chk"><div class="row"><div class="grow"><span class="eyebrow">Escáner</span><h3 style="margin:0">¿La tengo?</h3></div>
+      ${dir?`<button type="button" class="btn" data-vx="chk">${ic('scan')} Comprobar cartas</button>`:''}</div>
+    <p class="small" style="margin:0">Escanea las cartas que quieras, una detrás de otra. Si ya está en alguna de tus colecciones o carteras parpadea en verde «En colección»; si no la tienes, se apunta sola en la lista de cartas que faltan. No guarda nada en tu colección.</p>
+    ${dir?'':`<p class="small muted" style="margin:0">${E(DIR.bloq||'La cámara en directo no está disponible aquí. Ábrelo desde el móvil, en la web de la app.')}</p>`}
+    <details class="acc va-falt"${F.length?' open':''}><summary>Cartas que faltan <span class="pill ${F.length?'bad':'line'}">${F.length}</span></summary><div class="acc-b stack">
+      ${F.length?`${F.map((x,j)=>`<div class="wrow">${th(x.im,'sm')}<div class="grow"><b>${E(x.nm)}</b><div class="tiny">${E(x.sub)}${x.code?' · '+E(x.code):''}${x.f?' · '+fmtF(x.f):''}</div></div><button type="button" class="btn ghost sm" data-vx="f-quita" data-vi="${j}" aria-label="Quitar ${E(x.nm)} de la lista">Quitar</button></div>`).join('')}
+        <div class="row"><button type="button" class="btn sec sm" data-vx="f-copia">Copiar la lista</button><button type="button" class="btn ghost sm" data-vx="f-vacia">${FV?'Toca otra vez para vaciarla':'Vaciar la lista'}</button></div>`
+        :'<p class="small muted" style="margin:0">Vacía. Las cartas que escanees y no tengas aparecerán aquí.</p>'}</div></details></div>`}
+let FV=false;
 
 /* ---------------- pasar un mazo en vídeo ---------------- */
 const VID={on:false,prog:0,lista:[],msg:'',corrige:null,cancel:false};
@@ -4722,6 +4777,7 @@ function render(){const root=$v('va-root');if(!root)return;
   root.innerHTML=`<div><span class="eyebrow">Mercado · tus cartas</span><h2>Valoraciones</h2>
       <p class="muted" style="margin:0">Elige dónde van tus cartas (o crea una colección o cartera con «+»), escanéalas y mira lo que valen y, en las colecciones, lo que te falta de cada set.</p></div>
     <div class="va-save">${ic('info')} Se guarda en tu perfil: cada persona tiene su cartera.</div>
+    ${panelComprobar()}
     ${destinos(S)}
     <div class="va-top"><div class="va-bar" id="va-bar"><div class="grow va-bar-t"><span class="tiny">Para «${E(c.nombre)}»${nc?' · '+nc+' por guardar':''}</span><b>${eur(tot)}</b></div>
         ${dir?`<button type="button" class="btn" data-vx="dir">${ic('scan')} Escanear</button>`:`<button type="button" class="btn" data-vx="cam">${ic('scan')} ${MOVIL?'Hacer foto':'Elegir foto'}</button>`}</div></div>
@@ -5048,11 +5104,18 @@ function cambiaGrupo(k,d){const S=est(),g=grupos(S.cartera).find(x=>x.k===k);if(
   guardaCarteras(S.C);render()}
 function accion(a,v){
   switch(a){
-    case 'dir':ponTab('sesion');abrirDirecto();break;
+    case 'dir':DIR.modo='contar';ponTab('sesion');abrirDirecto();break;
+    case 'chk':DIR.modo='comprobar';DIR.chk={n:0,si:0,no:0};abrirDirecto();break;
+    case 'f-quita':{const F=leeFaltan(),j=+v;if(F[j]){F.splice(j,1);guardaFaltan(F)}render();break}
+    case 'f-vacia':if(!FV){FV=true;render();setTimeout(()=>{if(FV){FV=false;render()}},3000)}else{FV=false;guardaFaltan([]);render();toast('Lista vaciada')}break;
+    case 'f-copia':{const F=leeFaltan(),txt=F.map(x=>x.nm+(x.sub?' · '+x.sub:'')+(x.code?' ('+x.code+')':'')).join('\n');
+      try{navigator.clipboard.writeText(txt).then(()=>toast('Lista copiada'),()=>toast('No se ha podido copiar'))}catch(_){toast('No se ha podido copiar')}break}
     case 'vid':ponTab('sesion');abrirArchivo('va-vid');break;
     case 'cam':ponTab('sesion');abrirArchivo(MOVIL?'va-cam':'va-file');break;
     case 'gal':ponTab('sesion');abrirArchivo('va-file');break;
-    case 'd-salir':case 'd-fin':cerrarDirecto();ponTab('sesion');render();setTimeout(()=>{const s=$v('va-bar');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},50);break;
+    case 'd-salir':case 'd-fin':{const chk=DIR.modo==='comprobar';cerrarDirecto();ponTab('sesion');render();
+      if(chk){const c=DIR.chk;if(c.n)toast(c.n+' comprobadas · '+c.si+' en colección · '+c.no+' faltan');DIR.modo='contar'}
+      setTimeout(()=>{const s=$v(chk?'va-chk':'va-bar');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},50);break}
     case 'd-son':try{localStorage.setItem(K.son,sonidoOn()?'0':'1')}catch(_){}pintaDirecto();break;
     case 'd-desh':deshacer();break;
     case 'd-cand':{const p=String(v).split(',').map(Number);try{contarDirecto(p[0],p[1],true)}catch(err){toast('No se ha podido guardar la carta')}break}
@@ -7612,7 +7675,7 @@ function nueva(prev){const n=prev?[prev.pl[0].n,prev.pl[1].n]:['Tú','Rival'];
 function limpia(o){try{if(!o||o.v!==1||!Array.isArray(o.pl)||o.pl.length!==2)return nueva();
   const b=nueva(),num=(x,d,a,z)=>{x=+x;return isFinite(x)?Math.max(a,Math.min(z,Math.round(x))):d};
   b.r=num(o.r,1,1,4);b.edge=o.edge===1?1:0;b.fin=!!o.fin;b.flip=o.flip!==false;
-  o.pl.forEach((p,i)=>{const q=b.pl[i];q.n=String(p.n||q.n).slice(0,18);q.p=num(p.p,0,0,999);q.ch=num(p.ch,5,0,99);q.max=num(p.max,5,0,99);q.chars=num(p.chars,0,0,30);q.bonus=num(p.bonus,0,0,30);q.paso=!!p.paso});
+  o.pl.forEach((p,i)=>{const q=b.pl[i];q.n=String(p.n||q.n).slice(0,18);q.p=num(p.p,0,0,999);q.ch=num(p.ch,5,0,99);q.max=num(p.max,5,0,99);q.chars=num(p.chars,0,-5,55);q.bonus=num(p.bonus,0,0,30);q.paso=!!p.paso});
   RANGOS.forEach(k=>{const m=o.mis&&o.mis[k];if(m){b.mis[k].pts=num(m.pts,1,0,20);b.mis[k].g=m.g===0||m.g===1?m.g:-1}});
   if(Array.isArray(o.hist))b.hist=o.hist.slice(-8).map(h=>({r:num(h.r,1,1,4),a:num(h.a,0,0,99),b:num(h.b,0,0,99)}));
   return b}catch(_){return nueva()}}
@@ -7692,17 +7755,15 @@ function lado(i){const p=S.pl[i],e=S.edge===i;
          <canvas id="mz-cvc${i}" aria-hidden="true"></canvas><b id="mz-c${i}">${p.ch}</b></button>
        <div class="mz-chb"><button type="button" class="mz-b sm" data-mz="c${i}+" aria-label="Sumar 1 de chakra">+1</button><span class="mz-et">chakra · toca para gastar</span><button type="button" class="mz-b sm" data-mz="c${i}r" aria-label="Rellenar el chakra de la ronda">↺</button></div></div>
    </div>
-   <div class="mz-pie"><div class="mz-st" title="Personajes tuyos en mesa, ocultos incluidos"><span>En mesa</span><button type="button" class="mz-b sm" data-mz="n${i}-" aria-label="Un personaje menos">−</button><b>${p.chars}</b><button type="button" class="mz-b sm" data-mz="n${i}+" aria-label="Un personaje más">+</button></div>
-     <div class="mz-st" title="CHAKRA +X de tus personajes visibles"><span>Chakra +X</span><button type="button" class="mz-b sm" data-mz="x${i}-" aria-label="Menos chakra extra">−</button><b>${p.bonus}</b><button type="button" class="mz-b sm" data-mz="x${i}+" aria-label="Más chakra extra">+</button></div>
-     <button type="button" class="mz-pasar" data-mz="paso${i}"${S.fin?' disabled':''}>${p.paso?'Deshacer pase':'Pasar'}</button></div>
-   <p class="mz-sig">Ronda siguiente: 5 + ${p.chars} + ${p.bonus} = <b>${chakraRonda(p)}</b> de chakra</p></section>`}
+   <div class="mz-pie">${S.r<4&&!S.fin?`<div class="mz-st" title="Chakra con el que empezarás la ronda siguiente: 5 + tus personajes en mesa + CHAKRA +X"><span>Chakra en R${S.r+1}</span><button type="button" class="mz-b sm" data-mz="n${i}-" aria-label="Un chakra menos en la ronda siguiente">−</button><b>${chakraRonda(p)}</b><button type="button" class="mz-b sm" data-mz="n${i}+" aria-label="Un chakra más en la ronda siguiente">+</button></div>`:''}
+     <button type="button" class="mz-pasar" data-mz="paso${i}"${S.fin?' disabled':''}>${p.paso?'Deshacer pase':'Pasar'}</button></div></section>`}
 function centro(){const dos=S.pl[0].paso&&S.pl[1].paso;
   return `<div class="mz-centro"><div class="mz-fila"><button type="button" class="mz-salir" data-mz="salir" aria-label="Salir del marcador">✕ Salir</button>
-     <div class="mz-rondas" role="group" aria-label="Ronda">${[1,2,3,4].map(r=>`<span class="mz-r${S.r===r&&!S.fin?' on':''}${r<S.r||S.fin?' hecha':''}"><b>R${r}</b><i>${RANGOS[r-1]} +${r}</i></span>`).join('')}</div>
+     <div class="mz-rondas" role="group" aria-label="Ronda">${[1,2,3,4].map(r=>`<span class="mz-r${S.r===r&&!S.fin?' on':''}${r<S.r||S.fin?' hecha':''}"><b>R${r}</b></span>`).join('')}</div>
      <button type="button" class="mz-ic" data-mz="menu" aria-label="Opciones del marcador">☰</button></div>
    <div class="mz-fila"><button type="button" class="mz-ic" data-mz="undo" aria-label="Deshacer"${UNDO.length?'':' disabled'}>↶</button>
      <button type="button" class="mz-tok" data-mz="edge" aria-label="Pasar el Edge al otro jugador">Pasar el Edge ${S.edge===0?'▲':'▼'}</button>
-     <button type="button" class="mz-fin${dos?' listo':''}" data-mz="${S.fin?'nueva':'ronda'}">${S.fin?'Partida nueva':'Puntuar R'+S.r}</button></div></div>`}
+     <button type="button" class="mz-fin${dos?' listo':''}" data-mz="${S.fin?'nueva':'ronda'}">${S.fin?'Partida nueva':S.r<4?'Siguiente ronda':'Terminar partida'}</button></div></div>`}
 function final(){if(!S.fin)return '';const a=S.pl[0],b=S.pl[1],g=a.p===b.p?S.edge:(a.p>b.p?0:1);
   return `<div class="mz-final" role="status"><span>Fin de la partida</span><b>Gana ${esc(S.pl[g].n)}</b><i>${a.p} – ${b.p}${a.p===b.p?' · empate: decide el Edge':''}</i></div>`}
 function pintaTodo(){const d=$('mz');if(!d)return;d.querySelector('.mz-mesa').innerHTML=fondo()+lado(1)+centro()+final()+lado(0);orbes();arranca();pintaHoja()}
@@ -7711,19 +7772,10 @@ function aviso(txt){const a=$('mz-aviso');if(!a)return;a.textContent=txt;a.class
 
 /* ---------- hoja: puntuar la ronda / menú / nombre ---------- */
 function pintaHoja(){const h=$('mz-hoja');if(!h)return;if(!hoja){h.hidden=true;h.innerHTML='';return}h.hidden=false;
-  if(hoja==='ronda'){const en=RANGOS.slice(0,S.r);let s=[0,0];
-    en.forEach(k=>{const m=S.mis[k];if(m.g>=0)s[m.g]+=m.pts+EXTRA[k]});
-    h.innerHTML=`<div class="mz-hc"><h3>Puntuar la ronda ${S.r}</h3><p class="mz-ay">Quién gana cada misión. Suma los puntos impresos de la misión más el extra de su rango. En el empate gana quien tiene el Edge; sin poder, nadie puntúa.</p>
-     ${en.map(k=>{const m=S.mis[k];return `<div class="mz-mi"><span class="mz-rg">${k}<i>+${EXTRA[k]}</i></span>
-       <div class="mz-seg" role="group" aria-label="Ganador de la misión ${k}">${[[0,S.pl[0].n],[-1,'Nadie'],[1,S.pl[1].n]].map(([v,t])=>`<button type="button" data-mz="g${k}:${v}" class="${m.g===v?'on':''}" aria-pressed="${m.g===v}">${esc(t)}</button>`).join('')}</div>
-       <div class="mz-st"><span>Impresos</span><button type="button" class="mz-b sm" data-mz="m${k}-" aria-label="Menos puntos impresos">−</button><b>${m.pts}</b><button type="button" class="mz-b sm" data-mz="m${k}+" aria-label="Más puntos impresos">+</button></div></div>`}).join('')}
-     <p class="mz-sum">${esc(S.pl[0].n)} <b>+${s[0]}</b> · ${esc(S.pl[1].n)} <b>+${s[1]}</b></p>
-     <div class="mz-hb"><button type="button" class="mz-sec" data-mz="cierra">Volver</button><button type="button" class="mz-pri" data-mz="suma">${S.r<4?'Sumar y pasar a R'+(S.r+1):'Sumar y terminar'}</button></div></div>`}
-  else if(hoja==='menu'){h.innerHTML=`<div class="mz-hc"><h3>Marcador</h3>
+  if(hoja==='menu'){h.innerHTML=`<div class="mz-hc"><h3>Marcador</h3>
      <div class="mz-lista"><button type="button" data-mz="flip">${S.flip?'Poner al rival mirando hacia mí':'Girar al rival (cara a cara)'}</button>
      <button type="button" data-mz="nueva">Partida nueva</button><button type="button" data-mz="salir">Salir del marcador</button></div>
-     ${S.hist.length?`<p class="mz-ay">Rondas: ${S.hist.map(x=>`R${x.r} ${x.a}–${x.b}`).join(' · ')}</p>`:''}
-     <p class="mz-ay">Chakra de cada ronda: 5 + tus personajes en mesa + los CHAKRA +X de los visibles. Quien pasa primero se lleva el Edge.</p>
+     <p class="mz-ay">Los puntos se suman a mano: toca el círculo rojo para sumar uno y «−1» para quitarlo. En «Chakra en R…» pon con cuánto chakra empiezas la ronda siguiente (5 + tus personajes en mesa + CHAKRA +X); al pasar de ronda se rellena solo. Quien pasa primero se lleva el Edge.</p>
      <div class="mz-hb"><button type="button" class="mz-sec" data-mz="cierra">Volver</button></div></div>`}
   else if(hoja==='nueva'){h.innerHTML=`<div class="mz-hc"><h3>¿Empezar una partida nueva?</h3><p class="mz-ay">Se borra el marcador actual. Los nombres se conservan.</p>
      <div class="mz-hb"><button type="button" class="mz-sec" data-mz="cierra">No</button><button type="button" class="mz-pri" data-mz="nueva-si">Sí, empezar</button></div></div>`}
@@ -7737,7 +7789,7 @@ function accion(a){const m=/^([a-z]+?)([01])([+\-r]?)$/.exec(a),i=m?+m[2]:0,p=m?
   if(m&&m[1]==='c'){if(m[3]==='-'&&p.ch<=0){aviso('Sin chakra');vibra([20,40,20]);return}marca();
     if(m[3]==='r'){p.ch=p.max}else p.ch=Math.max(0,Math.min(99,p.ch+(m[3]==='+'?1:-1)));
     guarda();$('mz-c'+i).textContent=p.ch;toque(i,'mz-c');chispas('c'+i,m[3]!=='-');vibra(m[3]==='-'?18:10);pintaCentro();return}
-  if(m&&(m[1]==='n'||m[1]==='x')){marca();const k=m[1]==='n'?'chars':'bonus';p[k]=Math.max(0,Math.min(30,p[k]+(m[3]==='+'?1:-1)));guarda();pintaTodo();return}
+  if(m&&m[1]==='n'){marca();const t=Math.max(0,Math.min(60,chakraRonda(p)+(m[3]==='+'?1:-1)));p.bonus=0;p.chars=t-5;guarda();pintaTodo();return}
   if(m&&m[1]==='paso'){marca();p.paso=!p.paso;const o=S.pl[1-i],de=rectEdge(),antes=S.edge;
     if(p.paso&&!o.paso&&S.edge!==i){S.edge=i;aviso(p.n+' pasa primero y se lleva el Edge')}
     else if(p.paso&&o.paso)aviso('Los dos han pasado: toca «Puntuar R'+S.r+'»');
@@ -7750,15 +7802,14 @@ function accion(a){const m=/^([a-z]+?)([01])([+\-r]?)$/.exec(a),i=m?+m[2]:0,p=m?
     case 'edge':{marca();const de=rectEdge();S.edge=1-S.edge;guarda();vibra(20);pintaTodo();moneda(de);break}
     case 'undo':if(UNDO.length){S=limpia(JSON.parse(UNDO.pop()));guarda();hoja=null;pintaTodo()}break;
     case 'menu':hoja='menu';pintaHoja();break;
-    case 'ronda':hoja='ronda';pintaHoja();break;
+    case 'ronda':{marca();
+      if(S.r<4){S.r++;S.pl.forEach(p=>{p.paso=false;p.max=p.ch=chakraRonda(p)});aviso('Ronda '+S.r+': chakra repartido')}
+      else{S.fin=true;S.pl.forEach(p=>p.paso=false)}
+      hoja=null;guarda();vibra([30,50,30]);pintaTodo();Object.keys(ORB).forEach(k=>{if(ORB[k])ORB[k].pulso=1});break}
     case 'cierra':hoja=null;pintaHoja();break;
     case 'flip':S.flip=!S.flip;hoja=null;guarda();pintaTodo();break;
     case 'nueva':if(empezada()){hoja='nueva';pintaHoja()}else{S=nueva(S);UNDO=[];hoja=null;guarda();pintaTodo()}break;
     case 'nueva-si':marca();S=nueva(S);hoja=null;guarda();pintaTodo();break;
-    case 'suma':{marca();const s=[0,0];RANGOS.slice(0,S.r).forEach(k=>{const x=S.mis[k];if(x.g>=0)s[x.g]+=x.pts+EXTRA[k];x.g=-1});
-      S.pl[0].p+=s[0];S.pl[1].p+=s[1];S.hist.push({r:S.r,a:s[0],b:s[1]});
-      if(S.r<4){S.r++;S.pl.forEach(p=>{p.paso=false;p.max=p.ch=chakraRonda(p)});aviso('Ronda '+S.r+': chakra repartido')}else{S.fin=true;S.pl.forEach(p=>p.paso=false)}
-      hoja=null;guarda();vibra([30,50,30]);pintaTodo();Object.keys(ORB).forEach(k=>{if(ORB[k])ORB[k].pulso=1});break}
     case 'salir':cierra();break}}
 function pintaCentro(){const c=document.querySelector('#mz .mz-centro');if(!c)return;const u=c.querySelector('[data-mz="undo"]');if(u)u.disabled=!UNDO.length}
 
@@ -7775,7 +7826,7 @@ function tarjeta(forzar){const B=$('p-body');if(!B||!B.children.length)return;
   [...B.children].forEach(e=>{const h=e.querySelector&&e.querySelector('h3');if(h&&/^En R\d se puntúa/.test(h.textContent.trim()))e.classList.add('mz-viejo')});
   let c=$('mz-card');if(c&&!forzar)return;lee();
   const html=`<span class="eyebrow">Mesa de juego</span><h3>Marcador de partida</h3>
-    <p class="small">Puntos, chakra, Edge y pases de los dos jugadores a pantalla completa, con el recuento de cada ronda. Deja el móvil en la mesa entre los dos.</p>
+    <p class="small">Puntos, chakra, Edge y pases de los dos jugadores a pantalla completa. Los puntos se suman a mano. Deja el móvil en la mesa entre los dos.</p>
     ${empezada()?`<p class="mz-res"><b>${esc(S.pl[0].n)} ${S.pl[0].p} – ${S.pl[1].p} ${esc(S.pl[1].n)}</b> · ${S.fin?'partida terminada':'ronda '+S.r}</p>`:''}
     <div class="row"><button type="button" class="btn" data-mz-abre="1">${empezada()&&!S.fin?'Seguir la partida':'Abrir el marcador'}</button>${empezada()?'<button type="button" class="btn sec" data-mz-abre="nueva">Partida nueva</button>':''}</div>`;
   if(!c){c=document.createElement('div');c.id='mz-card';c.className='panel stack';B.insertBefore(c,B.firstChild)}
@@ -7922,4 +7973,233 @@ window.NM_MESA={abre,cierra};
     if (v && window.MutationObserver) new MutationObserver(function () { if (!pintando) pinta(); }).observe(v, { childList: true, subtree: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arranca); else arranca();
-})();</script><!--INSTALAR:FIN--></body></html>
+})();</script><!--INSTALAR:FIN--><!--MAZOS4:INICIO--><style id="mazos4-css">
+/* ===== Mazos v4: mis mazos con guía, colecciones de mazos y combos (10/12/2026) ===== */
+.m4-cols .m4-col{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:rgba(255,255,255,.02)}
+.m4-col-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.m4-col-h h4{margin:0;flex:1 1 auto;min-width:0}
+.m4-col .grid{margin-top:6px}
+.m4-dk{position:relative}
+.m4-dk .m4-q{position:absolute;top:6px;right:6px;z-index:3;border:0;border-radius:999px;width:28px;height:28px;line-height:28px;padding:0;background:rgba(0,0,0,.55);color:var(--text);font-size:1rem;cursor:pointer}
+.m4-vacia{margin:4px 0 0}
+.m4-sh .m4-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--text);margin-bottom:8px;cursor:pointer;font:inherit}
+.m4-sh .m4-it.on{border-color:var(--ok,#3c9);background:rgba(60,200,120,.08)}
+.m4-sh .m4-it b{flex:1}
+.m4-sh .m4-nueva{display:flex;gap:8px;margin-top:6px}
+.m4-sh .m4-nueva input{flex:1;min-width:0}
+.m4-paso{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.m4-paso:first-of-type{border-top:0}
+.m4-paso .m4-r{flex:none;min-width:46px;text-align:center;font-weight:800;border-radius:10px;padding:6px 4px;background:rgba(255,255,255,.06);font-size:.8rem;line-height:1.15}
+.m4-paso .m4-r small{display:block;font-weight:600;opacity:.75;font-size:.68rem}
+.m4-paso .th{flex:none}
+.m4-ef{margin:3px 0 0;font-size:.85rem;line-height:1.45}
+.m4-ef b{color:var(--gold,#e7b84a)}
+.m4-cuando{margin:4px 0 0;font-size:.82rem;color:var(--chakra,#7cc4ff)}
+.m4-ronda{padding:10px 0;border-top:1px solid var(--line)}
+.m4-ronda:first-of-type{border-top:0}
+.m4-ronda .strip{margin-top:6px}
+</style><script>/* ===================== MAZOS v4 (10/12/2026) =====================
+   1) «Mis mazos» abre una guía como la de los demás mazos (combos, plan, números, lista, probar mano) y no el Constructor.
+      Si el mazo guardado es igual que uno de la biblioteca, abre la guía completa de ese mazo.
+   2) Tocar una carta dentro de una ficha de mazo abre la carta (antes, en «Mis mazos», llevaba al Constructor).
+   3) Pestaña «Combos y upgrades» en todas las guías: cadenas de UPGRADE con su momento, emboscadas, sinergias, plan por rondas.
+      Sale del texto de las cartas del mazo, así que vale también para los mazos que hagas tú.
+   4) Colecciones de mazos: grupos con nombre para tener a mano los mazos que quieras (de la biblioteca o tuyos).
+      Se guardan en el perfil (clave nm_mazos_col). */
+(function(){
+'use strict';
+if(typeof DECKX==='undefined'||typeof openGuide!=='function')return;
+const KC='nm_mazos_col';
+const $m=id=>document.getElementById(id);
+const E=s=>esc(s==null?'':String(s));
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const reEsc=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+/* ---------------- mis mazos como guía ---------------- */
+const misDecks=()=>{try{return Array.isArray(DECKS)?DECKS:[]}catch(_){return []}};
+const firmaDeck=d=>Object.entries(d.cards||{}).filter(e=>e[1]>0).sort((a,b)=>a[0]<b[0]?-1:1).map(e=>e[0]+':'+e[1]).join(',');
+const PSE=new Map();
+function pseudo(d){let e=PSE.get(d.id);if(!e){e={id:'mio-'+d.id,tipo:'mi',mio:d.id,x:{}};PSE.set(d.id,e)}
+  e.nombre=d.name||'Mazo sin nombre';e.corto=e.nombre;e.deck=d;e.resumen=d.notes||'';return e}
+const f0=Array.prototype.find;
+try{Object.defineProperty(DECKX,'find',{configurable:true,writable:true,value:function(fn,th){const r=f0.call(this,fn,th);if(r!==undefined)return r;
+  if(String(fn).indexOf('.id')<0)return undefined;   // solo búsquedas por id: los nombres cortos de tus mazos no se cruzan con los rivales
+  for(const d of misDecks()){const e=pseudo(d);try{if(fn.call(th,e))return e}catch(_){}}return undefined}})}catch(_){}
+const esMio=id=>String(id||'').indexOf('mio-')===0;
+/* a dónde lleva un mazo guardado: a la guía de la biblioteca si es la misma lista, si no a su propia guía */
+function destinoMio(id){const d=misDecks().find(x=>x.id===id);if(!d)return null;const f=firmaDeck(d);
+  const igual=f0.call(DECKX,x=>x.deck&&firmaDeck(x.deck)===f);return igual?igual.id:'mio-'+id}
+
+/* ---------------- combos y upgrades: sale del texto de las cartas ---------------- */
+const HEADS=['UPGRADE MAIN effect','UPGRADE AMBUSH effect','UPGRADE','AMBUSH','MAIN','SCORE','FIRST STRIKE'];
+function partes(c){const en=String(c.text||'').split(' / '),es=String(c.es||c.text||'').split(' / ');
+  return en.map((t,i)=>{t=t.trim();const h=HEADS.find(x=>t.indexOf(x)===0)||'';return {h,en:t,es:String(es[i]||t).trim()}})}
+const limpia=t=>t.replace(/^(UPGRADE efecto (MAIN|AMBUSH):|UPGRADE MAIN effect:|UPGRADE AMBUSH effect:|UPGRADE|AMBUSH|MAIN|SCORE|FIRST STRIKE)\s*[⚡✖]?\s*/,'');
+function efecto(c,h){const p=partes(c).find(x=>x.h===h||(h==='UPGRADE'&&x.h.indexOf('UPGRADE')===0));return p?limpia(p.es):''}
+const nom=c=>c.title+(c.version?' · '+String(c.version).replace(/^["“]|["”]$/g,''):'');
+const k=c=>key(c);
+const RMV=/(defeat|hide|discard|return)[^.]*enemy|enemy[^.]*(defeat|hidden)/i;
+function consejo(t){t=String(t||'');
+  if(/defeat|derrota/i.test(t))return 'Guárdala para cuando el rival ya tenga objetivos en mesa (R2-R3): mejorar pronto con la mesa vacía la desperdicia.';
+  if(/hide|esconde/i.test(t))return 'Úsala para quitarle poder al rival en la misión que se decide, mejor cuando ya ha gastado su chakra.';
+  if(/move|mueve/i.test(t))return 'Mejora después de ver dónde ha jugado el rival y mueve a la misión que se esté decidiendo.';
+  if(/powerup/i.test(t))return 'Mejora al final de la ronda, en la misión que quieres ganar, si es posible después de que el rival haya pasado.';
+  if(/draw|roba|hand|mano/i.test(t))return 'Pronto (R2) para tener más cartas entre las que elegir.';
+  if(/chakra/i.test(t))return 'Cuanto antes, para que el chakra extra rente varias rondas.';
+  return 'Mejora cuando te sobre el chakra justo de la diferencia: no gastas una carta nueva y la pila sigue contando como un personaje.'}
+function rondasCadena(P){const n=P.length,c0=P[0][0].c.chakra,r0=c0<=2?1:c0<=4?2:3,R=[r0];
+  for(let i=1;i<n;i++){const quedan=n-i,lib=4-R[i-1];R.push(Math.min(4,R[i-1]+(lib>=quedan*2?2:lib>=quedan?1:0)))}return R}
+function cadenas(L){const by={};L.forEach(z=>{if(z.c.type!=='Character'||z.c.chakra==null)return;(by[z.c.title]=by[z.c.title]||[]).push(z)});
+  return Object.values(by).map(arr=>{arr.sort((a,b)=>a.c.chakra-b.c.chakra);const P=[];
+    arr.forEach(z=>{const u=P[P.length-1];if(!u||z.c.chakra>u[0].c.chakra)P.push([z]);else u.push(z)});return P}).filter(P=>P.length>=2).sort((a,b)=>b.length-a.length)}
+function combos(deck,opt){opt=opt||{};const L=deckCards(deck),N=L.reduce((a,z)=>a+z.q,0),chars=L.filter(z=>z.c.type==='Character');
+  const tiene=(z,t)=>z.c.title===t||z.c.group===t||z.c.village===t||(z.c.kw||[]).indexOf(t)>=0;
+  const CH=cadenas(L);
+  /* cadenas de upgrade */
+  let h='';
+  if(CH.length){h+=`<div class="panel"><span class="eyebrow">Upgrades</span><h3>Cadenas de mejora</h3>
+    <p class="small">Mejorar es jugar encima de tu personaje otra versión con el mismo nombre y coste mayor, pagando solo la diferencia. Se activan el MAIN y el UPGRADE de la carta nueva, las fichas de poder se quedan y la pila sigue contando como un personaje. También se puede mejorar un personaje oculto.</p>
+    ${CH.map(P=>{const n=P.length,R=rondasCadena(P),top=P[n-1][0].c,base=P[0][0].c;let ef=0;
+      const pasos=P.map((g,i)=>{const c=g[0].c,up=i?efecto(c,'UPGRADE'):'',mn=efecto(c,'MAIN'),amb=efecto(c,'AMBUSH');if(i&&up)ef++;
+        return `<div class="m4-paso"><span class="m4-r">R${R[i]}<small>${i?'+'+(c.chakra-P[i-1][0].c.chakra)+' chakra':'coste '+c.chakra}</small></span>${g.map(z=>cth(k(z.c),'sm')).join('')}
+          <div class="grow"><b>${E(nom(c))}</b> <span class="tiny">coste ${c.chakra} · poder ${c.power??'-'}${g.length>1?' · o '+g.slice(1).map(z=>E(nom(z.c))).join(', '):''}</span>
+          ${i===0?`<p class="m4-ef">${c.chakra<=2?'Bájala visible en R1: es barata y abre la cadena.':'Bájala en R'+R[0]+' o escóndela antes por 1 de chakra: así ya cuenta como personaje para tu chakra y puedes mejorarla desde oculta.'}${amb?' <b>AMBUSH</b> si la revelas: '+E(amb):''}</p>`:''}
+          ${i&&mn?`<p class="m4-ef"><b>MAIN</b> ${E(mn)}</p>`:''}${i&&up?`<p class="m4-ef"><b>UPGRADE</b> ${E(up)}</p><p class="m4-cuando">${E(consejo(up))}</p>`:''}
+          ${i&&!up?`<p class="m4-cuando">Sin efecto UPGRADE: súbela por el poder (${c.power??'-'}) y para dejar sitio en la mano.</p>`:''}</div></div>`}).join('');
+      return `<div class="stack" style="gap:0;margin-top:12px"><h4 style="margin:0">${E(base.title)}: ${n} pasos</h4>
+        <p class="small" style="margin:2px 0 4px">Pagas ${top.chakra} de chakra en total, repartido en ${n} rondas, por un ${top.power??'-'} de poder${ef?' y '+ef+' efecto'+(ef>1?'s':'')+' de UPGRADE por el camino':''}. Llevas ${P.map(g=>g.reduce((a,z)=>a+z.q,0)).join(' + ')} copias de cada paso: si te llega la de arriba sin la base, bájala o escóndela y mejora más tarde.</p>${pasos}</div>`}).join('')}</div>`}
+  else h+=`<div class="note">Este mazo no lleva dos versiones del mismo personaje con distinto coste, así que no tiene cadenas de upgrade. Gana poniendo cartas nuevas en mesa, no mejorando.</div>`;
+  /* emboscadas */
+  const AM=chars.filter(z=>efecto(z.c,'AMBUSH'));
+  const DESC=L.filter(z=>/(paying|pay)\s+\d+\s+less|reveal[^.]*less|less[^.]*reveal|for 0/i.test(z.c.text||'')&&/hidden|reveal/i.test(z.c.text||''));
+  if(AM.length)h+=`<div class="panel"><span class="eyebrow">Ocultos</span><h3>Emboscadas (AMBUSH)</h3>
+    <p class="small">El AMBUSH solo salta si la carta estaba oculta y la revelas pagando su coste. Escóndelas en R1-R2 por 1 de chakra (cuentan para tu chakra de la ronda siguiente) y revélalas cuando el rival ya no pueda responder.${DESC.length?' Para revelar más barato llevas: '+DESC.map(z=>E(nom(z.c))).join(', ')+'.':''}</p>
+    ${AM.map(z=>`<div class="wrow">${cth(k(z.c),'sm')}<div class="grow"><b>${z.q}× ${E(nom(z.c))}</b> <span class="tiny">revelar: ${z.c.chakra}</span><p class="m4-ef">${E(efecto(z.c,'AMBUSH'))}</p></div></div>`).join('')}</div>`;
+  /* sinergias: cartas cuyo texto nombra a un grupo, aldea, palabra clave o personaje que el mazo lleva */
+  const tok=new Set();L.forEach(z=>{[z.c.title,z.c.group,z.c.village,...(z.c.kw||[])].forEach(t=>{if(t&&t!=='Independent'&&t.length>2)tok.add(t)})});
+  const SY=[];L.forEach(z=>{const txt=String(z.c.text||'');if(!txt)return;let best=null;
+    tok.forEach(t=>{if(t===z.c.title||t==='Jutsu')return;if(!new RegExp('\\b'+reEsc(t)+'\\b').test(txt))return;
+      const so=L.filter(o=>o!==z&&tiene(o,t)),n=so.reduce((a,o)=>a+o.q,0);if(n&&(!best||n>best.n))best={t,n,so}});
+    if(best){const p=partes(z.c).find(x=>new RegExp('\\b'+reEsc(best.t)+'\\b').test(x.en));SY.push({z,...best,ef:p?(p.h?'<b>'+E(p.h.split(' ')[0])+'</b> ':'')+E(limpia(p.es)):''})}});
+  SY.sort((a,b)=>b.n-a.n);
+  if(SY.length)h+=`<div class="panel"><span class="eyebrow">Sinergias</span><h3>Qué carta potencia a cuál</h3>
+    <p class="small">Cartas cuyo efecto mira a algo que tu mazo lleva. Cuantas más compañeras, más fácil que el combo salga.</p>
+    ${SY.slice(0,10).map(s=>`<div class="wrow">${cth(k(s.z.c),'sm')}<div class="grow"><b>${E(nom(s.z.c))} + ${E(s.t)}</b> <span class="pill line">${s.n} carta${s.n>1?'s':''}</span><p class="m4-ef">${s.ef}</p>
+      <div class="strip" style="margin-top:4px">${s.so.slice(0,5).map(o=>cth(k(o.c),'sm')).join('')}</div></div></div>`).join('')}</div>`;
+  /* chakra, attachments y cierre */
+  const CK=chars.filter(z=>/chakra \+\d/i.test(z.c.text||''));
+  const AT=L.filter(z=>z.c.type==='Attachment');
+  const SC=L.filter(z=>efecto(z.c,'SCORE'));
+  if(CK.length||AT.length||SC.length){h+=`<div class="panel"><span class="eyebrow">Más piezas</span><h3>Chakra, objetos y cierre</h3>`;
+    if(CK.length)h+=`<h4>Dan chakra extra</h4><p class="small">CHAKRA +X se cobra al empezar cada ronda mientras estén visibles: juégalas en R1-R2 para que renten.</p>${CK.map(z=>`<div class="wrow">${cth(k(z.c),'sm')}<div class="grow"><b>${E(nom(z.c))}</b><p class="m4-ef">${E(z.c.es||z.c.text)}</p></div></div>`).join('')}`;
+    if(AT.length){const host=chars.slice().sort((a,b)=>(b.c.power||0)-(a.c.power||0))[0];
+      h+=`<h4>Objetos (attachments)</h4><p class="small">Cada personaje o misión lleva como mucho uno tuyo. Si el anfitrión sale de la mesa, el objeto se va al descarte: ponlo en uno que no vayan a derrotar${host?', por ejemplo el final de tu cadena o '+E(nom(host.c)):''}.</p>${AT.map(z=>`<div class="wrow">${cth(k(z.c),'sm')}<div class="grow"><b>${E(nom(z.c))}</b> <span class="tiny">coste ${z.c.chakra} · +${z.c.power||0} poder</span><p class="m4-ef">${E(z.c.es||z.c.text)}</p></div></div>`).join('')}`}
+    if(SC.length)h+=`<h4>Efectos SCORE</h4><p class="small">Se activan al ganar la misión donde están: colócalas en la misión que vas a ganar seguro, mejor en la B o la A.</p>${SC.map(z=>`<div class="wrow">${cth(k(z.c),'sm')}<div class="grow"><b>${E(nom(z.c))}</b><p class="m4-ef">${E(efecto(z.c,'SCORE'))}</p></div></div>`).join('')}`;
+    h+=`</div>`}
+  /* plan por rondas */
+  const bases=new Set(CH.map(P=>P[0][0].c)),tops=new Set(CH.map(P=>P[P.length-1][0].c)),mids=new Set(CH.flatMap(P=>P.slice(1,-1).map(g=>g[0].c)));
+  const rm=chars.filter(z=>RMV.test(z.c.text||''));
+  const pick=(arr,n)=>{const s=[],v=new Set();arr.forEach(z=>{const c=z.c||z;if(s.length<n&&!v.has(c.title)){v.add(c.title);s.push(c)}});return s};
+  const ord=(a,b)=>(a.c.chakra||0)-(b.c.chakra||0);
+  const r1=pick([...chars.filter(z=>CK.includes(z)&&z.c.chakra<=3),...chars.filter(z=>bases.has(z.c)&&z.c.chakra<=2),...chars.filter(z=>z.c.chakra<=2).sort(ord)],3);
+  const ocu=pick(AM.filter(z=>z.c.chakra>=3),1);
+  const r2=pick([...chars.filter(z=>mids.has(z.c)),...chars.filter(z=>z.c.chakra>=3&&z.c.chakra<=4&&!tops.has(z.c)).sort(ord)],3);
+  const r3=pick([...rm.filter(z=>z.c.chakra>=3),...AM,...chars.filter(z=>z.c.chakra===5)],3);
+  const r4=pick([...chars.filter(z=>tops.has(z.c)),...SC.filter(z=>z.c.type==='Character'),...chars.slice().sort((a,b)=>(b.c.power||0)-(a.c.power||0))],3);
+  const fila=(r,ch,txt,cs)=>`<div class="m4-ronda"><div class="row" style="justify-content:space-between"><b>R${r} · ${'DCBA'[r-1]}</b><span class="pill ch">${ch} chakra</span></div><p class="small" style="margin:4px 0 0">${txt}</p>${cs.length?`<div class="strip">${cs.map(c=>cth(k(c),'sm')).join('')}</div>`:''}</div>`;
+  h+=`<div class="panel"><span class="eyebrow">Estrategia</span><h3>Plan por rondas</h3><p class="small">Orientativo, sacado de las cartas del mazo. Ajusta según la mano y lo que haga el rival.</p>
+    ${fila(1,'5',`Ve ancho: 2 o 3 personajes baratos${r1.length?' ('+r1.map(c=>E(c.title)).join(', ')+')':''}${ocu.length?' y esconde '+E(ocu[0].title)+' para revelarla más tarde':' y esconde por 1 lo que sobre'}. Cada personaje en mesa es +1 de chakra en todas las rondas siguientes.`,r1.concat(ocu))}
+    ${fila(2,'7-8',`${CH.length?'Primer upgrade de tus cadenas y ':''}cartas de 3-4 de coste. No gastes aún las respuestas fuertes si el rival no ha enseñado nada.`,r2)}
+    ${fila(3,'9-10',`Ronda de golpes: ${rm.length?'quita piezas con '+pick(rm,2).map(c=>E(c.title)).join(' y ')+', ':''}${AM.length?'revela las emboscadas, ':''}y prepara el final de las cadenas. Pasa primero solo si vas por delante en la B.`,r3)}
+    ${fila(4,'11-13',`Cierra con tus cartas más fuertes en la misión A (+4)${tops.size?': la última versión de '+[...tops].map(c=>E(c.title)).join(', '):''}${SC.length?' y los efectos SCORE donde vayas a ganar':''}. Cuenta el Edge: si empatáis, gana quien lo tenga.`,r4)}</div>`;
+  if(opt.jugar){const bar=chars.filter(z=>z.c.chakra<=2).reduce((a,z)=>a+z.q,0);
+    h=`<div class="panel"><span class="eyebrow">Antes de empezar</span><h3>Mano y mulligan</h3>
+      <p class="small">Llevas ${bar} cartas de coste 2 o menos de ${N}.${CH.length?' Las bases de tus cadenas son '+CH.map(P=>E(nom(P[0][0].c))).join(', ')+'.':''}</p>
+      <div class="note tip" style="margin-top:6px"><b>Quédatela</b> si tienes dos cartas baratas para R1${CH.length?' o la base de una cadena':''} y alguna de 3-4 para R2.</div>
+      <div class="note warn" style="margin-top:8px"><b>Cámbiala</b> si todo cuesta 4 o más, o si solo tienes respuestas y ningún personaje que bajar en R1.</div></div>`+h}
+  return h}
+window.NM_COMBOS=combos;
+
+/* ---------------- colecciones de mazos ---------------- */
+function leeCol(){try{const o=JSON.parse(localStorage.getItem(KC)||'null');if(o&&Array.isArray(o.lista))return {v:1,lista:o.lista.filter(c=>c&&c.id).map(c=>({id:String(c.id),nombre:String(c.nombre||'Colección').slice(0,50),ids:Array.isArray(c.ids)?c.ids.map(String):[]}))}}catch(_){}return {v:1,lista:[]}}
+function guardaCol(C){try{localStorage.setItem(KC,JSON.stringify(C));return true}catch(_){toast('No se ha podido guardar la colección');return false}}
+function entrada(id){if(esMio(id)){const d=misDecks().find(x=>x.id===id.slice(4));return d?pseudo(d):null}return f0.call(DECKX,x=>x.id===id)||null}
+function fichaMazo(x,colId){let ks=[],n=0;try{ks=coverKeys(x);n=deckSize(x.deck)}catch(_){}
+  return `<div class="m4-dk"><button type="button" class="dcard${x.tipo==='mi'?' mine':''}" data-m4go="${E(x.id)}"><div class="fan">${fan(ks)}</div>
+    <div class="row" style="gap:6px"><span class="pill ${x.tipo==='mi'?'gold':'line'}">${E(TIPO[x.tipo]||'Mazo')}</span><span class="pill line">${n} cartas</span></div><h3>${E(x.nombre)}</h3></button>
+    ${colId?`<button type="button" class="m4-q" data-m4q="${E(colId)}|${E(x.id)}" aria-label="Quitar de la colección" title="Quitar de la colección">×</button>`:''}</div>`}
+function bloqueCol(){const C=leeCol();let f='',e='';try{f=G.f||'';e=G.e||''}catch(_){}if(f||e)return null;
+  const d=document.createElement('div');d.className='gl-g m4-cols';d.dataset.m4=JSON.stringify(C)+'|'+misDecks().map(x=>x.id+x.name).join(',');
+  d.innerHTML=`<div class="sec-h"><h3>Mis colecciones de mazos <span class="pill line">${C.lista.length}</span></h3><button type="button" class="btn sm" data-m4nueva="1">+ Nueva colección</button></div>
+    <p class="small" style="margin:0 0 10px">Agrupa los mazos que quieras tener a mano. Añádelos desde la guía de cualquier mazo o desde el Constructor con «Añadir a colección».</p>
+    ${C.lista.map(c=>{const L=c.ids.map(entrada).filter(Boolean);return `<div class="m4-col"><div class="m4-col-h"><h4>${E(c.nombre)} <span class="pill line">${L.length}</span></h4>
+      <button type="button" class="btn ghost sm" data-m4ren="${E(c.id)}">Renombrar</button><button type="button" class="btn ghost sm" data-m4del="${E(c.id)}">Borrar</button></div>
+      ${L.length?`<div class="grid g-auto">${L.map(x=>fichaMazo(x,c.id)).join('')}</div>`:'<p class="small muted m4-vacia">Vacía. Abre un mazo y pulsa «Añadir a colección».</p>'}</div>`}).join('')}`;
+  return d}
+let pintandoCol=false;
+function ponCol(){const C=$m('g-cards');if(!C||pintandoCol)return;pintandoCol=true;
+  try{const old=C.querySelector(':scope>.m4-cols'),nuevo=bloqueCol();
+    if(!nuevo){if(old)old.remove();return}
+    if(old&&old.dataset.m4===nuevo.dataset.m4){if(C.firstElementChild!==old)C.insertBefore(old,C.firstChild);return}
+    if(old){if(old.classList.contains('ord-open'))nuevo.dataset.abrir='1';old.remove()}C.insertBefore(nuevo,C.firstChild)}
+  finally{pintandoCol=false}}
+function retocaMios(){const g=document.querySelector('#g-cards>.gl-mios');if(!g||g.dataset.m4)return;g.dataset.m4='1';
+  const p=g.querySelector(':scope>p.small');if(p)p.textContent='Los que tienes guardados en el Constructor. Toca uno para ver su guía, combos y upgrades.';
+  g.querySelectorAll('.dc-ir span:first-child').forEach(s=>{s.textContent='Ver guía y combos'})}
+function refresca(){retocaMios();ponCol()}
+function hojaCol(id){const C=leeCol(),x=entrada(id);if(!x){toast('No encuentro ese mazo');return}
+  openSheet('Añadir a una colección',`<div class="m4-sh stack"><p class="small" style="margin:0">«${E(x.nombre)}». Toca una colección para meterlo o sacarlo.</p>
+    ${C.lista.map(c=>{const on=c.ids.indexOf(id)>=0;return `<button type="button" class="m4-it${on?' on':''}" data-m4t="${E(c.id)}|${E(id)}" aria-pressed="${on}"><b>${E(c.nombre)}</b><span class="small">${c.ids.length} mazo${c.ids.length===1?'':'s'}</span><span>${on?'✓':'+'}</span></button>`}).join('')||'<p class="small muted">Todavía no tienes colecciones. Crea la primera:</p>'}
+    <div class="m4-nueva"><input id="m4-nom" maxlength="50" placeholder="Nombre de la colección nueva" aria-label="Nombre de la colección nueva"><button type="button" class="btn sm" data-m4crea="${E(id)}">Crear y añadir</button></div></div>`)}
+function pideNombre(tit,val,ok){openSheet(tit,`<div class="m4-sh stack"><div class="m4-nueva"><input id="m4-nom" maxlength="50" value="${E(val||'')}" placeholder="Nombre" aria-label="Nombre"><button type="button" class="btn sm" id="m4-ok">Guardar</button></div></div>`);
+  const i=$m('m4-nom'),b=$m('m4-ok');setTimeout(()=>{try{i.focus();i.select()}catch(_){}},60);
+  const fin=()=>{const v=String(i.value||'').trim();if(!v){toast('Escribe un nombre');return}closeSheet();ok(v)};b.onclick=fin;i.onkeydown=e=>{if(e.key==='Enter')fin()}}
+
+/* ---------------- guía: pestaña de combos, mis mazos y botón de colección ---------------- */
+const og=openGuide;
+openGuide=function(id){const r=og.apply(this,arguments);try{postGuia(id)}catch(e){console.warn('mazos4',e)}return r};
+function postGuia(id){const D=$m('g-deck'),x=DECKX.find(d=>d.id===id);if(!D||!x)return;const mio=esMio(id),seg=$m('gd-seg');
+  if(seg&&!seg.querySelector('[data-gt="combos"]')){const b=document.createElement('button');b.type='button';b.dataset.gt='combos';b.textContent='Combos y upgrades';if(G.tab==='combos')b.classList.add('on');
+    const j=seg.querySelector('[data-gt="jugar"]');if(j)j.after(b);else seg.insertBefore(b,seg.firstChild)}
+  if(mio&&seg){seg.querySelectorAll('[data-gt="cartas"],[data-gt="rivales"]').forEach(b=>b.remove());const j=seg.querySelector('[data-gt="jugar"]');if(j)j.textContent='Cómo se juega'}
+  const ld=D.querySelector('[data-load]');
+  if(ld){if(mio)ld.lastChild.textContent=' Editar en el constructor';
+    if(!D.querySelector('[data-m4col]')){const b=document.createElement('button');b.type='button';b.className='btn sec sm';b.dataset.m4col=id;b.textContent='+ Añadir a colección';ld.parentNode.appendChild(b)}}}
+const rt=renderGuideTab;
+renderGuideTab=function(){const x=DECKX.find(d=>d.id===G.id),B=$m('gd-body');
+  const auto=x&&B&&(G.tab==='combos'||(G.tab==='jugar'&&!GUIDES[G.id]&&!(x.reg&&window.regGuide)));
+  if(!auto)return rt.apply(this,arguments);
+  B.innerHTML=combos(x.deck,{jugar:G.tab==='jugar'});try{linkCards(B)}catch(_){}try{growBars(B)}catch(_){}};
+
+/* ---------------- constructor: añadir el mazo abierto a una colección ---------------- */
+const rd=renderDeck;
+renderDeck=function(){const r=rd.apply(this,arguments);try{const A=$m('deck-actions');if(A&&cur&&!A.querySelector('[data-m4col]')){const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.m4col='mio-'+cur;b.textContent='+ Añadir a colección';A.appendChild(b)}
+  else if(A){const b=A.querySelector('[data-m4col]');if(b)b.dataset.m4col='mio-'+cur}}catch(_){}return r};
+
+/* ---------------- clics: en captura en window, antes que los de la app ---------------- */
+const para=e=>{e.stopImmediatePropagation();e.preventDefault()};
+window.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;let el;
+  /* tocar una carta dentro de una ficha de mazo: abre la carta */
+  if((el=t.closest('[data-k]'))&&el.closest('#g-cards .dcard')){para(e);openCard(el.dataset.k);return}
+  if(el=t.closest('#g-cards .dc-mio')){para(e);const to=destinoMio(el.dataset.mio);if(to)go('guia-'+to);return}
+  if((el=t.closest('[data-load]'))&&esMio(el.dataset.load)){para(e);cur=el.dataset.load.slice(4);go('taller');return}
+  if(el=t.closest('[data-m4go]')){para(e);go('guia-'+el.dataset.m4go);return}
+  if(el=t.closest('[data-m4col]')){para(e);hojaCol(el.dataset.m4col);return}
+  if(el=t.closest('[data-m4t]')){para(e);const [c,id]=el.dataset.m4t.split('|');const C=leeCol(),o=C.lista.find(x=>x.id===c);if(!o)return;
+    const i=o.ids.indexOf(id);if(i>=0)o.ids.splice(i,1);else o.ids.push(id);if(guardaCol(C)){toast(i>=0?'Quitado de «'+o.nombre+'»':'Añadido a «'+o.nombre+'»');hojaCol(id);refresca()}return}
+  if(el=t.closest('[data-m4crea]')){para(e);const id=el.dataset.m4crea,v=String(($m('m4-nom')||{}).value||'').trim();if(!v){toast('Escribe un nombre para la colección');return}
+    const C=leeCol();C.lista.push({id:nid(),nombre:v.slice(0,50),ids:[id]});if(guardaCol(C)){toast('Colección «'+v+'» creada');closeSheet();refresca()}return}
+  if(el=t.closest('[data-m4nueva]')){para(e);pideNombre('Nueva colección de mazos','',v=>{const C=leeCol();C.lista.push({id:nid(),nombre:v.slice(0,50),ids:[]});if(guardaCol(C)){toast('Colección creada');refresca()}});return}
+  if(el=t.closest('[data-m4ren]')){para(e);const C=leeCol(),o=C.lista.find(x=>x.id===el.dataset.m4ren);if(!o)return;pideNombre('Renombrar colección',o.nombre,v=>{o.nombre=v.slice(0,50);guardaCol(C);refresca()});return}
+  if(el=t.closest('[data-m4del]')){para(e);const C=leeCol(),o=C.lista.find(x=>x.id===el.dataset.m4del);if(!o)return;
+    if(el.dataset.ok!=='1'){el.dataset.ok='1';el.textContent='Toca otra vez para borrar';setTimeout(()=>{if(el.isConnected){el.dataset.ok='';el.textContent='Borrar'}},3000);return}
+    C.lista=C.lista.filter(x=>x!==o);if(guardaCol(C)){toast('Colección borrada (los mazos siguen donde estaban)');refresca()}return}
+  if(el=t.closest('[data-m4q]')){para(e);const [c,id]=el.dataset.m4q.split('|');const C=leeCol(),o=C.lista.find(x=>x.id===c);if(!o)return;o.ids=o.ids.filter(x=>x!==id);if(guardaCol(C))refresca();return}
+},true);
+
+/* ---------------- enganche: la lista de Mazos se repinta a menudo ---------------- */
+function engancha(){const C=$m('g-cards');if(!C||C._m4)return;C._m4=1;if('MutationObserver' in window)new MutationObserver(()=>{if(!pintandoCol)setTimeout(refresca,0)}).observe(C,{childList:true});refresca()}
+engancha();
+const g0=window.go;if(typeof g0==='function'){const g=function(){const r=g0.apply(this,arguments);setTimeout(()=>{engancha();refresca()},120);return r};try{go=g}catch(_){window.go=g}}
+window.addEventListener('storage',e=>{if(e.key===KC)refresca()});
+})();</script><!--MAZOS4:FIN--></body></html>
