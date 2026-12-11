@@ -4098,6 +4098,9 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 .va-slot .va-eds{display:flex;flex-direction:column;gap:4px}
 @media (min-width:760px){.va-flip.prev{left:-24px}.va-flip.next{right:-24px}}
 @media (prefers-reduced-motion:reduce){.va-pk.foil.on .va-pki::after{animation:none}}
+
+.va-vers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+.va-vers .chip{padding:3px 9px}
 </style>
 <script id="va-motor">
 /* ===== Reconocimiento visual de cartas (Valoraciones) =====
@@ -4491,9 +4494,18 @@ function ultimaVenta(r){if(!r||!r.S||!r.S.length)return null;for(let i=r.S.lengt
 /* gradeadas: la última venta de cada nota (PSA 10, BGS 9.5…) */
 function gradeadas(r){if(!r||!r.S)return [];const m=new Map();r.S.forEach(s=>{if(isGraded(s[2]))m.set(String(s[2]).trim(),s)});return [...m.values()].sort((a,b)=>b[0]-a[0])}
 /* item nuevo desde una imagen reconocida (directo, vídeo) con su impresión más vendida */
-function itemDe(e,via,r){r=r||todas(e)[0]||null;
+/* VARIANTES: Normal / Full Art / Foil */
+const VSUF=[['','Normal'],['-FA','Full Art'],['-H','Foil']];
+const baseNo=no=>String(no||'').replace(/-(FA|H)$/,'');
+/* versiones Normal / Full Art / Foil de la misma impresión (mismo set y edición) */
+function versiones(r){if(!r)return [];const b=baseNo(r.no);
+  return VSUF.map(([s,t])=>{const x=NC.find(c=>c.s===r.s&&c.no===b+s);return x?{r:x,t}:null}).filter(Boolean)}
+const normalDe=r=>{const v=versiones(r);return v.length>1&&v[0].t==='Normal'?v[0].r:r};
+function chipsVer(x){const r=x.n!=null?NCMAP.get(x.n):null,v=versiones(r);if(v.length<2||x.fuente==='manual')return '';
+  return `<div class="va-vers" role="group" aria-label="Versión">${v.map(o=>`<button type="button" class="chip${o.r.n===x.n?' on':''}" aria-pressed="${o.r.n===x.n}" data-vx="iver" data-vi="${E(x.id)}|${o.r.n}">${o.t} <span class="tiny">${o.r.p!=null?eur(o.r.p):'–'}</span></button>`).join('')}</div>`}
+function itemDe(e,via,r){r=r||normalDe(todas(e)[0])||null;
   return limpiaItem({id:nid(),n:r?r.n:null,im:e.im,nm:r?r.nm:e.title,sub:r?(r.sub||''):e.ver,imp:r?impTxt(r):(e.code||e.im),q:1,precio:r&&r.p!=null?r.p:null,
-    fuente:'mercado',t:r?(r.p!=null?r.t+' · '+FUENTE_NCC:'sin ventas registradas'):'sin impresión en la base de mercado',fecha:hoyISO(),via,rev:dudosa(e,r)})}
+    fuente:'mercado',t:r?(r.p!=null?r.t+' · '+FUENTE_NCC:'sin ventas registradas'):'sin impresión en la base de mercado',fecha:hoyISO(),via,rev:dudosa(e,r)||versiones(r).length>1})}
 function ponImpresion(x,r){x.n=r.n;x.nm=r.nm;x.sub=r.sub||'';x.imp=impTxt(r);x.rev=undefined;
   if(x.fuente!=='manual'){x.precio=r.p!=null?r.p:null;x.t=r.p!=null?r.t+' · '+FUENTE_NCC:'sin ventas registradas'}}
 
@@ -4773,7 +4785,7 @@ async function nuevoVideo(file){
       const r=await analizar(cx.getImageData(0,0,Z.ow,Z.oh),Z.rect),e=seg.paso(r.top);
       if(e.estado==='nueva')VID.lista.push({id:nid(),i:e.i,t:Math.max(0,t-PASO),n:null});
       VID.prog=t/dur;const b=$v('va-vprog');if(b){b.style.width=Math.round(VID.prog*100)+'%';$v('va-vcnt').textContent=VID.lista.length+(VID.lista.length===1?' carta':' cartas')}}
-    VID.lista.forEach(x=>{const ent=indice()[x.i],r=ent?todas(ent)[0]:null;x.n=r?r.n:null});
+    VID.lista.forEach(x=>{const ent=indice()[x.i],r=ent?normalDe(todas(ent)[0]):null;x.n=r?r.n:null});
     SC.fase=VID.cancel?'inicio':'videores'}
   catch(e){SC.fase='inicio';SC.msg='No se ha podido leer el vídeo'+(e&&e.message==='formato'?' (formato no admitido por este navegador)':'')+'. Prueba a grabarlo de nuevo con la cámara del móvil.'}
   finally{URL.revokeObjectURL(url);VID.on=false}
@@ -4828,7 +4840,7 @@ async function reconocer(rect){
   SC.fase='resultados';render()}
 function irEscaner(){const el=$v('va-scan');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 function abrirArchivo(id){const i=$v(id);if(i){i.value='';i.click()}}
-function elegir(e,auto){const {prim,otras}=impresiones(e);const r=prim[0]||otras[0]||null;
+function elegir(e,auto){const {prim,otras}=impresiones(e);const r=normalDe(prim[0]||otras[0])||null;
   SC.sel={e,r,q:1,estado:'',nota:'',manual:'',usarManual:!r||r.p==null,auto:!!auto};SC.fase='confirmar';render();irEscaner()}
 function anadir(){const s=SC.sel;if(!s)return;
   const r=s.r,man=s.usarManual||!r||r.p==null;let precio=null,t='';
@@ -4939,7 +4951,7 @@ function fila(x,opt){const pin=[x.fuente==='manual'?'<span class="pill warn">man
     if(ops.length>1&&x.fuente!=='manual')sel=`<select class="va-sel" data-isel="${E(x.id)}" aria-label="Impresión">${ops.map(o=>`<option value="${o.n}"${o.n===x.n?' selected':''}>${E(impTxt(o))}${o.p!=null?' · '+eur(o.p):' · sin ventas'}</option>`).join('')}</select>`}
   const sinP=opt.cambiar&&x.precio==null?`<label class="va-pm"><span class="tiny">Sin ventas: precio a mano</span><input type="text" inputmode="decimal" data-pm="${E(x.id)}" placeholder="€ por carta"></label>`:'';
   return `<div class="va-row${opt.mas?' va-rowc':''}">${th(x.im,'sm')}<div class="grow va-rt"><b>${E(x.nm)}</b>${x.sub?`<span class="small"> · ${E(x.sub)}</span>`:''}
-      ${sel||`<div class="tiny muted">${E(x.imp)}</div>`}${pin?`<div class="row" style="gap:4px;margin-top:2px">${pin}</div>`:''}${x.nota?`<div class="tiny">${E(x.nota)}</div>`:''}
+      ${sel||`<div class="tiny muted">${E(x.imp)}</div>`}${opt.cambiar?chipsVer(x):''}${pin?`<div class="row" style="gap:4px;margin-top:2px">${pin}</div>`:''}${x.nota?`<div class="tiny">${E(x.nota)}</div>`:''}
       ${opt.precios||`<div class="small">${x.q}× ${x.precio!=null?eur(x.precio):'sin precio'} = <b>${eur(x.precio!=null?x.precio*x.q:null)}</b></div>`}${sinP}</div>${ctl}</div>`}
 function cesta(S){const a=S.abierta;if(!a.items.length)return '';
   const c=S.car,tot=sumItems(a.items),n=cuenta(a.items),sin=a.items.filter(x=>x.precio==null).reduce((s,x)=>s+x.q,0),rev=a.items.filter(x=>x.rev).length;
@@ -5292,7 +5304,7 @@ function accion(a,v){
     case 'recorte':SC.recorte=!SC.recorte;if(SC.recorte&&!SC.rect)SC.rect=rectInicial();render();break;
     case 'buscarrect':if(SC.rect){const r=SC.rect;reconocer({...r});SC.recorte=false}break;
     case 'elegir':{const e=indice()[+v];if(!e)break;
-      if(SC.fase==='videores'&&VID.corrige!=null){const x=VID.lista[VID.corrige];if(x){x.i=e.i;const r=todas(e)[0];x.n=r?r.n:null}VID.corrige=null;SC.q='';render();break}
+      if(SC.fase==='videores'&&VID.corrige!=null){const x=VID.lista[VID.corrige];if(x){x.i=e.i;const r=normalDe(todas(e)[0]);x.n=r?r.n:null}VID.corrige=null;SC.q='';render();break}
       elegir(e);break}
     case 'imp':{const r=NCMAP.get(+v);if(r&&SC.sel){SC.sel.r=r;SC.sel.usarManual=r.p==null;render()}break}
     case 'q-':if(SC.sel&&SC.sel.q>1){SC.sel.q--;render()}break;
@@ -5320,6 +5332,7 @@ function accion(a,v){
     case 'fgr':FIL.gr=v;render();break;
     case 'fver':FIL.ver=v;render();break;
     case 'fvista':FIL.vista=v;render();break;
+    case 'iver':{const [id,n]=v.split('|'),a=est().abierta,x=a.items.find(y=>y.id===id),r=NCMAP.get(Number(n));if(x&&r){ponImpresion(x,r);guardaAbierta(a);render()}break}
     case 'fmt':{const F=fmt();F.f=v==='album'?'album':'lista';guardaFmt(F);render();break}
     case 'aord':{const F=fmt();F.ord=v==='rar'?'rar':'num';guardaFmt(F);FIL.pag=0;render();break}
     case 'ahue':{const F=fmt(),k=est().car.tipo==='col'?'col':'car';F.hue[k]=!F.hue[k];guardaFmt(F);FIL.pag=0;render();break}
