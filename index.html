@@ -1806,7 +1806,7 @@ let COACH={"usuario":"","generado":"","partidas":[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const ICON={home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M9 8h6M9 12h6',decks:'M12 2 3 7l9 5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5',build:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',cards:'M8 3h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 7v13a1 1 0 0 0 1 1h9',chart:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7',score:'M3 5h18v14H3zM12 5v14M7 10v4M17 10v4',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.9-3.9',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',auto:'M3 5h12v9H3zM6 18h6M9 14v4M17 9h4v10h-4z',x:'M6 6l12 12M18 6 6 18',back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',shuffle:'M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3',copy:'M9 9h11v11H9zM5 15V4h11',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',filter:'M4 5h16l-6 8v6l-4-2v-4z',star:'M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',bolt:'M13 2 5 13h6l-1 9 8-11h-6z',cup:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8',gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-3-5 0s4 0 5 0zM12 7c1-3 5-3 5 0s-4 0-5 0z',target:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 11.5v1',review:'M5 4h14v16H5zM8 9l2 2 4-4M8 15h8',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 7h6v10H9z',rotate:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',check:'M4 12.5l5 5L20 6.5'};
+const ICON={home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M9 8h6M9 12h6',decks:'M12 2 3 7l9 5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5',build:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',cards:'M8 3h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 7v13a1 1 0 0 0 1 1h9',chart:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7',score:'M3 5h18v14H3zM12 5v14M7 10v4M17 10v4',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.9-3.9',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',tablet:'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',auto:'M3 5h12v9H3zM6 18h6M9 14v4M17 9h4v10h-4z',x:'M6 6l12 12M18 6 6 18',back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',shuffle:'M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3',copy:'M9 9h11v11H9zM5 15V4h11',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',filter:'M4 5h16l-6 8v6l-4-2v-4z',star:'M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',bolt:'M13 2 5 13h6l-1 9 8-11h-6z',cup:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8',gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-3-5 0s4 0 5 0zM12 7c1-3 5-3 5 0s-4 0-5 0z',target:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 11.5v1',review:'M5 4h14v16H5zM8 9l2 2 4-4M8 15h8',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 7h6v10H9z',rotate:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',check:'M4 12.5l5 5L20 6.5'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]||''}"/></svg>`;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
 const eur=v=>{if(v===null||v===undefined||v==='')return '–';const n=Number(v);return isNaN(n)?esc(v):n.toLocaleString('es-ES',{minimumFractionDigits:n>=1000?0:2,maximumFractionDigits:n>=1000?0:2})+' €'};
@@ -2553,9 +2553,13 @@ function go(route,silent){route=OLD[route]||route;let v=route,gid=null;if(route.
   if(v==='taller')renderDeck();if(v==='partida')renderPartida();if(v==='mercado'&&!$('m-sellado').hidden)renderSealed();
   if(!silent){try{history.replaceState(null,'','#'+route)}catch(e){}window.scrollTo({top:0})}}
 const LAY={pref:LS.get('nm_layout','auto')};
-function applyLayout(){const w=window.innerWidth,m=LAY.pref==='auto'?(w>=900?'pc':'m'):LAY.pref,R=document.documentElement;R.dataset.layout=m;if(m==='m'&&w>=700)R.dataset.wide='1';else delete R.dataset.wide;if(m==='pc'&&w<900)R.dataset.narrow='1';else delete R.dataset.narrow;
-  $('btn-layout').innerHTML=ic(LAY.pref==='auto'?'auto':LAY.pref==='m'?'phone':'monitor')}
-function cycleLayout(){LAY.pref=LAY.pref==='auto'?'m':LAY.pref==='m'?'pc':'auto';LS.set('nm_layout',LAY.pref);applyLayout();toast('Formato: '+({auto:'automático (según la pantalla)',m:'móvil',pc:'PC'})[LAY.pref])}
+/* LAYOUT3: móvil / tablet / PC */
+function applyLayout(){const w=window.innerWidth,p=LAY.pref,R=document.documentElement,
+    m=p==='auto'?(w>=700?'pc':'m'):(p==='tab'?'pc':p),tab=p==='tab'||(p==='auto'&&w>=700&&w<1100);
+  R.dataset.layout=m;if(m==='pc'&&tab)R.dataset.tab='1';else delete R.dataset.tab;
+  if(m==='m'&&w>=700)R.dataset.wide='1';else delete R.dataset.wide;if(m==='pc'&&w<900)R.dataset.narrow='1';else delete R.dataset.narrow;
+  $('btn-layout').innerHTML=ic(p==='auto'?'auto':p==='m'?'phone':p==='tab'?'tablet':'monitor')}
+function cycleLayout(){const O=['auto','m','tab','pc'];LAY.pref=O[(O.indexOf(LAY.pref)+1)%O.length];LS.set('nm_layout',LAY.pref);applyLayout();toast('Formato: '+({auto:'automático (según la pantalla)',m:'móvil',tab:'tablet (iPad)',pc:'ordenador'})[LAY.pref])}
 function segBind(id,prefix,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$(id).querySelectorAll('button').forEach(x=>{const el=$(prefix+x.dataset.s);if(el)el.hidden=x!==b});if(cb)cb(b.dataset.s)})}
 const IDEAS=[['El chakra sobrante se pierde','Planifica gastar justo 5 + personajes en mesa + CHAKRA +X. Tirar 1 por ronda son 4 por partida.'],['Cada personaje es +1 chakra','Un oculto de 1 chakra en R1 se paga solo en R2 y da beneficio en R3 y R4.'],['Todas las misiones puntúan cada ronda','La D se evalúa 4 veces y la A solo 1. Dominar la D pronto vale tanto como ganar la A.'],['El Edge gana los empates','Se consigue pasando primero. Pasar es una jugada, no una rendición.'],['Un nombre por misión y bando','El segundo personaje del mismo nombre va a otra misión o es un UPGRADE.'],['UPGRADE paga solo la diferencia','Y conserva las fichas de poder. Una cadena 2 → 4 → 7 cuesta 2 + 2 + 3.'],['Oculto: 0 de poder, pero cuenta','Da ingresos, lleva fichas, es objetivo de efectos y amenaza con AMBUSH.'],['Revelar cuesta el coste impreso','Antes de pasar, cuenta cuántas revelaciones puede pagar todavía el rival.'],['Los SCORE van de la D a la A','El orden importa: puedes derrotar o esconder antes de que se evalúe la siguiente.'],['Verás casi todo tu mazo','5 iniciales + 2 por ronda son 13 de 30. Cada carta mala aparece en el 43% de las partidas.']];
 function init(){
@@ -4101,6 +4105,27 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 
 .va-vers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
 .va-vers .chip{padding:3px 9px}
+
+.va-pk.hole{border-style:solid;border-color:rgba(255,255,255,.14);background:rgba(0,0,0,.25)}
+.va-pk.hole .va-pki{filter:grayscale(1) contrast(.95) brightness(.82);opacity:.62}
+.va-pk.hole .va-pkm{display:none}
+.va-pk.hole .va-pkf{left:auto;right:5px;bottom:5px;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.7);color:rgba(255,255,255,.85);width:auto}
+.va-pk.n0 .va-pki{box-shadow:inset 0 0 0 3px #15171c,inset 0 0 0 4px rgba(255,255,255,.35)}
+
+.va-alb-stage.dos{max-width:min(1240px,calc((100vh - 200px) * 1.46))}
+.va-alb-pg.dos{display:grid;grid-template-columns:1fr 1fr;padding:0;background:none;border:0;box-shadow:0 14px 34px rgba(0,0,0,.4);border-radius:8px}
+.va-alb-pg.dos::before{display:none}
+.va-alb-pg.va-half{min-width:0;box-shadow:none}
+.va-alb-pg.va-half.l{border-radius:14px 4px 4px 14px;padding:14px 30px 24px 12px;box-shadow:inset -12px 0 18px -10px rgba(0,0,0,.75)}
+.va-alb-pg.va-half.l::before{left:auto;right:9px}
+.va-alb-pg.va-half.l .va-pgtit{left:12px}.va-alb-pg.va-half.l .va-pgnum{right:30px}
+.va-alb-pg.va-half.r{border-radius:4px 14px 14px 4px}
+.va-alb-pg.va-leaf.va-half.r{left:50%;right:0}
+.va-alb-pg.va-leaf.va-half.l{left:0;right:50%;transform-origin:right center}
+.va-alb-pg.va-leaf.prevd{animation:vaFlipD .72s cubic-bezier(.5,.05,.3,1) forwards}
+@keyframes vaFlipD{0%{transform:rotateY(0);filter:brightness(1)}100%{transform:rotateY(180deg);filter:brightness(.45)}}
+.va-alb-stage.dos~.va-albnav{max-width:760px}
+html[data-tab="1"] .va-alb-stage:not(.dos){max-width:min(760px,calc((100vh - 200px) * .74))}
 </style>
 <script id="va-motor">
 /* ===== Reconocimiento visual de cartas (Valoraciones) =====
@@ -5060,15 +5085,29 @@ function resumenL(p,L){const dist=p.G.length,rep=p.G.reduce((a,g)=>a+Math.max(0,
   return `<div class="va-lsum"><span><b>${p.q}</b> ${p.q===1?'carta':'cartas'}</span><span><b>${dist}</b> ${dist===1?'impresión':'impresiones'} distintas</span><span><b>${rep}</b> ${rep===1?'repetida':'repetidas'}</span>${te!=null?`<span>faltan <b>${L.length-te}</b> de ${L.length}</span>`:''}</div>`}
 /* ---------- álbum ---------- */
 let ALB=null;
+/* ALBUM2: filas por número */
+const colDe=no=>{const v=varDe(no);return v===3?1:v===4?2:v<3?v:-1};
+function filasNum(L,hue,p){const out=[],por=new Map();
+  L.forEach(h=>{const b=baseN(h.no);if(!por.has(b))por.set(b,[]);por.get(b).push(h)});
+  [...por.keys()].sort((a,b)=>a-b).forEach(b=>{const hs=por.get(b).sort(ordNum);
+    if(!hue&&!hs.some(h=>p.tengo.has(h.k)))return;
+    let fila=[null,null,null];const cierra=()=>{fila.forEach(o=>out.push(o||{vac:true}));fila=[null,null,null]};
+    hs.forEach(h=>{const o={h,q:p.tengo.get(h.k)||0,val:p.val.get(h.k)||0};let c=colDe(h.no);
+      if(c<0||fila[c])c=fila.indexOf(null);if(c<0){cierra();c=Math.max(0,colDe(h.no))}fila[c]=o});
+    cierra()});
+  return out}
 function albSlots(s,p,col){const F=fmt(),hue=col?F.hue.col:F.hue.car;let L=s?catalogo().lista[s].slice():[];
-  if(!hue)L=L.filter(h=>p.tengo.has(h.k));
-  L.sort(F.ord==='rar'?ordRar:ordNum);
-  const out=L.map(h=>({h,q:p.tengo.get(h.k)||0,val:p.val.get(h.k)||0}));
+  let out;
+  if(F.ord==='num'){L.sort(ordNum);const num=L.filter(h=>seccDe(h)===0),rest=L.filter(h=>seccDe(h)!==0&&(hue||p.tengo.has(h.k)));
+    out=filasNum(num,hue,p);while(out.length%9)out.push({vac:true});
+    rest.forEach(h=>out.push({h,q:p.tengo.get(h.k)||0,val:p.val.get(h.k)||0}))}
+  else{if(!hue)L=L.filter(h=>p.tengo.has(h.k));L.sort(ordRar);out=L.map(h=>({h,q:p.tengo.get(h.k)||0,val:p.val.get(h.k)||0}))}
   p.G.filter(g=>!g.hueco).forEach(g=>out.push({x:g.x,q:g.q,val:g.hoy}));
   return out}
 function bolsillo(o,i){
+  if(o.vac)return '<span class="va-pk vac" aria-hidden="true"></span>';
   if(o.h){const h=o.h,vi=varDe(h.no),own=o.q>0,nm=h.nm+(h.sub?' · '+h.sub:'');
-    return `<button type="button" class="va-pk ${own?'on':'hole'}${vi===2?' foil':''}" data-vx="aslot" data-vi="${i}" aria-label="${E(etqNo(h)+' '+nm+' · '+varTxt(h.no)+(own?' · la tienes'+(o.q>1?' ('+o.q+')':''):' · te falta'))}">
+    return `<button type="button" class="va-pk ${own?'on':'hole'}${vi===2?' foil':''}${vi===0?' n0':''}" data-vx="aslot" data-vi="${i}" aria-label="${E(etqNo(h)+' '+nm+' · '+varTxt(h.no)+(own?' · la tienes'+(o.q>1?' ('+o.q+')':''):' · te falta'))}">
       <span class="va-pki"${h.im?` style="background-image:url(img/${E(h.im)}.webp)"`:''}></span>${vi?`<span class="va-pkv v${vi}">${E(varTxt(h.no))}</span>`:''}${own&&o.q>1?`<span class="va-pkq">×${o.q}</span>`:''}
       ${own?'':`<span class="va-pkm">${E(h.nm)}</span><span class="va-pkf">${h.desde!=null?'desde '+eur(h.desde):'Falta'}</span>`}<span class="va-pkn">${E(etqNo(h))}</span></button>`}
   const x=o.x;return `<button type="button" class="va-pk on" data-vx="aslot" data-vi="${i}" aria-label="${E(x.nm)}"><span class="va-pki"${x.im?` style="background-image:url(img/${E(x.im)}.webp)"`:''}></span>${o.q>1?`<span class="va-pkq">×${o.q}</span>`:''}<span class="va-pkn">${E(x.nm)}</span></button>`}
@@ -5078,28 +5117,40 @@ function titPag(sl){const F=fmt(),hs=sl.filter(o=>o.h).map(o=>o.h);if(!hs.length
 function pagina(i){const sl=ALB.S.slice(i*9,i*9+9);let h=sl.map((o,j)=>bolsillo(o,i*9+j)).join('');for(let k=sl.length;k<9;k++)h+='<span class="va-pk vac" aria-hidden="true"></span>';
   return `<div class="va-pkg">${h}</div><span class="va-pgtit">${E(titPag(sl))}</span><span class="va-pgnum">${i+1}</span>`}
 function album(s,p,col){const F=fmt(),hue=col?F.hue.col:F.hue.car,S=albSlots(s,p,col),tot=Math.max(1,Math.ceil(S.length/9));
-  FIL.pag=Math.min(Math.max(0,FIL.pag||0),tot-1);ALB={S,tot,t:null,fin:null};
+  const dos=albDos();FIL.pag=Math.min(Math.max(0,FIL.pag||0),tot-1);if(dos)FIL.pag-=FIL.pag%2;ALB={S,tot,t:null,fin:null,dos};
   const ctl=`<div class="va-albctl"><div class="seg" role="radiogroup" aria-label="Orden del álbum">${[['num','Por número'],['rar','Por rareza']].map(([k,x])=>`<button type="button" role="radio" aria-checked="${F.ord===k}" class="${F.ord===k?'on':''}" data-vx="aord" data-vi="${k}">${x}</button>`).join('')}</div>
     ${s?`<button type="button" class="chip${hue?' on':''}" aria-pressed="${hue}" data-vx="ahue">Huecos de las que faltan</button>`:''}</div>`;
   if(!S.length)return `<div class="va-alb">${ctl}<p class="small muted" style="margin:0">Aún no tienes ninguna de este set aquí. Activa «Huecos de las que faltan» para ver el álbum entero.</p></div>`;
   return `<div class="va-alb">${ctl}
-    <p class="tiny muted" style="margin:0">${F.ord==='rar'?'Ordenado por rareza y, dentro de cada una, por número.':'Cada número con sus variantes seguidas: normal, Full Art y Foil. Al final, misiones, legendarias y promos.'} Toca un bolsillo para ver la carta.</p>
-    <div class="va-alb-stage" id="va-alb-st"><button type="button" class="va-flip prev" data-vx="apag" data-vi="-1" aria-label="Página anterior"${FIL.pag?'':' disabled'}>‹</button>
-      <div class="va-alb-pg" id="va-alb-pg">${pagina(FIL.pag)}</div>
-      <button type="button" class="va-flip next" data-vx="apag" data-vi="1" aria-label="Página siguiente"${FIL.pag<tot-1?'':' disabled'}>›</button></div>
-    <div class="va-albnav"><span class="small" id="va-alb-n" aria-live="polite">Página ${FIL.pag+1} de ${tot}</span>${tot>1?`<input type="range" id="va-alb-r" min="1" max="${tot}" value="${FIL.pag+1}" aria-label="Ir a la página">`:''}</div></div>`}
+    <p class="tiny muted" style="margin:0">${F.ord==='rar'?'Ordenado por rareza y, dentro de cada una, por número.':'Una fila por carta: Normal · Full Art · Foil (las Rare, Normal · Art). Las que faltan, en blanco y negro. Al final, misiones, legendarias y promos.'} Toca un bolsillo para ver la carta.</p>
+    <div class="va-alb-stage${dos?' dos':''}" id="va-alb-st"><button type="button" class="va-flip prev" data-vx="apag" data-vi="-1" aria-label="Página anterior"${FIL.pag?'':' disabled'}>‹</button>
+      <div class="va-alb-pg${dos?' dos':''}" id="va-alb-pg">${vista(FIL.pag)}</div>
+      <button type="button" class="va-flip next" data-vx="apag" data-vi="1" aria-label="Página siguiente"${FIL.pag+(dos?2:1)<=tot-1?'':' disabled'}>›</button></div>
+    <div class="va-albnav"><span class="small" id="va-alb-n" aria-live="polite">${pagTxt()}</span>${tot>1?`<input type="range" id="va-alb-r" min="1" max="${tot}" value="${FIL.pag+1}" aria-label="Ir a la página">`:''}</div></div>`}
 function navAlb(){if(!ALB)return;const n=$v('va-alb-n'),r=$v('va-alb-r'),st=$v('va-alb-st');
-  if(n)n.textContent='Página '+(FIL.pag+1)+' de '+ALB.tot;if(r)r.value=FIL.pag+1;
-  if(st){const a=st.querySelector('.va-flip.prev'),b=st.querySelector('.va-flip.next');if(a)a.disabled=!FIL.pag;if(b)b.disabled=FIL.pag>=ALB.tot-1}}
-function pasaPag(to){if(!ALB)return;to=Math.max(0,Math.min(ALB.tot-1,to));const cur=FIL.pag,pg=$v('va-alb-pg');
+  if(n)n.textContent=pagTxt();if(r)r.value=FIL.pag+1;
+  if(st){const a=st.querySelector('.va-flip.prev'),b=st.querySelector('.va-flip.next');if(a)a.disabled=!FIL.pag;if(b)b.disabled=FIL.pag+(ALB.dos?2:1)>ALB.tot-1}}
+/* ALBUM3: doble página */
+const albDos=()=>{const R=document.documentElement;return R.dataset.layout==='pc'&&!R.dataset.narrow&&!R.dataset.tab&&innerWidth>=1100};
+function vista(p){if(!ALB||!ALB.dos)return pagina(p);
+  return `<div class="va-alb-pg va-half l">${pagina(p)}</div><div class="va-alb-pg va-half r">${p+1<ALB.tot?pagina(p+1):'<div class="va-pkg"></div>'}</div>`}
+const pagTxt=()=>!ALB?'':ALB.dos&&FIL.pag+1<ALB.tot?'Páginas '+(FIL.pag+1)+'–'+(FIL.pag+2)+' de '+ALB.tot:'Página '+(FIL.pag+1)+' de '+ALB.tot;
+addEventListener('resize',()=>{if(ALB&&$v('va-alb-pg')&&ALB.dos!==albDos())render()});
+function pasaPag(to){if(!ALB)return;const cur=FIL.pag,pg=$v('va-alb-pg'),dos=ALB.dos;
+  if(dos&&Math.abs(to-cur)===1)to=cur+2*Math.sign(to-cur);
+  to=Math.max(0,Math.min(ALB.tot-1,to));if(dos)to-=to%2;
   if(ALB.fin){clearTimeout(ALB.t);ALB.fin()}
   if(to===cur||!pg)return;
   const st=pg.parentNode,fwd=to>cur,red=matchMedia('(prefers-reduced-motion: reduce)').matches,leaf=document.createElement('div');
-  leaf.className='va-alb-pg va-leaf '+(red?(fwd?'fout':'fin'):(fwd?'next':'prev'));leaf.setAttribute('aria-hidden','true');
+  if(window.NMSON&&NMSON.pagina)NMSON.pagina(fwd);
   FIL.pag=to;
-  if(fwd){leaf.innerHTML=pg.innerHTML;pg.innerHTML=pagina(to)}else leaf.innerHTML=pagina(to);
+  if(dos){const h=pg.querySelector(fwd?'.va-half.r':'.va-half.l');
+    leaf.className='va-alb-pg va-half va-leaf '+(fwd?'r ':'l ')+(red?'fout':(fwd?'next':'prevd'));leaf.innerHTML=h?h.innerHTML:'';pg.innerHTML=vista(to)}
+  else{leaf.className='va-alb-pg va-leaf '+(red?(fwd?'fout':'fin'):(fwd?'next':'prev'));
+    if(fwd){leaf.innerHTML=pg.innerHTML;pg.innerHTML=pagina(to)}else leaf.innerHTML=pagina(to)}
+  leaf.setAttribute('aria-hidden','true');
   st.appendChild(leaf);if(!red)st.classList.add('turning');navAlb();
-  ALB.fin=()=>{ALB.fin=null;leaf.remove();st.classList.remove('turning');if(!fwd&&pg.isConnected)pg.innerHTML=pagina(to)};
+  ALB.fin=()=>{ALB.fin=null;leaf.remove();st.classList.remove('turning');if(!dos&&!fwd&&pg.isConnected)pg.innerHTML=pagina(to)};
   ALB.t=setTimeout(()=>ALB&&ALB.fin&&ALB.fin(),red?240:740)}
 function verSlot(i){const o=ALB&&ALB.S[+i];if(!o)return;
   if(!o.h){const x=o.x;openSheet(x.nm,`<div class="va-slot"><div class="va-sim" style="background-image:url(img/${E(x.im)}.webp)"></div><dl><dt>Impresión</dt><dd>${E(x.imp||'–')}</dd><dt>Tienes</dt><dd>${o.q} · ${o.val!=null?eur(o.val):'sin precio'}</dd></dl></div>`);return}
@@ -6823,10 +6874,10 @@ html[data-layout="m"][data-wide="1"] #prog{left:50%;right:auto;width:460px;margi
 html[data-layout="pc"]{--top-h:66px}
 html[data-layout="pc"] .app{display:block}
 html[data-layout="pc"] .nav{display:none}
-html[data-layout="pc"] .top{gap:10px;padding-left:max(28px,env(safe-area-inset-left,0px),calc((100% - 1200px)/2 + 32px));padding-right:max(28px,env(safe-area-inset-right,0px),calc((100% - 1200px)/2 + 32px))}
+html[data-layout="pc"] .top{gap:10px;padding-left:max(28px,env(safe-area-inset-left,0px),calc((100% - 1560px)/2 + 32px));padding-right:max(28px,env(safe-area-inset-right,0px),calc((100% - 1560px)/2 + 32px))}
 html[data-layout="pc"] .top>.brand{flex:0 0 auto}
 html[data-layout="pc"] .brand b{font-size:1.14rem}
-html[data-layout="pc"] main{max-width:1200px;padding:26px max(32px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(32px,env(safe-area-inset-left,0px));margin:0 auto}
+html[data-layout="pc"] main{max-width:1560px;padding:26px max(32px,env(safe-area-inset-right,0px)) calc(64px + env(safe-area-inset-bottom,0px)) max(32px,env(safe-area-inset-left,0px));margin:0 auto}
 html[data-layout="pc"] .quick{grid-template-columns:repeat(4,minmax(0,1fr))}
 html[data-layout="pc"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}
 .tmenu{display:none;align-items:center;gap:2px;min-width:0}
@@ -7109,6 +7160,10 @@ html[data-layout="pc"] .nav-pop{display:none}
 .tm-son[aria-checked="true"] .tm-sw i{transform:translateX(18px);background:var(--orange2)}
 .tm-son:focus-visible{outline:2px solid var(--chakra);outline-offset:2px}
 
+
+html[data-tab="1"] main{max-width:none;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+html[data-tab="1"]:not([data-narrow]) .top{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+html[data-tab="1"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 </style>
 <script id="estilo-v3-js">
 /* Iconos v3: juego propio de motivos ninja en duotono, con luz, sombra y una insignia con textura.
