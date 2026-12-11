@@ -4896,6 +4896,17 @@ function irEscaner(){const el=$v('va-scan');if(el)el.scrollIntoView({behavior:'s
 function abrirArchivo(id){const i=$v(id);if(i){i.value='';i.click()}}
 function elegir(e,auto){const r=porDefecto(e,!!(SC.foil&&SC.foil.im===e.im&&SC.foil.v))||null;
   SC.sel={e,r,q:1,estado:'',nota:'',manual:'',usarManual:!r||r.p==null,auto:!!auto};SC.fase='confirmar';render();irEscaner()}
+/* IMPORTAR: lista pegada */
+function importarLista(){const S=est(),c=S.car;if(!c)return;
+  const t=prompt('Pega la lista para «'+c.nombre+'» (empieza por NMLISTA1):','');if(t==null)return;
+  const m=String(t).match(/NMLISTA1([\s\S]*)/);if(!m){toast('Esa lista no es válida: tiene que empezar por NMLISTA1');return}
+  const ya=new Set(c.items.filter(x=>!x.baja&&x.n!=null).map(x=>x.n)),nuevas=[];let rep=0,mal=0;
+  (m[1].match(/\d+(?:x\d+)?/g)||[]).forEach(p=>{const [a,b]=p.split('x'),n=Number(a),q=b?Math.max(1,Math.min(99,Number(b))):1,r=NCMAP.get(n);
+    if(!r){mal++;return}if(ya.has(n)){rep++;return}ya.add(n);
+    const it=limpiaItem({id:nid(),n,im:r.im,q,precio:r.p!=null?r.p:null,fuente:'mercado',fecha:hoyISO(),via:'mano',nota:'Cargada de lista'});if(it)nuevas.push(it)});
+  if(!nuevas.length){toast('No hay cartas nuevas que añadir'+(rep?' ('+rep+' ya estaban)':''));return}
+  if(!confirm('¿Añadir '+nuevas.length+' cartas a «'+c.nombre+'»?'+(rep?'\n'+rep+' ya estaban y no se repiten.':'')+(mal?'\n'+mal+' números no se reconocen.':'')))return;
+  c.items.unshift(...nuevas);if(guardaCarteras(S.C)){render();toast('Añadidas '+nuevas.length+' cartas a «'+c.nombre+'»')}}
 function anadir(){const s=SC.sel;if(!s)return;
   const r=s.r,man=s.usarManual||!r||r.p==null;let precio=null,t='';
   if(man){const v=precioTxt(s.manual);if(!(v>=0)){toast('Pon un precio (en euros) o elige una impresión con ventas');const i=$v('va-man');if(i)i.focus();return}precio=Math.round(v*100)/100;t='precio puesto a mano'}
@@ -5204,7 +5215,7 @@ function verSlot(i){const o=ALB&&ALB.S[+i];if(!o)return;
 /* ===== ALBUM:FIN ===== */
 function cartera(S){const c=S.car,C=S.C,A=analiza(c),v=A.v,G=v.G,bajas=c.items.filter(x=>x.baja),h=C.hist[c.id]||[],n=cuenta(c.items)+bajas.reduce((s,x)=>s+x.q,0),col=c.tipo==='col';
   const borrar=C.lista.length>1?(preg('dc:'+c.id,`¿Borrar «${c.nombre}»${n?(n===1?' y su carta':' y sus '+n+' cartas'):''}? No se puede deshacer.`,'Sí, borrar')||`<button type="button" class="btn ghost sm" data-vx="ask" data-vi="dc:${E(c.id)}">Borrar</button>`):'';
-  const acc=`<div class="row va-cacc"><button type="button" class="btn ghost sm" data-vx="cedit">Editar</button>${G.length?`<button type="button" class="btn sec sm" data-vx="xpdf">PDF</button><button type="button" class="btn sec sm" data-vx="xhtml">HTML</button><button type="button" class="btn ghost sm" data-vx="copiar">${ic('copy')} CSV</button>`:''}${borrar}</div>`;
+  const acc=`<div class="row va-cacc"><button type="button" class="btn ghost sm" data-vx="cedit">Editar</button><button type="button" class="btn ghost sm" data-vx="ximp">Importar lista</button>${G.length?`<button type="button" class="btn sec sm" data-vx="xpdf">PDF</button><button type="button" class="btn sec sm" data-vx="xhtml">HTML</button><button type="button" class="btn ghost sm" data-vx="copiar">${ic('copy')} CSV</button>`:''}${borrar}</div>`;
   const tipo=`<span class="tiny va-ctipo">${col?'Colección · '+setsTxt(c.sets):'Cartera'}</span>`;
   const bj=bajas.length?`<details class="va-bajas"${PREG&&PREG.indexOf('qb:')===0?' open':''}><summary class="small">Vendidas o cambiadas (${bajas.reduce((s,x)=>s+x.q,0)})</summary><div class="va-list">${bajas.map(x=>fila(x,{
       precios:`<div class="small">${x.q}× · ${x.baja.t==='v'?'vendida':'cambiada'}${x.baja.f?' el '+fmtF(x.baja.f):''} · valía ${eur(x.precio!=null?x.precio*x.q:null)} al guardarla</div>`,
@@ -5427,7 +5438,8 @@ function accion(a,v){
     case 'baja':moverGrupo(v==='c'?'c':'v');break;
     case 'brec':{const S=est(),x=S.car.items.find(y=>y.id===v);if(x){x.baja=undefined;guardaCarteras(S.C);toast('Vuelve a contar en «'+S.car.nombre+'»')}render();break}
     case 'xpdf':exportar('pdf');break;
-    case 'xhtml':exportar('html');break}}
+    case 'xhtml':exportar('html');break
+    case 'ximp':importarLista();break}}
 function confirma(clave){PREG=null;const t=clave.split(':')[0],id=clave.slice(clave.indexOf(':')+1),S=est();
   if(clave==='vaciar'){S.abierta.items=[];guardaAbierta(S.abierta);toast('Sesión vaciada')}
   else if(t==='qi'){const i=S.abierta.items.findIndex(x=>x.id===id);if(i>=0){S.abierta.items.splice(i,1);guardaAbierta(S.abierta)}}
