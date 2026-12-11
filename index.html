@@ -4456,6 +4456,7 @@ function ponTipo(id,tipo,sets){const T=leeTipos();if(tipo!=='col'&&!T[id])return
 const ponTab=()=>{};   // antes había pestañas; ahora todo va en una sola pantalla
 
 /* ---------------- cartas: índice por imagen ---------------- */
+/* VEXTRA (escáner: fotos extra) */const VEXTRA=[{"n":"KS-007-PR-AK-007SP","im":"KS-007","ps":[2819],"lab":"Promo"},{"n":"KS-104-PR-KS-104M-2","im":"KS-104","ps":[2439],"lab":"Promo"},{"n":"KS-105-PR-KS-105M","im":"KS-105","ps":[2440],"lab":"Promo"},{"n":"KS-107-PR-KS-107M-2","im":"KS-107","ps":[2443],"lab":"Promo"},{"n":"KS-107-PR-KS-107M","im":"KS-107","ps":[414],"lab":"Promo"},{"n":"KS-108-PR-KS-108M-2","im":"KS-108","ps":[413],"lab":"Promo"},{"n":"KS-108-PR-KS-108M-3","im":"KS-108","ps":[415],"lab":"Promo"},{"n":"KS-108-PR-KS-108M-4","im":"KS-108","ps":[2448],"lab":"Promo"},{"n":"KS-109-PR-KS-109M","im":"KS-109","ps":[2442],"lab":"Promo"},{"n":"KS-126-PR-KS-126M","im":"KS-126","ps":[2438],"lab":"Promo"},{"n":"KS-128-PR-KS-128M-2","im":"KS-128","ps":[2441],"lab":"Promo"},{"n":"KS-133-PR-KS-133M-2","im":"KS-133","ps":[378],"lab":"Promo"},{"n":"SS-008-PR-SS-008SP","im":"SS-008","ps":[2828],"lab":"Promo"},{"n":"SS-031-PR-SS-031CH","im":"SS-031","ps":[2624],"lab":"Promo"},{"n":"SS-046-PR-SS-046SP","im":"SS-046","ps":[2829],"lab":"Promo"},{"n":"SS-061-PR-SS-061CH","im":"SS-061","ps":[2625],"lab":"Promo"},{"n":"SS-122-PR-SS-122CH","im":"SS-122","ps":[2830],"lab":"Promo"},{"n":"SS-127-PR-SS-127M-2","im":"SS-127","ps":[2701],"lab":"Promo"},{"n":"SS-140-PR-SS-140CH","im":"SS-140","ps":[2831],"lab":"Promo"}],VEXN=new Set(VEXTRA.flatMap(x=>x.ps));
 let IDX=null;
 const codigoDe=im=>(/^((?:KS|SS)-M?\d+)/.exec(im||'')||[])[1]||null;
 function indice(){if(IDX)return IDX;
@@ -4468,13 +4469,17 @@ function indice(){if(IDX)return IDX;
     const title=c?c.title:(pr[0]?pr[0].nm:im),ver=c?(c.version||''):(pr[0]?pr[0].sub:'');
     const hay=nrm([title,ver,code,im,label,c&&c.type,...pr.flatMap(r=>[r.nm,r.sub,r.no,NCC.rar[r.r],r.v,NCC.ed[r.s]])].join(' '));
     return {i,im,code,c,label,pr,title,ver,hay,land:THLAND.has(im)}});
+  /* fotos extra del escáner: misma carta que su foto base, solo con sus impresiones; hay='' = fuera del buscador */
+  const B=new Map(IDX.map(e=>[e.im,e]));
+  VEXTRA.forEach((x,k)=>{const b=B.get(x.im)||{im:x.im,code:null,c:null,title:x.n,ver:'',land:false};
+    IDX.push({...b,i:TH.names.length+k,pr:x.ps.map(n=>NCMAP.get(n)).filter(Boolean),label:x.lab,extra:x.n,hay:''})});
   return IDX}
 function buscar(q,max){const I=indice(),t=nrm(q).split(/\s+/).filter(Boolean);if(!t.length)return [];
   const r=I.filter(e=>t.every(x=>e.hay.indexOf(x)>=0));
   const f=t[0];r.sort((a,b)=>(nrm(b.title).indexOf(f)===0)-(nrm(a.title).indexOf(f)===0)||a.i-b.i);return r.slice(0,max||30)}
 /* impresiones de una imagen: primero las que usan esa misma foto (más ventas delante), después el resto de la carta */
 function impresiones(e){const ord=(a,b)=>(b.vt||0)-(a.vt||0)||(NCC_SETORD[a.s]||9)-(NCC_SETORD[b.s]||9);
-  const prim=e.pr.slice().sort(ord);const otras=(e.code&&BYCODE.get(e.code)||[]).filter(r=>prim.indexOf(r)<0).sort(ord);return {prim,otras}}
+  const prim=(e.extra?e.pr:e.pr.filter(r=>!VEXN.has(r.n))).slice().sort(ord);const otras=(e.code&&BYCODE.get(e.code)||[]).filter(r=>prim.indexOf(r)<0).sort(ord);return {prim,otras}}
 const todas=e=>{const {prim,otras}=impresiones(e);return prim.concat(otras)};
 /* ¿hay que comprobar la impresión? cuando otra impresión de la carta cambia el precio de verdad (más de 2 € y de un 30 %): holo / normal / full art, 1.ª / 2.ª edición */
 const lejos=(a,b)=>Math.abs(a-b)>Math.max(2,0.3*Math.max(a,b));
@@ -4527,9 +4532,9 @@ async function hojaPx(i){
   const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bm,0,0);if(bm.close)bm.close();
   return {px:cx.getImageData(0,0,w,h).data,w,h,ch:4}}   // lanza SecurityError si la imagen no se puede leer
 async function firmasBin(){
-  const r=await fetch('img/firmas.bin?v=2');if(!r.ok)throw new Error('sin firmas.bin ('+r.status+')');
+  const r=await fetch('img/firmas.bin?v=3');if(!r.ok)throw new Error('sin firmas.bin ('+r.status+')');
   const ab=await r.arrayBuffer(),hl=new DataView(ab).getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,4,hl)));
-  if(!meta.n||meta.n.length!==TH.names.length||meta.n.some((n,k)=>n!==TH.names[k]))throw new Error('firmas.bin no corresponde a estas cartas');
+  const NOM=TH.names.concat(VEXTRA.map(x=>x.n));if(!meta.n||meta.n.length!==NOM.length||meta.n.some((n,k)=>n!==NOM[k]))throw new Error('firmas.bin no corresponde a estas cartas');
   return {meta,buf:ab.slice(4+hl)}}
 let BIN=null;
 function firmas(){if(REFS)return REFS;
@@ -4655,7 +4660,7 @@ async function vuelta(v){const V=DIR.v;
     DIR.seg.o.n=lento?2:3;DIR.seg.o.min=lento?0.55:0.52;DIR.seg.o.margen=lento?0.10:0.08;DIR.seg.o.larga=Math.max(5,Math.round(2500/Math.max(140,med)));
     const e=DIR.seg.paso(r.top),a=e.a;
     // diagnóstico a la vista: qué ve el motor (mejor candidata, nota y ventaja sobre la siguiente) y lo que tarda
-    $v('va-ddiag').textContent=Math.round(med)+' ms'+(a?' · '+TH.names[a.i]+' '+a.score.toFixed(2).replace('.',',')+' (+'+Math.max(0,Math.min(1,e.mg)).toFixed(2).replace('.',',')+')':'')+(MT.roto?' · motor en la página':'');
+    $v('va-ddiag').textContent=Math.round(med)+' ms'+(a?' · '+(TH.names[a.i]||(VEXTRA[a.i-TH.names.length]||{}).n)+' '+a.score.toFixed(2).replace('.',',')+' (+'+Math.max(0,Math.min(1,e.mg)).toFixed(2).replace('.',',')+')':'')+(MT.roto?' · motor en la página':'');
     procesar(e,r.top)}
   else if(REFS_ERR){pausar('El reconocimiento no funciona en este navegador. Búscala a mano.')}}
 /* suma una carta a la sesión desde el escáner: la ha reconocido el motor o se ha tocado entre las candidatas */
@@ -4679,7 +4684,7 @@ function dudas(e,top){const c=$v('va-dcand'),a=e.a,ahora=performance.now();if(!c
   if(!L.length)return !c.hidden;
   const k=L.map(x=>x.i).join(',');if(k===DIR.dk||(!c.hidden&&ahora-(DIR.dt||0)<1000))return !c.hidden;
   DIR.dk=k;DIR.dt=ahora;const I=indice();
-  c.innerHTML=L.map(x=>{const en=I[x.i];return en?`<button type="button" class="va-d-c" data-vx="d-cand" data-vi="${x.i},${x.g}">${th(en.im,'sm')}<span><b>${E(en.title)}</b><i>${E(en.code||en.im)}${en.ver?' · '+E(en.ver):''}</i></span></button>`:''}).join('');
+  c.innerHTML=L.map(x=>{const en=I[x.i];return en?`<button type="button" class="va-d-c" data-vx="d-cand" data-vi="${x.i},${x.g}">${th(en.im,'sm')}<span><b>${E(en.title)}</b><i>${E((en.code||en.im)+(en.extra?' · '+en.label:''))}${en.ver?' · '+E(en.ver):''}</i></span></button>`:''}).join('');
   c.hidden=false;return true}
 function procesar(e,top){const mk=$v('va-dmarco'),pista=$v('va-dpista');
   // contada a mano hace un momento: mientras siga delante, no se vuelve a contar sola
