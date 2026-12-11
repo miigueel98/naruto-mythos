@@ -7483,20 +7483,47 @@ html[data-tab="1"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1f
   const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const sonLee=()=>{const p=lsG('nm_sonido');return (p===null?lsG('nm_dev_sonido'):p)!=='0'};
   const sonPon=v=>{lsS('nm_sonido',v?'1':'0');lsS('nm_dev_sonido',v?'1':'0')};
+/* SONIDOS2: sello y página */
   let ac=null,sonado=false;
-  function toca(){const t=ac.currentTime+.03,n=Math.floor(ac.sampleRate*1.2),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
-    const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;
-    bp.type='bandpass';bp.Q.value=.9;bp.frequency.setValueAtTime(2600,t);bp.frequency.exponentialRampToValueAtTime(1200,t+.25);bp.frequency.exponentialRampToValueAtTime(2000,t+.42);bp.frequency.exponentialRampToValueAtTime(1700,t+1.1);
-    lp.type='lowpass';lp.frequency.value=5200;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.1);g.gain.linearRampToValueAtTime(.34,t+.25);g.gain.exponentialRampToValueAtTime(.06,t+.6);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
-    src.connect(bp);bp.connect(lp);lp.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+1.15)}
+  const ruido=(dur)=>{const n=Math.max(1,Math.floor(ac.sampleRate*dur)),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource();s.buffer=b;return s};
+  const env=(g,t,pico,ataque,cae)=>{g.gain.setValueAtTime(.0001,0);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pico,t+ataque);g.gain.exponentialRampToValueAtTime(.0001,t+ataque+cae)};
+  function golpe(t,f,pico,out){const s=ruido(.12),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=1.3;env(g,t,pico,.002,.07);s.connect(bp);bp.connect(g);g.connect(out);s.start(t);s.stop(t+.12);
+    const o=ac.createOscillator(),go=ac.createGain();o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(120,t+.05);env(go,t,pico*.5,.002,.05);o.connect(go);go.connect(out);o.start(t);o.stop(t+.08)}
+  function toca(){const t=ac.currentTime+.04,out=ac.createGain();out.gain.value=.8;out.connect(ac.destination);
+    /* el sello: un golpe seco de manos */
+    golpe(t,2100,.55,out);golpe(t+.09,2500,.4,out);
+    /* chispazo de activación */
+    const sh=ruido(.08),hs=ac.createBiquadFilter(),gs=ac.createGain();hs.type='highpass';hs.frequency.value=3500;env(gs,t+.16,.22,.003,.06);sh.connect(hs);hs.connect(gs);gs.connect(out);sh.start(t+.16);sh.stop(t+.26);
+    /* el chakra: soplo que ruge y sube (llama de aire) */
+    const T=t+.16,w=ruido(1.4),lp=ac.createBiquadFilter(),bp=ac.createBiquadFilter(),gw=ac.createGain();
+    lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(350,T);lp.frequency.exponentialRampToValueAtTime(2600,T+.38);lp.frequency.exponentialRampToValueAtTime(700,T+1.2);
+    bp.type='peaking';bp.frequency.setValueAtTime(500,T);bp.frequency.exponentialRampToValueAtTime(1400,T+.38);bp.frequency.exponentialRampToValueAtTime(800,T+1.2);bp.Q.value=5;bp.gain.value=10;
+    gw.gain.setValueAtTime(.0001,0);gw.gain.setValueAtTime(.0001,T);gw.gain.exponentialRampToValueAtTime(.5,T+.3);gw.gain.linearRampToValueAtTime(.38,T+.55);gw.gain.exponentialRampToValueAtTime(.0001,T+1.3);
+    w.connect(lp);lp.connect(bp);bp.connect(gw);gw.connect(out);w.start(T);w.stop(T+1.4);
+    /* rugido grave con temblor */
+    const r=ac.createOscillator(),gr=ac.createGain(),tr=ac.createOscillator(),gtr=ac.createGain();r.type='triangle';r.frequency.setValueAtTime(48,T);r.frequency.exponentialRampToValueAtTime(82,T+.4);r.frequency.exponentialRampToValueAtTime(52,T+1.2);
+    tr.frequency.value=17;gtr.gain.value=.12;tr.connect(gtr);gtr.connect(gr.gain);env(gr,T,.3,.25,1);r.connect(gr);gr.connect(out);r.start(T);tr.start(T);r.stop(T+1.3);tr.stop(T+1.3);
+    /* chisporroteo */
+    for(let k=0;k<22;k++){const d=T+.12+Math.random()*.9,c=ruido(.012),hp=ac.createBiquadFilter(),gc=ac.createGain();hp.type='highpass';hp.frequency.value=2500+Math.random()*3000;env(gc,d,.05+Math.random()*.07,.001,.01);c.connect(hp);hp.connect(gc);gc.connect(out);c.start(d);c.stop(d+.02)}}
+  function hoja(fwd){const t=ac.currentTime+.01,out=ac.createGain();out.gain.value=1.5;out.connect(ac.destination);
+    /* crujido de la funda de plástico al levantar */
+    for(let k=0;k<7;k++){const d=t+k*.028+Math.random()*.012,s=ruido(.03),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.frequency.value=3200+Math.random()*2400;bp.Q.value=3;env(g,d,.16+Math.random()*.1,.002,.022);s.connect(bp);bp.connect(g);g.connect(out);s.start(d);s.stop(d+.03)}
+    /* soplo de hoja gruesa */
+    const w=ruido(.6),bp=ac.createBiquadFilter(),g=ac.createGain();bp.type='bandpass';bp.Q.value=1.1;bp.frequency.setValueAtTime(fwd?800:950,t+.08);bp.frequency.exponentialRampToValueAtTime(2300,t+.32);bp.frequency.exponentialRampToValueAtTime(1000,t+.58);
+    g.gain.setValueAtTime(.0001,t+.08);g.gain.exponentialRampToValueAtTime(.34,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+.6);w.connect(bp);bp.connect(g);g.connect(out);w.start(t+.08);w.stop(t+.62);
+    /* cae: golpe sordo y chasquido de plástico */
+    const T=t+.6,th=ruido(.1),lp=ac.createBiquadFilter(),gt=ac.createGain();lp.type='lowpass';lp.frequency.value=300;env(gt,T,.2,.003,.09);th.connect(lp);lp.connect(gt);gt.connect(out);th.start(T);th.stop(T+.1);
+    const o=ac.createOscillator(),go=ac.createGain();o.frequency.setValueAtTime(150,T);o.frequency.exponentialRampToValueAtTime(70,T+.09);env(go,T,.12,.003,.09);o.connect(go);go.connect(out);o.start(T);o.stop(T+.12);
+    const c=ruido(.01),hp=ac.createBiquadFilter(),gc=ac.createGain();hp.type='highpass';hp.frequency.value=4000;env(gc,T+.004,.07,.001,.012);c.connect(hp);hp.connect(gc);gc.connect(out);c.start(T);c.stop(T+.02)}
+  window.NMSON={pagina(fwd){if(!sonLee())return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=ac||new AC();const ya=()=>{try{hoja(fwd)}catch(e){}};if(ac.state==='running')ya();else ac.resume().then(ya).catch(()=>{})}catch(e){}},
+    sello(){fum(true)}};
   function fum(forzar){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=ac||new AC();
       const ya=()=>{if(!forzar&&(sonado||!sonLee()))return;sonado=true;try{toca()}catch(e){}};if(ac.state==='running')ya();else ac.resume().then(ya).catch(()=>{})}catch(e){}}
   function sonarInicio(){if(sonado||!sonLee())return;const ua=navigator.userActivation;if(ua&&ua.hasBeenActive){fum(false);return}
     const quita=()=>{removeEventListener('pointerdown',una,true);removeEventListener('keydown',una,true)},una=()=>{quita();fum(false)};
     addEventListener('pointerdown',una,true);addEventListener('keydown',una,true)}
   if(pop&&!pop.querySelector('.tm-son')){const b=document.createElement('button');b.type='button';b.className='tm-son';b.setAttribute('role','switch');
-    const pinta2=()=>{const on=sonLee();b.setAttribute('aria-checked',on?'true':'false');b.innerHTML='<span class="tm-tx"><b>Sonido al abrir</b><span>'+(on?'Suena un soplido al cargar la app.':'En silencio.')+'</span></span><span class="tm-sw" aria-hidden="true"><i></i></span>'};
+    const pinta2=()=>{const on=sonLee();b.setAttribute('aria-checked',on?'true':'false');b.innerHTML='<span class="tm-tx"><b>Sonido al abrir</b><span>'+(on?'Suena el sello de chakra al cargar la app.':'En silencio.')+'</span></span><span class="tm-sw" aria-hidden="true"><i></i></span>'};
     b.addEventListener('click',e=>{e.stopPropagation();const on=!sonLee();sonPon(on);pinta2();if(on)fum(true)});pinta2();pop.appendChild(b)}
 
   /* ---------- todo se rehace solo cuando cambia la navegación, la cabecera o Inicio ---------- */
@@ -7538,8 +7565,10 @@ html[data-tab="1"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1f
   /* ---------- pantalla de carga: dura 7 s por CSS; aquí solo se salta al tocarla y se retira al acabar ---------- */
   const sp=$('splash');
   if(sp){const quita=()=>{try{sp.remove()}catch(e){}sonarInicio()};
+    /* el sello suena 1 s antes del título (el golpe cae con el destello); si el navegador aún no deja, sonará con el primer toque */
+    if(sonLee()&&!quieto){const dl=3820-performance.now();if(dl>-400)setTimeout(()=>{const ua=navigator.userActivation;if(!sonado&&(!ua||ua.hasBeenActive))fum(false)},Math.max(0,dl))}
     sp.addEventListener('animationend',e=>{if(e.target===sp&&e.animationName==='sp-fuera')quita()});
-    sp.addEventListener('click',()=>{sp.classList.add('fuera');setTimeout(quita,600)});
+    sp.addEventListener('click',()=>{fum(false);sp.classList.add('fuera');setTimeout(quita,600)});
     /* si ya se había ocultado (cuenta de CSS cumplida o toque antes de leerse este código), se retira ya */
     let oc=false;try{oc=getComputedStyle(sp).visibility==='hidden'}catch(e){}
     if(oc)quita();else setTimeout(quita,sp.classList.contains('fuera')?600:quieto?2500:9000)}
