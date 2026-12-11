@@ -5733,7 +5733,9 @@ html:not(.nm-admin) .nm-solo { display: none !important }
           catch (e) { throw mal(e); }
         },
         async leerPrivado(ruta) { try { const d = await FS.getDoc(FS.doc(db, 'privado', ruta)); return d.exists() ? d.data() : null; } catch (e) { const m = mal(e); if (m.codigo === 'sin-permiso') return null; throw m; } },
-        async guardarPrivado(ruta, obj) { try { await FS.setDoc(FS.doc(db, 'privado', ruta), obj); } catch (e) { throw mal(e); } }
+        async guardarPrivado(ruta, obj) { try { await FS.setDoc(FS.doc(db, 'privado', ruta), obj); } catch (e) { throw mal(e); } },
+        async leerAcceso(uid) { const u = yo(), id = uid || (u && u.uid); if (!id) return undefined; try { const d = await FS.getDoc(FS.doc(db, 'acceso', id)); return d.exists() ? d.data() : null; } catch (e) { return undefined; } },   // undefined = no se sabe (sin red o sin permiso): se queda lo que había
+        async guardarAcceso(uid, obj) { try { await FS.setDoc(FS.doc(db, 'acceso', uid), obj); } catch (e) { throw mal(e); } }
       };
     } });
 })();
@@ -6357,6 +6359,7 @@ html:not(.nm-admin) .nm-solo { display: none !important }
         lista.forEach(it => caja.append(fila(it.nombre, it.nota + ' · ' + fecha(it.act), () => verPerfil(it)))); };
       pon(cuentas, items.filter(i => !i.importado), 'Todavía no se ha guardado ningún perfil.');
       pon(imp, items.filter(i => i.importado), 'Ninguno todavía.');
+      if (NUBE.leerAcceso) root.insertBefore(panelAcceso(items), det);
     } catch (e) { cuentas.lastChild.textContent = 'No se ha podido leer la lista.'; imp.lastChild.textContent = ''; }
   }
   async function verPerfil(it) {
@@ -6441,8 +6444,53 @@ html:not(.nm-admin) .nm-solo { display: none !important }
     if (!sinSalto) det.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
+/* ACCESO: qué ve cada perfil */
+  const VISTAS_ACC = [['guias', 'Mazos'], ['competicion', 'Competir'], ['regionales', 'Regionales'], ['taller', 'Constructor'], ['cartas', 'Cartas'],
+    ['promos', 'Promos'], ['mercado', 'Mercado'], ['valorar', 'Valoraciones (colección)'], ['aprender', 'Aprender'], ['partida', 'Partida']];
+  const kAcc = () => 'nm_dev_acceso_' + (NM.activo || '');
+  function ocultarVistas(L) {
+    L = (L || []).filter(v => VISTAS_ACC.some(x => x[0] === v)); if (!L.length) return;
+    L.forEach(v => {
+      try { const i = VIEWS.indexOf(v); if (i >= 0) VIEWS.splice(i, 1); } catch (e) {}
+      document.querySelectorAll('#nav button[data-v="' + v + '"], [data-go="' + v + '"]').forEach(b => { b.hidden = true; b.setAttribute('data-acc', '1'); });
+    });
+    let css = document.getElementById('acc-css'); if (!css) { css = document.createElement('style'); css.id = 'acc-css'; document.head.appendChild(css); }
+    css.textContent = L.map(v => '#nav button[data-v="' + v + '"],[data-go="' + v + '"],[data-v="' + v + '"]:not(section){display:none!important}').join('\n');
+    try { if (L.includes(VIEW)) go('inicio', true); } catch (e) {}
+  }
+  function accesoGuardado() { try { ocultarVistas(JSON.parse(localStorage.getItem(kAcc()) || '[]')); } catch (e) {} }
+  async function aplicarAcceso() {
+    if (ES_ADMIN || !NUBE.leerAcceso || !NM.activo) return;
+    const a = await NUBE.leerAcceso(); if (a === undefined) return; const L = a && Array.isArray(a.ocultas) ? a.ocultas : [];
+    let antes = '[]'; try { antes = localStorage.getItem(kAcc()) || '[]'; localStorage.setItem(kAcc(), JSON.stringify(L)); } catch (e) {}
+    if (antes !== JSON.stringify(L) && JSON.parse(antes).some(v => !L.includes(v))) { try { location.reload(); } catch (e) {} return; }   // le han devuelto algo: se recarga limpio
+    ocultarVistas(L);
+  }
+  function panelAcceso(items) {
+    const caja = el('div', { cls: 'panel stack' }, [el('h3', { text: 'Qué ve cada perfil' }),
+      el('p', { cls: 'small', text: 'Desmarca las secciones que una cuenta no debe ver: le desaparecen del menú, de Inicio y de los enlaces, como si no existieran. Se aplica la próxima vez que abra la app.' })]);
+    const cuentas = items.filter(i => !i.importado && i.nota !== 'Tu cuenta');
+    if (!cuentas.length) caja.append(el('p', { cls: 'small', text: 'Todavía no hay otras cuentas.' }));
+    cuentas.forEach(it => {
+      const uid = String(it.id).replace(/^u\//, ''), est = el('p', { cls: 'small', role: 'status' }), lista = el('div', { cls: 'stack' });
+      const d = el('details', { cls: 'acc' }, [el('summary', { text: it.nombre }), el('div', { cls: 'acc-b stack' }, [lista, est])]);
+      let cargado = false;
+      d.addEventListener('toggle', async () => {
+        if (!d.open || cargado) return; cargado = true; est.textContent = 'Cargando…';
+        const a = await NUBE.leerAcceso(uid), oc = new Set(a && a.ocultas || []); est.textContent = '';
+        const cbs = VISTAS_ACC.map(([v, t]) => { const c = el('input', { type: 'checkbox' }); c.checked = !oc.has(v); return [v, c, el('label', { cls: 'row small', style: 'gap:8px;align-items:center' }, [c, el('span', { text: t })])]; });
+        lista.append(el('p', { cls: 'small muted', text: 'Marcada = la ve.' }), ...cbs.map(x => x[2]), el('div', { cls: 'row' }, [el('button', { type: 'button', cls: 'btn sm', text: 'Guardar', onclick: async () => {
+          try { await NUBE.guardarAcceso(uid, { ocultas: cbs.filter(x => !x[1].checked).map(x => x[0]), act: Date.now() }); est.textContent = 'Guardado.'; }
+          catch (e) { est.textContent = 'No se ha podido guardar (' + ((e && e.codigo) || 'error') + '). Comprueba que están publicadas las reglas nuevas de Firestore (bloque «acceso»).'; }
+        } })]));
+      });
+      caja.append(d);
+    });
+    return caja;
+  }
   /* ================= 9. arranque ================= */
   esconderPrivado();
+  accesoGuardado();
   pintarBoton();
   neutros(true);
   if (!NM.activo) abrirGate(HAY_CUENTAS ? 'espera' : null);
@@ -6456,6 +6504,7 @@ html:not(.nm-admin) .nm-solo { display: none !important }
     try { ES_ADMIN = !!(await NUBE.esAdmin()); } catch (e) { ES_ADMIN = false; }
     NM.esAdmin = ES_ADMIN;
     NM._admin(ES_ADMIN);
+    if (!ES_ADMIN) aplicarAcceso().catch(() => {});
     if (ES_ADMIN) {
       document.documentElement.classList.add('nm-admin');
       neutros(false);
