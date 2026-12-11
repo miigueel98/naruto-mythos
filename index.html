@@ -4034,6 +4034,70 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 .va-tengo svg{width:16px;height:16px}
 .va-sets,.va-fil,.va-vista{align-self:flex-start;max-width:100%}
 
+
+/* ===== ALBUM: formato lista / álbum ===== */
+.va-fmt{align-self:flex-start;max-width:100%}
+.va-lsum{display:flex;flex-wrap:wrap;gap:6px}
+.va-lsum span{padding:3px 9px;border-radius:999px;background:var(--bg2);font-size:var(--fs-xs,.72rem)}
+.va-lsum b{font-variant-numeric:tabular-nums}
+.va-ckr .th.sm{flex:none}
+.va-ckv{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;font-size:.66rem;line-height:1.45;font-weight:700;vertical-align:1px}
+.va-ckv.v1{background:#6d4bd1;color:#fff}.va-ckv.v2{background:linear-gradient(90deg,#ff7ad9,#ffd36e,#7affc1,#7ab8ff);color:#111}
+.va-ckv.v3,.va-ckv.v4,.va-ckv.v5{background:var(--orange);color:var(--bg)}
+.va-alb{display:flex;flex-direction:column;gap:10px}
+.va-albctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.va-alb-stage{position:relative;perspective:2000px;width:100%;max-width:min(560px,calc((100vh - 230px) * .74));margin:0 auto;touch-action:pan-y}
+.va-alb-pg{position:relative;border-radius:6px 14px 14px 6px;padding:14px 12px 24px 30px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--bg2) 80%,#000),color-mix(in srgb,var(--bg2) 92%,#000));
+  border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.35),inset 10px 0 16px -10px rgba(0,0,0,.7)}
+.va-alb-pg::before{content:'';position:absolute;left:9px;top:8%;bottom:8%;width:11px;
+  background:radial-gradient(circle,var(--bg) 4px,color-mix(in srgb,var(--muted) 50%,transparent) 5px,transparent 6px) center/11px 33.33% repeat-y}
+.va-pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.va-pk{position:relative;display:block;aspect-ratio:63/88;border-radius:7px;border:1px solid rgba(255,255,255,.12);
+  background:rgba(0,0,0,.28);padding:0;margin:0;overflow:hidden;cursor:pointer;font:inherit;color:#fff;text-align:center;min-width:0}
+.va-pk::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.16),transparent 32%,transparent 70%,rgba(255,255,255,.05));pointer-events:none}
+.va-pki{position:absolute;inset:3px;border-radius:5px;background:center/cover no-repeat}
+.va-pk.hole{border-style:dashed;border-color:rgba(255,255,255,.22);background:rgba(0,0,0,.18)}
+.va-pk.hole .va-pki{filter:grayscale(1) brightness(.7);opacity:.22}
+.va-pk.vac{cursor:default;border-style:dashed;border-color:rgba(255,255,255,.07);background:rgba(0,0,0,.12)}
+.va-pk.foil.on .va-pki::after{content:'';position:absolute;inset:0;border-radius:5px;mix-blend-mode:color-dodge;opacity:.42;
+  background:linear-gradient(115deg,transparent 20%,#ff6ec7 32%,#ffe066 42%,#6effc4 52%,#6ec3ff 62%,transparent 75%) 0 0/250% 250%;animation:vaHolo 4.5s linear infinite}
+@keyframes vaHolo{0%{background-position:0% 0%}100%{background-position:250% 250%}}
+.va-pkv{position:absolute;top:5px;left:5px;padding:1px 6px;border-radius:6px;font-size:.6rem;font-weight:700;line-height:1.4;z-index:1;background:var(--orange);color:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.va-pkv.v1{background:#6d4bd1;color:#fff}
+.va-pkv.v2{background:linear-gradient(90deg,#ff7ad9,#ffd36e,#7affc1,#7ab8ff);color:#111}
+.va-pkq{position:absolute;top:5px;right:5px;padding:1px 6px;border-radius:999px;font-size:.66rem;font-weight:700;background:var(--ok,#2fbf71);color:#fff;z-index:1}
+.va-pkn{position:absolute;left:5px;bottom:5px;padding:1px 5px;border-radius:5px;font-size:.6rem;background:rgba(0,0,0,.7);color:#fff;z-index:1;font-variant-numeric:tabular-nums}
+.va-pkm{position:absolute;left:6px;right:6px;top:36%;font-size:.66rem;line-height:1.2;color:rgba(255,255,255,.85);z-index:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.va-pkf{position:absolute;left:4px;right:4px;bottom:22px;font-size:.6rem;color:rgba(255,255,255,.75);z-index:1}
+.va-pk.on:hover,.va-pk.hole:hover{border-color:var(--orange)}
+.va-pk:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.va-pgnum{position:absolute;right:12px;bottom:5px;font-size:.66rem;color:var(--muted)}
+.va-pgtit{position:absolute;left:30px;bottom:5px;font-size:.66rem;color:var(--muted);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.va-flip{position:absolute;top:50%;z-index:4;width:42px;height:42px;margin-top:-21px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+  background:rgba(0,0,0,.62);color:#fff;font-size:1.5rem;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.va-flip.prev{left:-8px}.va-flip.next{right:-8px}
+.va-flip:disabled{opacity:.25;cursor:default}
+.va-flip:not(:disabled):hover{background:var(--orange);color:var(--bg)}
+.va-albnav{display:flex;align-items:center;gap:10px;max-width:560px;width:100%;margin:0 auto}
+.va-albnav input[type=range]{flex:1;accent-color:var(--orange)}
+.va-alb-pg.va-leaf{position:absolute;left:0;top:0;right:0;bottom:0;margin:0;transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;z-index:3}
+.va-alb-pg.va-leaf.next{animation:vaFlipN .72s cubic-bezier(.5,.05,.3,1) forwards}
+.va-alb-pg.va-leaf.prev{animation:vaFlipP .72s cubic-bezier(.5,.05,.3,1) forwards}
+.va-alb-pg.va-leaf.fout{animation:vaFadeO .22s ease forwards}
+.va-alb-pg.va-leaf.fin{animation:vaFadeI .22s ease forwards}
+@keyframes vaFlipN{0%{transform:rotateY(0);filter:brightness(1)}100%{transform:rotateY(-180deg);filter:brightness(.45)}}
+@keyframes vaFlipP{0%{transform:rotateY(-180deg);filter:brightness(.45)}100%{transform:rotateY(0);filter:brightness(1)}}
+@keyframes vaFadeO{to{opacity:0}}@keyframes vaFadeI{from{opacity:0}to{opacity:1}}
+.va-alb-stage.turning .va-alb-pg:not(.va-leaf)::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 60%);animation:vaFadeO .72s ease forwards;pointer-events:none}
+.va-slot{display:flex;flex-direction:column;gap:12px}
+.va-slot .va-sim{position:relative;width:min(260px,72%);margin:0 auto;aspect-ratio:63/88;border-radius:12px;background:center/cover no-repeat var(--bg2);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.va-slot .va-sim.hole{filter:grayscale(1);opacity:.45}
+.va-slot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
+.va-slot dt{color:var(--muted);font-size:var(--fs-xs,.78rem)}.va-slot dd{margin:0}
+.va-slot .va-eds{display:flex;flex-direction:column;gap:4px}
+@media (min-width:760px){.va-flip.prev{left:-24px}.va-flip.next{right:-24px}}
+@media (prefers-reduced-motion:reduce){.va-pk.foil.on .va-pki::after{animation:none}}
 </style>
 <script id="va-motor">
 /* ===== Reconocimiento visual de cartas (Valoraciones) =====
@@ -4951,10 +5015,96 @@ function checklist(s,p){const L=catalogo().lista[s],gs=GRUPOS.filter(([k])=>L.so
     <div class="seg va-fil">${[['todas','Todas'],['tengo','Tengo'],['faltan','Me faltan']].map(([k,x])=>`<button type="button" class="${FIL.ver===k?'on':''}" aria-pressed="${FIL.ver===k}" data-vx="fver" data-vi="${k}">${x}</button>`).join('')}</div>
     ${falt.length?`<p class="tiny muted" style="margin:0">Te faltan ${falt.length} de ${enG.length}. Comprarlas costaría desde ${eur(cuesta)}${sinP?` (sin contar ${sinP} sin precio)`:''}: la impresión más barata de cada una.</p>`:`<p class="small" style="margin:0"><b>Tienes todas las de este grupo.</b></p>`}
     <div class="va-ck">${vis.map(h=>{const q=p.tengo.get(h.k)||0,vv=p.val.get(h.k);
-      return `<div class="va-ckr${q?' on':''}"><span class="va-ckn">${E(h.pr?'Promo '+h.no:h.no)}</span><span class="grow va-ckt"><b>${E(h.nm)}</b><span class="tiny muted">${E(NCC.rar[h.r]||h.r)}${h.v?' · '+E(h.v):''}${h.sub?' · '+E(h.sub):''}</span></span>
+      const vi=varDe(h.no);return `<div class="va-ckr${q?' on':''}"><span class="va-ckn">${E(h.pr?'Promo '+h.no:h.no)}</span>${th(h.im,'sm')}<span class="grow va-ckt"><b>${E(h.nm)}${vi?`<span class="va-ckv v${vi}">${E(varTxt(h.no))}</span>`:''}</b><span class="tiny muted">${E(NCC.rar[h.r]||h.r)}${TIPO1[h.tipo]?' · '+TIPO1[h.tipo]:''}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}${h.sub?' · '+E(h.sub):''}</span></span>
         <span class="va-ckp">${q?`<b class="va-tengo">${ic('check')}${q>1?' '+q:''}</b>${vv?`<span class="tiny">${eur(vv)}</span>`:''}`:h.desde!=null?`<span class="tiny muted">desde</span> ${eur(h.desde)}`:'<span class="tiny muted">sin precio</span>'}</span></div>`}).join('')||'<p class="small muted" style="margin:0">Ninguna en esta lista.</p>'}</div>`}
 function filaGrupo(g){const d=g.hoy!=null?g.hoy-g.guard:null;
   return fila(g.x,{edit:'ca',key:g.k,del:'qc',q:g.q,mas:g.k,precios:`<div class="small va-cp"><span>${g.q}×</span><span>guardado <b>${eur(g.guard)}</b></span><span>hoy <b>${g.hoy!=null?eur(g.hoy):'–'}</b></span>${d!=null?`<span class="${d>0.005?'va-up':d<-0.005?'va-down':''}">${d>0.005?'+':''}${eur(d)}</span>`:''}</div>`})}
+/* ===== ALBUM:INICIO ===== */
+/* Formato de cada colección/cartera: Lista | Álbum. Se lee en cada pintado; se escribe solo al tocar. */
+const KF='nm_val_formato';
+function fmt(){const o=lee(KF)||{},h=o.hue&&typeof o.hue==='object'?o.hue:{};
+  return {f:o.f==='album'?'album':'lista',ord:o.ord==='rar'?'rar':'num',hue:{col:h.col!==false,car:h.car===true}}}
+const guardaFmt=F=>escribe(KF,F);
+/* variantes de un mismo número, en el orden del álbum */
+function varDe(no){no=String(no||'');if(/-FA$/.test(no))return 1;if(/-H$/.test(no))return 2;if(/-ART$/.test(no))return 3;if(/S-V$/.test(no))return 4;
+  if(/^MSS-\d+-\d+$/.test(no)||(!/^MSS/.test(no)&&/-\d+$/.test(no)))return 5;return 0}
+function varTxt(no){const i=varDe(no);if(i===5){const m=/-(\d+)$/.exec(no);return 'Versión '+(m?m[1]:'2')}return ['Normal','Full Art','Foil','Art','Secret V'][i]}
+const baseN=no=>{no=String(no||'');const m=/^MSS-(\d+)/.exec(no);return m?+m[1]:(parseInt(no,10)||0)};
+const seccDe=h=>h.pr?3:/^000/.test(h.no)?2:/^MSS/.test(h.no)?1:0;
+const RARORD=Object.keys(NCC.rar),rarI=r=>{const i=RARORD.indexOf(r);return i<0?99:i};
+const ordNum=(a,b)=>seccDe(a)-seccDe(b)||baseN(a.no)-baseN(b.no)||varDe(a.no)-varDe(b.no)||a.no.localeCompare(b.no);
+const ordRar=(a,b)=>rarI(a.r)-rarI(b.r)||seccDe(a)-seccDe(b)||baseN(a.no)-baseN(b.no)||varDe(a.no)-varDe(b.no)||a.no.localeCompare(b.no);
+const TIPO1={Character:'Personaje',Attachment:'Attachment',Mission:'Misión'};
+const etqNo=h=>h.pr?'Promo '+h.no:h.no;
+/* formato: selector */
+function fmtSel(){const F=fmt();return `<div class="seg va-fmt" role="radiogroup" aria-label="Formato">${[['lista','Lista'],['album','Álbum']].map(([k,x])=>`<button type="button" role="radio" aria-checked="${F.f===k}" class="${F.f===k?'on':''}" data-vx="fmt" data-vi="${k}">${x}</button>`).join('')}</div>`}
+/* lista: resumen de cuántas */
+function resumenL(p,L){const dist=p.G.length,rep=p.G.reduce((a,g)=>a+Math.max(0,g.q-1),0),te=L&&L.length?L.filter(h=>p.tengo.has(h.k)).length:null;
+  return `<div class="va-lsum"><span><b>${p.q}</b> ${p.q===1?'carta':'cartas'}</span><span><b>${dist}</b> ${dist===1?'impresión':'impresiones'} distintas</span><span><b>${rep}</b> ${rep===1?'repetida':'repetidas'}</span>${te!=null?`<span>faltan <b>${L.length-te}</b> de ${L.length}</span>`:''}</div>`}
+/* ---------- álbum ---------- */
+let ALB=null;
+function albSlots(s,p,col){const F=fmt(),hue=col?F.hue.col:F.hue.car;let L=s?catalogo().lista[s].slice():[];
+  if(!hue)L=L.filter(h=>p.tengo.has(h.k));
+  L.sort(F.ord==='rar'?ordRar:ordNum);
+  const out=L.map(h=>({h,q:p.tengo.get(h.k)||0,val:p.val.get(h.k)||0}));
+  p.G.filter(g=>!g.hueco).forEach(g=>out.push({x:g.x,q:g.q,val:g.hoy}));
+  return out}
+function bolsillo(o,i){
+  if(o.h){const h=o.h,vi=varDe(h.no),own=o.q>0,nm=h.nm+(h.sub?' · '+h.sub:'');
+    return `<button type="button" class="va-pk ${own?'on':'hole'}${vi===2?' foil':''}" data-vx="aslot" data-vi="${i}" aria-label="${E(etqNo(h)+' '+nm+' · '+varTxt(h.no)+(own?' · la tienes'+(o.q>1?' ('+o.q+')':''):' · te falta'))}">
+      <span class="va-pki"${h.im?` style="background-image:url(img/${E(h.im)}.webp)"`:''}></span>${vi?`<span class="va-pkv v${vi}">${E(varTxt(h.no))}</span>`:''}${own&&o.q>1?`<span class="va-pkq">×${o.q}</span>`:''}
+      ${own?'':`<span class="va-pkm">${E(h.nm)}</span><span class="va-pkf">${h.desde!=null?'desde '+eur(h.desde):'Falta'}</span>`}<span class="va-pkn">${E(etqNo(h))}</span></button>`}
+  const x=o.x;return `<button type="button" class="va-pk on" data-vx="aslot" data-vi="${i}" aria-label="${E(x.nm)}"><span class="va-pki"${x.im?` style="background-image:url(img/${E(x.im)}.webp)"`:''}></span>${o.q>1?`<span class="va-pkq">×${o.q}</span>`:''}<span class="va-pkn">${E(x.nm)}</span></button>`}
+function titPag(sl){const F=fmt(),hs=sl.filter(o=>o.h).map(o=>o.h);if(!hs.length)return '';
+  if(F.ord==='rar'){const rs=[...new Set(hs.map(h=>NCC.rar[h.r]||h.r))];return rs.join(' · ')}
+  const a=hs[0],b=hs[hs.length-1];return 'Nº '+etqNo(a)+(b!==a?' – '+etqNo(b):'')}
+function pagina(i){const sl=ALB.S.slice(i*9,i*9+9);let h=sl.map((o,j)=>bolsillo(o,i*9+j)).join('');for(let k=sl.length;k<9;k++)h+='<span class="va-pk vac" aria-hidden="true"></span>';
+  return `<div class="va-pkg">${h}</div><span class="va-pgtit">${E(titPag(sl))}</span><span class="va-pgnum">${i+1}</span>`}
+function album(s,p,col){const F=fmt(),hue=col?F.hue.col:F.hue.car,S=albSlots(s,p,col),tot=Math.max(1,Math.ceil(S.length/9));
+  FIL.pag=Math.min(Math.max(0,FIL.pag||0),tot-1);ALB={S,tot,t:null,fin:null};
+  const ctl=`<div class="va-albctl"><div class="seg" role="radiogroup" aria-label="Orden del álbum">${[['num','Por número'],['rar','Por rareza']].map(([k,x])=>`<button type="button" role="radio" aria-checked="${F.ord===k}" class="${F.ord===k?'on':''}" data-vx="aord" data-vi="${k}">${x}</button>`).join('')}</div>
+    ${s?`<button type="button" class="chip${hue?' on':''}" aria-pressed="${hue}" data-vx="ahue">Huecos de las que faltan</button>`:''}</div>`;
+  if(!S.length)return `<div class="va-alb">${ctl}<p class="small muted" style="margin:0">Aún no tienes ninguna de este set aquí. Activa «Huecos de las que faltan» para ver el álbum entero.</p></div>`;
+  return `<div class="va-alb">${ctl}
+    <p class="tiny muted" style="margin:0">${F.ord==='rar'?'Ordenado por rareza y, dentro de cada una, por número.':'Cada número con sus variantes seguidas: normal, Full Art y Foil. Al final, misiones, legendarias y promos.'} Toca un bolsillo para ver la carta.</p>
+    <div class="va-alb-stage" id="va-alb-st"><button type="button" class="va-flip prev" data-vx="apag" data-vi="-1" aria-label="Página anterior"${FIL.pag?'':' disabled'}>‹</button>
+      <div class="va-alb-pg" id="va-alb-pg">${pagina(FIL.pag)}</div>
+      <button type="button" class="va-flip next" data-vx="apag" data-vi="1" aria-label="Página siguiente"${FIL.pag<tot-1?'':' disabled'}>›</button></div>
+    <div class="va-albnav"><span class="small" id="va-alb-n" aria-live="polite">Página ${FIL.pag+1} de ${tot}</span>${tot>1?`<input type="range" id="va-alb-r" min="1" max="${tot}" value="${FIL.pag+1}" aria-label="Ir a la página">`:''}</div></div>`}
+function navAlb(){if(!ALB)return;const n=$v('va-alb-n'),r=$v('va-alb-r'),st=$v('va-alb-st');
+  if(n)n.textContent='Página '+(FIL.pag+1)+' de '+ALB.tot;if(r)r.value=FIL.pag+1;
+  if(st){const a=st.querySelector('.va-flip.prev'),b=st.querySelector('.va-flip.next');if(a)a.disabled=!FIL.pag;if(b)b.disabled=FIL.pag>=ALB.tot-1}}
+function pasaPag(to){if(!ALB)return;to=Math.max(0,Math.min(ALB.tot-1,to));const cur=FIL.pag,pg=$v('va-alb-pg');
+  if(ALB.fin){clearTimeout(ALB.t);ALB.fin()}
+  if(to===cur||!pg)return;
+  const st=pg.parentNode,fwd=to>cur,red=matchMedia('(prefers-reduced-motion: reduce)').matches,leaf=document.createElement('div');
+  leaf.className='va-alb-pg va-leaf '+(red?(fwd?'fout':'fin'):(fwd?'next':'prev'));leaf.setAttribute('aria-hidden','true');
+  FIL.pag=to;
+  if(fwd){leaf.innerHTML=pg.innerHTML;pg.innerHTML=pagina(to)}else leaf.innerHTML=pagina(to);
+  st.appendChild(leaf);if(!red)st.classList.add('turning');navAlb();
+  ALB.fin=()=>{ALB.fin=null;leaf.remove();st.classList.remove('turning');if(!fwd&&pg.isConnected)pg.innerHTML=pagina(to)};
+  ALB.t=setTimeout(()=>ALB&&ALB.fin&&ALB.fin(),red?240:740)}
+function verSlot(i){const o=ALB&&ALB.S[+i];if(!o)return;
+  if(!o.h){const x=o.x;openSheet(x.nm,`<div class="va-slot"><div class="va-sim" style="background-image:url(img/${E(x.im)}.webp)"></div><dl><dt>Impresión</dt><dd>${E(x.imp||'–')}</dd><dt>Tienes</dt><dd>${o.q} · ${o.val!=null?eur(o.val):'sin precio'}</dd></dl></div>`);return}
+  const h=o.h,own=o.q>0,eds=h.imps.slice().sort((a,b)=>(NCC_SETORD[a.s]||9)-(NCC_SETORD[b.s]||9));
+  openSheet(h.nm+(h.sub?' · '+h.sub:''),`<div class="va-slot"><div class="va-sim${own?'':' hole'}"${h.im?` style="background-image:url(img/${E(h.im)}.webp)"`:''}></div>
+    <dl><dt>Número</dt><dd>${E(etqNo(h))}</dd><dt>Rareza</dt><dd>${E(NCC.rar[h.r]||h.r)}</dd><dt>Variante</dt><dd>${E(varTxt(h.no))}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}</dd>
+      <dt>Tipo</dt><dd>${E(TIPO1[h.tipo]||'–')}</dd><dt>Set</dt><dd>Set ${h.s}</dd>
+      <dt>La tienes</dt><dd>${own?`<b class="va-tengo">${ic('check')} ${o.q} ${o.q===1?'copia':'copias'}</b>${o.val?' · vale hoy '+eur(o.val):''}`:'<span class="va-down">No, te falta</span>'}</dd>
+      ${own?'':`<dt>Comprarla</dt><dd>${h.desde!=null?'desde '+eur(h.desde)+' (la edición más barata)':'sin precio de mercado'}</dd>`}</dl>
+    <div class="va-eds"><b class="small">Ediciones y precio de referencia</b>${eds.map(r=>`<div class="row small"><span class="grow">${E(NCC.ed[r.s]||r.s)} · ${E(r.no)}</span><b>${r.p!=null?eur(r.p):'–'}</b></div>`).join('')}</div></div>`)}
+/* pasar página: deslizar, teclado y barra */
+(function(){let x0=null,y0=0;
+  document.addEventListener('touchstart',e=>{if(!e.target.closest||!e.target.closest('#va-alb-st')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  document.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4)pasaPag(FIL.pag+(dx<0?1:-1))},{passive:true});
+  document.addEventListener('keydown',e=>{if(!$v('va-alb-pg')||e.altKey||e.ctrlKey||e.metaKey)return;const t=e.target,tg=t&&t.tagName;
+    if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;if(document.querySelector('#sheet.on'))return;
+    if(e.key==='ArrowRight'){pasaPag(FIL.pag+1);e.preventDefault()}else if(e.key==='ArrowLeft'){pasaPag(FIL.pag-1);e.preventDefault()}});
+  document.addEventListener('input',e=>{if(e.target&&e.target.id==='va-alb-r'){const n=$v('va-alb-n');if(n&&ALB)n.textContent='Página '+e.target.value+' de '+ALB.tot}});
+  document.addEventListener('change',e=>{if(e.target&&e.target.id==='va-alb-r')pasaPag(+e.target.value-1)});
+})();
+/* ===== ALBUM:FIN ===== */
 function cartera(S){const c=S.car,C=S.C,A=analiza(c),v=A.v,G=v.G,bajas=c.items.filter(x=>x.baja),h=C.hist[c.id]||[],n=cuenta(c.items)+bajas.reduce((s,x)=>s+x.q,0),col=c.tipo==='col';
   const borrar=C.lista.length>1?(preg('dc:'+c.id,`¿Borrar «${c.nombre}»${n?(n===1?' y su carta':' y sus '+n+' cartas'):''}? No se puede deshacer.`,'Sí, borrar')||`<button type="button" class="btn ghost sm" data-vx="ask" data-vi="dc:${E(c.id)}">Borrar</button>`):'';
   const acc=`<div class="row va-cacc"><button type="button" class="btn ghost sm" data-vx="cedit">Editar</button>${G.length?`<button type="button" class="btn sec sm" data-vx="xpdf">PDF</button><button type="button" class="btn sec sm" data-vx="xhtml">HTML</button><button type="button" class="btn ghost sm" data-vx="copiar">${ic('copy')} CSV</button>`:''}${borrar}</div>`;
@@ -4981,7 +5131,7 @@ function cartera(S){const c=S.car,C=S.C,A=analiza(c),v=A.v,G=v.G,bajas=c.items.f
   const des=tabla('Por rareza',rar,k=>NCC.rar[k]||(k?k:'Sin impresión en el mercado'),conLista)+tabla('Por tipo de carta',tip,k=>TIPO_TXT[k]||k,conLista);
   const mias=p.G.length?`<div class="va-list">${p.G.map(filaGrupo).join('')}</div>`:`<p class="small muted" style="margin:0">Aún no tienes ninguna de este set aquí.</p>`;
   const vista=conLista?`<div class="seg va-vista">${[['lista','Lista del set'],['mias','Mis cartas ('+p.q+')']].map(([k,x])=>`<button type="button" class="${FIL.vista===k?'on':''}" aria-pressed="${FIL.vista===k}" data-vx="fvista" data-vi="${k}">${x}</button>`).join('')}</div>`:'';
-  return `<div class="panel stack va-cart">${hero}${acc}${formNueva(true)}${tabs}${cab}${des}${vista}${conLista&&FIL.vista!=='mias'?checklist(s,p):mias}${bj}
+  return `<div class="panel stack va-cart">${hero}${acc}${formNueva(true)}${tabs}${cab}${fmtSel()}${fmt().f==='album'?album(s,p,col):resumenL(p,L)+des+vista+(conLista&&FIL.vista!=='mias'?checklist(s,p):mias)}${bj}
     <p class="tiny muted" style="margin:0">«Hoy» = precio de referencia de ${E(FUENTE_NCC)}: ventas reales sin gradear. Sin ventas (o valorada a mano) sale «–» y no suma.</p>${evolucion(h)}</div>`}
 /* «Mover o ya no la tengo» de una impresión de la cartera */
 function verGrupo(k){const S=est(),g=grupos(S.cartera).find(x=>x.k===k);if(!g){MV=null;closeSheet();return}
@@ -5153,7 +5303,7 @@ function accion(a,v){
     case 'cerrar':cerrarSesion();break;
     case 'verses':PREG=null;verSes(v);break;
     case 'copiar':copiar();break
-    case 'ver':{const S=est();if(S.C.lista.some(c=>c.id===v)){S.C.ver=v;S.C.destino=v;guardaCarteras(S.C)}CR=null;PREG=null;FIL.set=null;FIL.vista='lista';render();break}
+    case 'ver':{const S=est();if(S.C.lista.some(c=>c.id===v)){S.C.ver=v;S.C.destino=v;guardaCarteras(S.C)}CR=null;PREG=null;FIL.set=null;FIL.vista='lista';FIL.pag=0;render();break}
     case 'cnueva':CR=CR&&CR.paso!=='ren'?null:{paso:'tipo'};render();break;
     case 'ctipo':CR={paso:v==='col'?'col':'car',sets:[1],nom:v==='col'?nomCol([1]):'',toc:false};render();setTimeout(()=>{const i=$v('va-cnom');if(i&&v!=='col')i.focus()},30);break;
     case 'cset':if(CR){const k=+v,s=CR.sets,i=s.indexOf(k);if(i>=0)s.splice(i,1);else s.push(k);s.sort();if(!CR.toc)CR.nom=nomCol(s);render()}break;
@@ -5161,10 +5311,15 @@ function accion(a,v){
     case 'cetipo':if(CR&&CR.paso==='ren'){CR.tipo=v==='col'?'col':'car';render()}break;
     case 'ccancel':CR=null;render();break;
     case 'cguardar':guardaForm();break;
-    case 'fset':{const S=est();if(S.pend)guardaCarteras(S.C)}FIL.set=+v;render();break;   // toque de la persona: guarda el punto de historial del día
+    case 'fset':{const S=est();if(S.pend)guardaCarteras(S.C)}FIL.set=+v;FIL.pag=0;render();break;   // toque de la persona: guarda el punto de historial del día
     case 'fgr':FIL.gr=v;render();break;
     case 'fver':FIL.ver=v;render();break;
     case 'fvista':FIL.vista=v;render();break;
+    case 'fmt':{const F=fmt();F.f=v==='album'?'album':'lista';guardaFmt(F);render();break}
+    case 'aord':{const F=fmt();F.ord=v==='rar'?'rar':'num';guardaFmt(F);FIL.pag=0;render();break}
+    case 'ahue':{const F=fmt(),k=est().car.tipo==='col'?'col':'car';F.hue[k]=!F.hue[k];guardaFmt(F);FIL.pag=0;render();break}
+    case 'apag':pasaPag(FIL.pag+(+v));break;
+    case 'aslot':verSlot(v);break;
     case 'buscar':BUS=!BUS;render();if(BUS)setTimeout(()=>{const i=$v('va-q');if(i){i.focus();i.scrollIntoView({block:'center'})}},50);break;
     case 'hist':openSheet('Sesiones guardadas',`<div class="stack" id="va-sheet">${historial(est())}</div>`);break;
     case 'cmas':MV=null;verGrupo(v);break;
