@@ -4034,6 +4034,16 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 .va-ckt{display:flex;flex-direction:column;min-width:0}
 .va-ckt b,.va-ckt .tiny{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .va-ckp{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:var(--fs-sm,.85rem)}
+.va-ckr[role="button"]{cursor:pointer;border-radius:10px;padding-left:4px;padding-right:4px;margin:0 -4px}
+.va-ckr[role="button"]:hover,.va-ckr[role="button"]:focus-visible{background:color-mix(in srgb,var(--orange) 10%,transparent);outline:none}
+.va-ckr[role="button"] .th{pointer-events:none}
+.va-fbt{display:flex;flex-direction:column;gap:4px;flex:none;align-items:stretch}
+.va-d-chk .va-d-add{pointer-events:auto;margin-top:8px;justify-self:center}
+#sheet-b .va-hu .va-mvsel,#sheet-b #va-gsel{flex:none;width:100%;min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit}
+#sheet-b .va-hu .va-step{display:inline-flex;align-items:center;gap:8px}
+#sheet-b .va-hu .va-step b{min-width:1.6em;text-align:center;font-family:var(--f-display)}
+#sheet-b .va-hu .va-step .ibtn{width:34px;height:34px;font-size:var(--fs-lg,1.1rem);font-weight:700}
+#sheet-b .va-hu .ibtn[disabled]{opacity:.4;cursor:default}
 .va-tengo{display:inline-flex;align-items:center;gap:2px;color:var(--ok)}
 .va-tengo svg{width:16px;height:16px}
 .va-sets,.va-fil,.va-vista{align-self:flex-start;max-width:100%}
@@ -4799,11 +4809,12 @@ function comprobarDirecto(i,g,aMano){const ent=indice()[i],mk=$v('va-dmarco'),bo
   const t=tengo(ent),nm=ent.title+(ent.ver?' · '+ent.ver:'');DIR.chk.n++;
   if(t.si){DIR.chk.si++;box.className='va-d-chk si';box.innerHTML='<b>EN COLECCIÓN</b><span>'+E(nm)+'</span><i>'+E(t.donde)+'</i>'}
   else{DIR.chk.no++;const F=leeFaltan(),ya=F.some(x=>x.im===ent.im);if(!ya){F.unshift({im:ent.im,code:ent.code||'',nm:ent.title,sub:ent.ver||'',f:hoyISO()});guardaFaltan(F)}
-    box.className='va-d-chk no';box.innerHTML='<b>NO LA TIENES</b><span>'+E(nm)+'</span><i>'+(t.otra?'Tienes otra versión ('+E(t.dondeOtra)+'). ':'')+(ya?'Ya estaba en «Cartas que faltan».':'Apuntada en «Cartas que faltan».')+'</i>'}
+    box.className='va-d-chk no';const dn=est().C,dd=dn.lista.find(c=>c.id===dn.destino)||dn.lista[0];
+    box.innerHTML='<b>NO LA TIENES</b><span>'+E(nm)+'</span><i>'+(t.otra?'Tienes otra versión ('+E(t.dondeOtra)+'). ':'')+(ya?'Ya estaba en «Cartas que faltan».':'Apuntada en «Cartas que faltan».')+'</i>'+(dd?'<button type="button" class="btn sm va-d-add" data-vx="d-add" data-vi="'+i+'">Añadir a «'+E(dd.nombre)+'»</button>':'')}
   box.hidden=false;void box.offsetWidth;box.classList.add('anim');
   if(aMano){DIR.man={g,t:performance.now()};if(DIR.seg)DIR.seg.fijar(g)}
   DIR.dn=0;DIR.dk='';$v('va-dcand').hidden=true;
-  mk.className='va-d-marco '+(t.si?'ok':'mal');clearTimeout(DIR.okTm);DIR.okTm=setTimeout(()=>{mk.className='va-d-marco';box.hidden=true},2600);$v('va-dprog').style.width='0';
+  mk.className='va-d-marco '+(t.si?'ok':'mal');clearTimeout(DIR.okTm);DIR.okTm=setTimeout(()=>{mk.className='va-d-marco';if(t.si)box.hidden=true},2600);$v('va-dprog').style.width='0';
   if(t.si)pitar();else pitarNo();if(navigator.vibrate)try{navigator.vibrate(t.si?60:[40,60,40])}catch(_){}
   $v('va-dpista').textContent='Retira la carta y pon la siguiente';try{pintaDirecto()}catch(_){}}
 function pitarNo(){if(!sonidoOn()||!DIR.ac)return;try{[0,0.16].forEach(d=>{const o=DIR.ac.createOscillator(),g=DIR.ac.createGain(),t=DIR.ac.currentTime+d;
@@ -4815,7 +4826,8 @@ function panelComprobar(){const F=leeFaltan(),dir=camaraPosible()&&!DIR.bloq;
     <p class="small" style="margin:0">Escanea las cartas que quieras, una detrás de otra. Si ya está en alguna de tus colecciones o carteras parpadea en verde «En colección»; si no la tienes, se apunta sola en la lista de cartas que faltan. No guarda nada en tu colección.</p>
     ${dir?'':`<p class="small muted" style="margin:0">${E(DIR.bloq||'La cámara en directo no está disponible aquí. Ábrelo desde el móvil, en la web de la app.')}</p>`}
     <details class="acc va-falt"${F.length?' open':''}><summary>Cartas que faltan <span class="pill ${F.length?'bad':'line'}">${F.length}</span></summary><div class="acc-b stack">
-      ${F.length?`${F.map((x,j)=>`<div class="wrow">${th(x.im,'sm')}<div class="grow"><b>${E(x.nm)}</b><div class="tiny">${E(x.sub)}${x.code?' · '+E(x.code):''}${x.f?' · '+fmtF(x.f):''}</div></div><button type="button" class="btn ghost sm" data-vx="f-quita" data-vi="${j}" aria-label="Quitar ${E(x.nm)} de la lista">Quitar</button></div>`).join('')}
+      ${F.length?`${F.map((x,j)=>`<div class="wrow">${th(x.im,'sm')}<div class="grow"><b>${E(x.nm)}</b><div class="tiny">${E(x.sub)}${x.code?' · '+E(x.code):''}${x.f?' · '+fmtF(x.f):''}</div></div><div class="va-fbt"><button type="button" class="btn sm" data-vx="f-add" data-vi="${j}" aria-label="Añadir ${E(x.nm)} a mi colección">Añadir</button><button type="button" class="btn ghost sm" data-vx="f-quita" data-vi="${j}" aria-label="Quitar ${E(x.nm)} de la lista">Quitar</button></div></div>`).join('')}
+        <p class="tiny muted" style="margin:0">«Añadir» la guarda en la colección o cartera elegida arriba, con su impresión más vendida (luego puedes cambiarla tocándola en el álbum).</p>
         <div class="row"><button type="button" class="btn sec sm" data-vx="f-copia">Copiar la lista</button><button type="button" class="btn ghost sm" data-vx="f-vacia">${FV?'Toca otra vez para vaciarla':'Vaciar la lista'}</button></div>`
         :'<p class="small muted" style="margin:0">Vacía. Las cartas que escanees y no tengas aparecerán aquí.</p>'}</div></details></div>`}
 let FV=false;
@@ -5097,7 +5109,7 @@ function checklist(s,p){const L=catalogo().lista[s],gs=GRUPOS.filter(([k])=>L.so
     <div class="seg va-fil">${[['todas','Todas'],['tengo','Tengo'],['faltan','Me faltan']].map(([k,x])=>`<button type="button" class="${FIL.ver===k?'on':''}" aria-pressed="${FIL.ver===k}" data-vx="fver" data-vi="${k}">${x}</button>`).join('')}</div>
     ${falt.length?`<p class="tiny muted" style="margin:0">Te faltan ${falt.length} de ${enG.length}. Comprarlas costaría desde ${eur(cuesta)}${sinP?` (sin contar ${sinP} sin precio)`:''}: la impresión más barata de cada una.</p>`:`<p class="small" style="margin:0"><b>Tienes todas las de este grupo.</b></p>`}
     <div class="va-ck">${vis.map(h=>{const q=p.tengo.get(h.k)||0,vv=p.val.get(h.k);
-      const vi=varDe(h.no);return `<div class="va-ckr${q?' on':''}"><span class="va-ckn">${E(h.pr?'Promo '+h.no:h.no)}</span>${th(h.im,'sm')}<span class="grow va-ckt"><b>${E(h.nm)}${vi?`<span class="va-ckv v${vi}">${E(varTxt(h.no))}</span>`:''}</b><span class="tiny muted">${E(NCC.rar[h.r]||h.r)}${TIPO1[h.tipo]?' · '+TIPO1[h.tipo]:''}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}${h.sub?' · '+E(h.sub):''}</span></span>
+      const vi=varDe(h.no);return `<div class="va-ckr${q?' on':''}" role="button" tabindex="0" data-vx="hueco" data-vi="${s}|${E(h.k)}" aria-label="${E(h.nm)}: ${q?'tienes '+q:'no la tienes'}. Toca para añadir, quitar o cambiar la impresión"><span class="va-ckn">${E(h.pr?'Promo '+h.no:h.no)}</span>${th(h.im,'sm')}<span class="grow va-ckt"><b>${E(h.nm)}${vi?`<span class="va-ckv v${vi}">${E(varTxt(h.no))}</span>`:''}</b><span class="tiny muted">${E(NCC.rar[h.r]||h.r)}${TIPO1[h.tipo]?' · '+TIPO1[h.tipo]:''}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}${h.sub?' · '+E(h.sub):''}</span></span>
         <span class="va-ckp">${q?`<b class="va-tengo">${ic('check')}${q>1?' '+q:''}</b>${vv?`<span class="tiny">${eur(vv)}</span>`:''}`:h.desde!=null?`<span class="tiny muted">desde</span> ${eur(h.desde)}`:'<span class="tiny muted">sin precio</span>'}</span></div>`}).join('')||'<p class="small muted" style="margin:0">Ninguna en esta lista.</p>'}</div>`}
 function filaGrupo(g){const d=g.hoy!=null?g.hoy-g.guard:null;
   return fila(g.x,{edit:'ca',key:g.k,del:'qc',q:g.q,mas:g.k,precios:`<div class="small va-cp"><span>${g.q}×</span><span>guardado <b>${eur(g.guard)}</b></span><span>hoy <b>${g.hoy!=null?eur(g.hoy):'–'}</b></span>${d!=null?`<span class="${d>0.005?'va-up':d<-0.005?'va-down':''}">${d>0.005?'+':''}${eur(d)}</span>`:''}</div>`})}
@@ -5194,13 +5206,7 @@ function pasaPag(to){if(!ALB)return;const cur=FIL.pag,pg=$v('va-alb-pg'),dos=ALB
   ALB.t=setTimeout(()=>ALB&&ALB.fin&&ALB.fin(),red?240:740)}
 function verSlot(i){const o=ALB&&ALB.S[+i];if(!o)return;
   if(!o.h){const x=o.x;openSheet(x.nm,`<div class="va-slot"><div class="va-sim" style="background-image:url(img/${E(x.im)}.webp)"></div><dl><dt>Impresión</dt><dd>${E(x.imp||'–')}</dd><dt>Tienes</dt><dd>${o.q} · ${o.val!=null?eur(o.val):'sin precio'}</dd></dl></div>`);return}
-  const h=o.h,own=o.q>0,eds=h.imps.slice().sort((a,b)=>(NCC_SETORD[a.s]||9)-(NCC_SETORD[b.s]||9));
-  openSheet(h.nm+(h.sub?' · '+h.sub:''),`<div class="va-slot"><div class="va-sim${own?'':' hole'}"${h.im?` style="background-image:url(img/${E(h.im)}.webp)"`:''}></div>
-    <dl><dt>Número</dt><dd>${E(etqNo(h))}</dd><dt>Rareza</dt><dd>${E(NCC.rar[h.r]||h.r)}</dd><dt>Variante</dt><dd>${E(varTxt(h.no))}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}</dd>
-      <dt>Tipo</dt><dd>${E(TIPO1[h.tipo]||'–')}</dd><dt>Set</dt><dd>Set ${h.s}</dd>
-      <dt>La tienes</dt><dd>${own?`<b class="va-tengo">${ic('check')} ${o.q} ${o.q===1?'copia':'copias'}</b>${o.val?' · vale hoy '+eur(o.val):''}`:'<span class="va-down">No, te falta</span>'}</dd>
-      ${own?'':`<dt>Comprarla</dt><dd>${h.desde!=null?'desde '+eur(h.desde)+' (la edición más barata)':'sin precio de mercado'}</dd>`}</dl>
-    <div class="va-eds"><b class="small">Ediciones y precio de referencia</b>${eds.map(r=>`<div class="row small"><span class="grow">${E(NCC.ed[r.s]||r.s)} · ${E(r.no)}</span><b>${r.p!=null?eur(r.p):'–'}</b></div>`).join('')}</div></div>`)}
+  verHueco(o.h.s,o.h.k)}
 /* pasar página: deslizar, teclado y barra */
 (function(){let x0=null,y0=0;
   document.addEventListener('touchstart',e=>{if(!e.target.closest||!e.target.closest('#va-alb-st')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
@@ -5247,6 +5253,7 @@ function verGrupo(k){const S=est(),g=grupos(S.cartera).find(x=>x.k===k);if(!g){M
   const otras=S.C.lista.filter(c=>c.id!==S.car.id);
   openSheet('Mover o ya no la tengo',`<div class="stack va-mv">
     <div class="row va-mvc">${th(g.x.im,'sm')}<div class="grow"><b>${E(g.x.nm)}</b>${g.x.sub?`<span class="small"> · ${E(g.x.sub)}</span>`:''}<div class="tiny muted">${E(g.x.imp)}</div><div class="small">Tienes ${g.q} en «${E(S.car.nombre)}»</div></div></div>
+    ${(()=>{const e=g.x.im?indice()[THIDX.get(g.x.im)]:null,ops=e&&g.x.n!=null?todas(e).slice().sort((a,b)=>varDe(a.no)-varDe(b.no)||(NCC_SETORD[a.s]||9)-(NCC_SETORD[b.s]||9)):[];return ops.length>1?`<div class="stack" style="gap:6px"><label class="small" for="va-gsel"><b>Impresión</b> (edición, variante y rareza) · si el escáner se equivocó, elige la buena</label><select id="va-gsel" class="va-mvsel" data-gsel="${E(k)}" aria-label="Impresión">${ops.map(o=>`<option value="${o.n}"${o.n===g.x.n?' selected':''}>${E(impOpt(o))}</option>`).join('')}</select></div>`:''})()}
     ${g.q>1?`<div class="row"><span class="small grow">¿Cuántas?</span><span class="va-step"><button type="button" class="ibtn" data-vx="mv-" aria-label="Una menos">−</button><b>${MV.q}</b><button type="button" class="ibtn" data-vx="mv+" aria-label="Una más">+</button></span></div>`:''}
     <div class="stack" style="gap:6px"><b class="small">Mover a otra cartera</b>${otras.length?`<div class="row"><select id="va-mvdest" class="va-mvsel" aria-label="Cartera de destino">${otras.map(c=>`<option value="${E(c.id)}">${E(c.nombre)}</option>`).join('')}</select><button type="button" class="btn sm" data-vx="mover">Mover ${MV.q}</button></div>`
       :`<p class="small muted" style="margin:0">No tienes otra: créala con el botón «+».</p>`}</div>
@@ -5261,6 +5268,39 @@ function moverGrupo(baja){const S=est(),g=MV&&grupos(S.cartera).find(x=>x.k===MV
   if(baja){const out=saca(S.car.items,g,q);out.forEach(x=>{x.baja={t:baja,f:hoyISO()};S.car.items.push(x)});msg=(q===1?'Marcada como ':q+' marcadas como ')+(baja==='v'?'vendida':'cambiada')+(q===1?'':'s')}
   else{const sel=$v('va-mvdest'),d=sel&&S.C.lista.find(c=>c.id===sel.value);if(!d)return;d.items.push(...saca(S.car.items,g,q));msg=(q===1?'Movida':q+' movidas')+' a «'+d.nombre+'»'}
   if(!guardaCarteras(S.C))return;MV=null;closeSheet();render();toast(msg)}
+/* ficha de una carta del álbum o de la lista del set: cuántas tienes, añadir y cambiar la impresión (edición, variante o rareza) */
+let HU=null;   // {s,k,n,conf}: hueco abierto, impresión elegida para añadir y si se ha pedido confirmar «Quitar todas»
+const lotesHueco=(S,s,k)=>S.cartera.filter(x=>{if(x.baja||x.n==null)return false;const r=NCMAP.get(x.n);return !!r&&(SETDE[r.s]||0)===s&&huecoDe(r)===k});
+/* impresiones que se pueden elegir para un hueco: todas las de su imagen y su código (Normal, Full Art, Foil, 1.ª y 2.ª edición…) */
+function opcionesImp(h){const e=h.im?indice()[THIDX.get(h.im)]:null;const L=e?todas(e):[];h.imps.forEach(r=>{if(L.indexOf(r)<0)L.push(r)});
+  return L.sort((a,b)=>varDe(a.no)-varDe(b.no)||(NCC_SETORD[a.s]||9)-(NCC_SETORD[b.s]||9)||a.no.localeCompare(b.no))}
+function nuevoDeImp(r){return limpiaItem({id:nid(),n:r.n,im:r.im||'',nm:r.nm,sub:r.sub||'',imp:impTxt(r),q:1,precio:r.p!=null?r.p:null,fuente:'mercado',fecha:hoyISO(),via:'mano'})}
+const impOpt=r=>(NCC.ed[r.s]||r.s)+' · '+r.no+' · '+varTxt(r.no)+' · '+(NCC.rar[r.r]||r.r)+(r.v&&!/^(Normal|Holo|Full Art)$/.test(r.v)?' · '+r.v:'')+(r.p!=null?' · '+eur(r.p):' · sin ventas');
+function verHueco(s,k){const S=est(),h=(catalogo().lista[s]||[]).find(x=>x.k===k);if(!h){HU=null;closeSheet();return}
+  const lots=lotesHueco(S,s,k),q=lots.reduce((a,x)=>a+x.q,0),ops=opcionesImp(h),val=lots.reduce((a,x)=>{const r=NCMAP.get(x.n);return a+(x.fuente!=='manual'&&r&&r.p!=null?r.p*x.q:0)},0);
+  if(!HU||HU.s!==s||HU.k!==k)HU={s,k,n:null,conf:false};
+  if(HU.n==null||!ops.some(o=>o.n===HU.n))HU.n=lots.length?lots[lots.length-1].n:(h.imps.slice().sort((a,b)=>(b.vt||0)-(a.vt||0))[0]||ops[0]).n;
+  const r=NCMAP.get(HU.n),col=S.car,otras=ops.some(o=>huecoDe(o)!==k||(SETDE[o.s]||0)!==s);
+  const nota=lots.length?'Si el escáner se equivocó de variante, rareza o edición, elige aquí la buena: cambian '+(q===1?'la que tienes':'las '+q+' de este hueco')+(otras?' y, si es otra variante o rareza, pasan a su propio hueco del álbum':'')+'.'
+    :r&&r.p!=null?'Se guarda al precio de referencia: '+eur(r.p)+' por carta.':'Sin ventas registradas: se guarda sin precio (ponlo en «Mis cartas» si quieres que sume).';
+  openSheet(h.nm+(h.sub?' · '+h.sub:''),`<div class="va-slot va-hu"><div class="va-sim${q?'':' hole'}"${h.im?` style="background-image:url(img/${E(h.im)}.webp)"`:''}></div>
+    <dl><dt>Número</dt><dd>${E(etqNo(h))} · Set ${s}</dd><dt>Rareza</dt><dd>${E(NCC.rar[h.r]||h.r)} · ${E(varTxt(h.no))}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}${TIPO1[h.tipo]?' · '+E(TIPO1[h.tipo]):''}</dd>
+      <dt>La tienes</dt><dd>${q?`<b class="va-tengo">${ic('check')} ${q} ${q===1?'copia':'copias'}</b> en «${E(col.nombre)}»${val?' · vale hoy '+eur(val):''}`:`<span class="va-down">No, te falta</span>${h.desde!=null?' · comprarla desde '+eur(h.desde):''}`}</dd></dl>
+    <div class="row"><span class="small grow"><b>Cuántas tienes</b></span><span class="va-step"><button type="button" class="ibtn" data-vx="hu-" aria-label="Una menos"${q?'':' disabled'}>−</button><b>${q}</b><button type="button" class="ibtn" data-vx="hu+" aria-label="Una más">+</button></span></div>
+    <div class="stack" style="gap:6px"><label class="small" for="va-husel"><b>Impresión</b> (edición, variante y rareza)</label>
+      <select id="va-husel" class="va-mvsel" data-husel="1" aria-label="Impresión">${ops.map(o=>`<option value="${o.n}"${o.n===HU.n?' selected':''}>${E(impOpt(o))}</option>`).join('')}</select>
+      <p class="tiny muted" style="margin:0">${E(nota)}</p></div>
+    ${q?`<div class="row"><button type="button" class="btn ghost sm" data-vx="cmas" data-vi="n${lots[lots.length-1].n}">Mover o vender</button><button type="button" class="btn ${HU.conf?'danger':'ghost'} sm" data-vx="hu0">${HU.conf?'¿Seguro? Toca otra vez':'Quitar todas'}</button></div>`
+      :`<div class="row"><button type="button" class="btn" data-vx="hu+">Añadir a «${E(col.nombre)}»</button></div>`}</div>`)}
+function cambiaHueco(d){const S=est();if(!HU)return;const lots=lotesHueco(S,HU.s,HU.k);
+  if(d>0){const l=lots[lots.length-1];if(l&&l.n===HU.n&&l.q<999)l.q+=1;else{const r=NCMAP.get(HU.n);if(!r)return;S.car.items.push(nuevoDeImp(r))}}
+  else if(d<0){const l=lots[lots.length-1];if(!l)return;l.q-=1;if(l.q<=0)S.car.items.splice(S.car.items.indexOf(l),1)}
+  else{if(!HU.conf){HU.conf=true;verHueco(HU.s,HU.k);return}lots.forEach(l=>S.car.items.splice(S.car.items.indexOf(l),1))}
+  HU.conf=false;if(!guardaCarteras(S.C))return;render();verHueco(HU.s,HU.k)}
+/* cambia la impresión de todo el hueco abierto (o solo la elegida para añadir, si no tienes ninguna) */
+function cambiaImp(n){const S=est(),r=NCMAP.get(Number(n));if(!HU||!r)return;const lots=lotesHueco(S,HU.s,HU.k),s2=SETDE[r.s]||0,k2=huecoDe(r);
+  if(lots.length){lots.forEach(x=>ponImpresion(x,r));if(!guardaCarteras(S.C))return;const q=lots.reduce((a,x)=>a+x.q,0);toast((q===1?'Cambiada a ':q+' cambiadas a ')+impTxt(r))}
+  HU={s:s2,k:k2,n:r.n,conf:false};render();if(s2)verHueco(s2,k2);else closeSheet()}
 function guardaForm(){if(!CR)return;const i=$v('va-cnom'),nom=String(i?i.value:CR.nom||'').replace(/\s+/g,' ').trim().slice(0,60);if(!nom){toast('Ponle un nombre');if(i)i.focus();return}
   const S=est(),C=S.C,ren=CR.paso==='ren',tipo=ren?CR.tipo:CR.paso,sets=CR.sets.slice().sort();
   if(tipo==='col'&&!sets.length){toast('Elige al menos un set');return}
@@ -5433,6 +5473,14 @@ function accion(a,v){
     case 'buscar':BUS=!BUS;render();if(BUS)setTimeout(()=>{const i=$v('va-q');if(i){i.focus();i.scrollIntoView({block:'center'})}},50);break;
     case 'hist':openSheet('Sesiones guardadas',`<div class="stack" id="va-sheet">${historial(est())}</div>`);break;
     case 'cmas':MV=null;verGrupo(v);break;
+    case 'hueco':{const i=String(v).indexOf('|');if(i<0)break;HU=null;verHueco(+v.slice(0,i),v.slice(i+1));break}
+    case 'hu+':cambiaHueco(1);break;
+    case 'hu-':cambiaHueco(-1);break;
+    case 'hu0':cambiaHueco(0);break;
+    case 'f-add':{const F=leeFaltan(),x=F[+v];if(!x)break;const S=est(),i=THIDX.get(x.im),e=i!=null?indice()[i]:null;if(!e){toast('No encuentro esa carta');break}
+      const d=S.C.lista.find(c=>c.id===S.C.destino)||S.car;d.items.push(itemDe(e,'mano'));if(guardaCarteras(S.C))toast('Añadida a «'+d.nombre+'»: '+e.title);render();break}
+    case 'd-add':{const S=est(),ent=indice()[+v],box=$v('va-dchk');if(!ent)break;const d=S.C.lista.find(c=>c.id===S.C.destino)||S.car;d.items.push(itemDe(ent,'directo'));
+      if(guardaCarteras(S.C)&&box){box.className='va-d-chk si';box.innerHTML='<b>AÑADIDA</b><span>'+E(ent.title+(ent.ver?' · '+ent.ver:''))+'</span><i>En «'+E(d.nombre)+'»</i>';pitar();clearTimeout(DIR.okTm);DIR.okTm=setTimeout(()=>{box.hidden=true},1800)}break}
     case 'mv-':case 'mv+':if(MV){MV.q+=a==='mv+'?1:-1;verGrupo(MV.k)}break;
     case 'mover':moverGrupo(null);break;
     case 'baja':moverGrupo(v==='c'?'c':'v');break;
@@ -5465,6 +5513,7 @@ function atar(){const root=$v('va-root');if(!root||atado)return;atado=true;
   ['va-cam','va-file'].forEach(id=>$v(id).addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)nuevaFoto(f)}));
   $v('va-vid').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)nuevoVideo(f)});
   document.addEventListener('click',ev=>{const el=ev.target.closest&&ev.target.closest('[data-vx]');if(!el)return;ev.preventDefault();accion(el.dataset.vx,el.dataset.vi||'')});
+  root.addEventListener('keydown',ev=>{if(ev.key!=='Enter'&&ev.key!==' ')return;const el=ev.target.closest&&ev.target.closest('[data-vx][role="button"]');if(!el||el.tagName==='BUTTON')return;ev.preventDefault();accion(el.dataset.vx,el.dataset.vi||'')});
   root.addEventListener('input',ev=>{const t=ev.target;
     if(t.id==='va-q'){SC.q=t.value;clearTimeout(t._h);t._h=setTimeout(render,180)}
     else if(t.id==='va-nom'){const v=t.value.slice(0,80);clearTimeout(atar._n);atar._n=setTimeout(()=>{const a=est().abierta;a.nombre=v;guardaAbierta(a);const b=root.querySelector('.va-bar-t .tiny');if(b)b.textContent=nombreSes(a)+' · '+cuenta(a.items)+(cuenta(a.items)===1?' carta':' cartas')},500)}
@@ -5472,11 +5521,13 @@ function atar(){const root=$v('va-root');if(!root||atado)return;atado=true;
     else if(t.id==='va-nota'&&SC.sel)SC.sel.nota=t.value.slice(0,200);
     else if(t.id==='va-man'&&SC.sel){SC.sel.manual=t.value;const b=root.querySelector('[data-vx="anadir"]');if(b){const v=precioTxt(t.value);b.textContent='Añadir a la sesión · '+(v>=0?eur(v*SC.sel.q):'–')}}});
   root.addEventListener('keydown',ev=>{if(ev.target.id==='va-cnom'){if(ev.key==='Enter'){ev.preventDefault();guardaForm()}else if(ev.key==='Escape'){CR=null;render()}}});
-  root.addEventListener('change',ev=>{const t=ev.target;
+  document.addEventListener('change',ev=>{const t=ev.target;
     if(t.id==='va-dest'){const S=est();if(S.C.lista.some(c=>c.id===t.value)){S.C.destino=t.value;guardaCarteras(S.C);render()}return}
     if(t.id==='va-est'&&SC.sel)SC.sel.estado=t.value;
     if(t.id==='va-usarman'&&SC.sel){SC.sel.usarManual=t.checked;render();if(t.checked)setTimeout(()=>{const i=$v('va-man');if(i)i.focus()},30)}
     if(t.dataset.isel){const a=est().abierta,x=a.items.find(y=>y.id===t.dataset.isel),r=NCMAP.get(Number(t.value));if(x&&r){ponImpresion(x,r);guardaAbierta(a);render()}}
+    if(t.dataset.husel)cambiaImp(t.value);
+    if(t.dataset.gsel){const S=est(),g=grupos(S.cartera).find(x=>x.k===t.dataset.gsel),r=NCMAP.get(Number(t.value));if(g&&r){g.lots.forEach(x=>ponImpresion(x,r));if(guardaCarteras(S.C)){toast((g.q===1?'Cambiada a ':g.q+' cambiadas a ')+impTxt(r));MV=null;render();verGrupo('n'+r.n)}}}
     if(t.dataset.vsel!=null){const x=VID.lista[+t.dataset.vsel],r=NCMAP.get(Number(t.value));if(x&&r){x.n=r.n;render()}}
     if(t.dataset.pm){const v=precioTxt(t.value);if(!(v>=0)){toast('Escribe un precio en euros, por ejemplo 2,50');return}
       const a=est().abierta,x=a.items.find(y=>y.id===t.dataset.pm);if(x){x.precio=Math.round(v*100)/100;x.fuente='manual';x.t='precio puesto a mano';guardaAbierta(a);render()}}});
