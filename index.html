@@ -4142,6 +4142,19 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.va-pk.foil.on .va-pki::after{animation:none}}
 
 .va-vers{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}
+/*ED1812:CSS*/
+.va-d-ult.ed{flex-wrap:wrap}
+.va-d-ed{flex-basis:100%;display:flex;align-items:center;gap:8px;min-width:0}
+.va-d-ed img,.va-ed-img{display:block;flex:1;min-width:0;max-width:100%;height:auto;border-radius:6px;border:1px solid var(--line2);image-rendering:auto}
+.va-d-ed .va-ed-k{display:flex;flex-direction:column;gap:4px;flex:none}
+.va-ed-b{min-width:46px;min-height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+.va-ed-b.on{background:var(--orange);border-color:var(--orange);color:var(--accent-ink)}
+.va-ed-fila{display:flex;align-items:center;gap:8px;margin:4px 0 2px;max-width:420px}
+.va-ed-fila{flex-wrap:wrap}.va-ed-fila .va-ed-img{flex:1 1 100%}
+.va-ed-fila .va-ed-k{display:flex;gap:4px;flex:none}
+.va-ed-t{font-size:var(--fs-xs,.75rem);color:var(--muted)}
+.va-dir:has(.va-d-ult.ed:not([hidden])) .va-d-diag{visibility:hidden}
+/*ED1812:CSS-FIN*/
 .va-vers .chip{padding:3px 9px}
 
 .va-pk.hole{border-style:solid;border-color:rgba(255,255,255,.14);background:rgba(0,0,0,.25)}
@@ -4586,7 +4599,31 @@ const VVER={UMB:.05,refs:new Map(),
     return m/V.length}};
 function arcoDirecto(cp,top,a){const t=(top||[]).find(x=>x.g===a.g&&x.q)||null,ent=indice()[a.i];if(!t||!ent||t.q.land)return;
   VVER.ref(ent.im).then(ref=>{if(!ref)return;const v=VVER.arco(VVER.muestra(cp,t.q),ref);DIR.arco=DIR.arco||{};DIR.arco[ent.im]=Math.max(DIR.arco[ent.im]||0,v)}).catch(()=>{})}
+/*ED1812*/
+/* esquina de la edición: recorte enderezado de la franja de abajo a la derecha, desde el vídeo a resolución completa */
+const EDIMG=new Map();
+function esquinaEd(V,P){try{if(!V||!P||!P.q||P.q.land||!V.videoWidth)return null;const q=P.q,Z=P.Z,kx=Z.cw/Z.ow,ky=Z.chh/Z.oh;
+  const cx=Z.x0+q.cx*kx,cy=Z.y0+q.cy*ky,cw=q.cw*kx,ch=q.ch*ky,co=Math.cos(q.ang||0),si=Math.sin(q.ang||0);
+  // franja ancha (la posición del motor baila unos %): luego se recorta a la línea de texto blanco sobre la banda de color
+  const u0=.42,u1=.85,v0=.87,v1=.995,OW=480,OH=Math.round(OW*((v1-v0)*ch)/((u1-u0)*cw));if(!(OH>12&&OH<400))return null;
+  const ex=[(u1-u0)/OW*cw*co,(u1-u0)/OW*cw*si],ey=[-(v1-v0)/OH*ch*si,(v1-v0)/OH*ch*co];
+  const P0=[cx+(u0-.5)*cw*co-(v0-.5)*ch*si,cy+(u0-.5)*cw*si+(v0-.5)*ch*co],det=ex[0]*ey[1]-ey[0]*ex[1];if(!det)return null;
+  const a=ey[1]/det,c=-ey[0]/det,b=-ex[1]/det,d=ex[0]/det,e=-(a*P0[0]+c*P0[1]),f=-(b*P0[0]+d*P0[1]);
+  const cv=document.createElement('canvas');cv.width=OW;cv.height=OH;const x=cv.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+  x.setTransform(a,b,c,d,e,f);x.drawImage(V,0,0);x.setTransform(1,0,0,1,0,0);
+  const D=x.getImageData(0,0,OW,OH).data,xa=Math.round(OW*.3),xb=Math.round(OW*.88),fil=[];
+  for(let y=0;y<OH;y++){let col=0,bl=0;for(let i=xa;i<xb;i++){const k=(y*OW+i)*4,r=D[k],g=D[k+1],bb=D[k+2],mx=Math.max(r,g,bb),mn=Math.min(r,g,bb);
+      if(mn>185&&mx-mn<45)bl++;else if(mx>60&&(mx-mn)/mx>.28)col++}
+    const n=xb-xa;fil.push(col/n>.3&&bl/n>.04&&bl/n<.6)}
+  let best=null;for(let y=0;y<OH;){if(!fil[y]){y++;continue}let z=y;while(z<OH&&fil[z])z++;if(!best||z-y>best[1]-best[0])best=[y,z];y=z}
+  let out=cv;if(best&&best[1]-best[0]>=2){const th=best[1]-best[0],h=Math.min(OH,Math.max(26,Math.round(th*2.6))),y0=Math.max(0,Math.min(OH-h,Math.round((best[0]+best[1])/2-h/2)));
+    out=document.createElement('canvas');out.width=OW;out.height=h;out.getContext('2d').drawImage(cv,0,y0,OW,h,0,0,OW,h)}
+  return out.toDataURL('image/jpeg',.82)}catch(_){return null}}
+const esSet1=x=>{const r=x&&x.n!=null?NCMAP.get(x.n):null;return !!r&&(r.s==='KS-1'||r.s==='KS-2')};
+function edBotones(x,act){const r=NCMAP.get(x.n);const o=['KS-1','KS-2'].map(s=>NC.find(c=>c.s===s&&c.no===r.no)).filter(Boolean);if(o.length<2)return '';
+  return o.map(c=>`<button type="button" class="va-ed-b${c.n===x.n?' on':''}" aria-pressed="${c.n===x.n}" data-vx="${act}" data-vi="${E(x.id)}|${c.n}">${c.s==='KS-1'?'1.ª':'2.ª'}</button>`).join('')}
 function chipsEd(x){const r=x.n!=null?NCMAP.get(x.n):null;if(!r||(r.s!=='KS-1'&&r.s!=='KS-2')||x.fuente==='manual')return '';
+  {const ei=typeof EDIMG!=='undefined'&&EDIMG.get(x.id);if(ei)return `<div class="va-ed-fila"><img class="va-ed-img" src="${ei}" alt="Esquina de la carta: marca de la edición"><div class="va-ed-k">${edBotones(x,'iver')}</div></div>`}
   const o=['KS-1','KS-2'].map(s=>NC.find(c=>c.s===s&&c.no===r.no)).filter(Boolean);if(o.length<2)return '';
   return `<div class="va-vers" role="group" aria-label="Edición">${o.map(c=>`<button type="button" class="chip${c.n===x.n?' on':''}" aria-pressed="${c.n===x.n}" data-vx="iver" data-vi="${E(x.id)}|${c.n}">${c.s==='KS-1'?'1.ª ed.':'2.ª ed.'} <span class="tiny">${c.p!=null?eur(c.p):'–'}</span></button>`).join('')}</div>`}
 function selEd(){const s=edPref();return `<div class="va-vers" role="radiogroup" aria-label="Edición del Set 1 al escanear"><span class="tiny muted" style="align-self:center">Set 1, escaneo en</span>${[['KS-1','1.ª edición'],['KS-2','2.ª edición']].map(([k,t])=>`<button type="button" role="radio" class="chip${s===k?' on':''}" aria-checked="${s===k}" data-vx="edpref" data-vi="${k}">${t}</button>`).join('')}</div>`}
@@ -4733,7 +4770,7 @@ async function abrirDirecto(){
   motor().catch(()=>{});arrancar()}
 function arrancar(){clearTimeout(DIR.tm);DIR.vuelta=(DIR.vuelta||0)+1;DIR.fallos=0;bucle(DIR.vuelta)}
 async function encender(){apagar();
-  const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:DIR.cara},width:{ideal:1280},height:{ideal:720}}});
+  const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:DIR.cara},width:{ideal:1920},height:{ideal:1080}}});
   DIR.stream=s;DIR.v.srcObject=s;try{await DIR.v.play()}catch(_){}
   const t=s.getVideoTracks()[0];let caps={};try{caps=t.getCapabilities?t.getCapabilities():{}}catch(_){}
   $v('va-dluz').hidden=!caps.torch;DIR.luz=false;$v('va-dluz').textContent='Linterna';
@@ -4757,6 +4794,7 @@ async function vuelta(v){const V=DIR.v;
     let img=null;try{img=DIR.cx.getImageData(0,0,Z.ow,Z.oh)}catch(_){pausar('El navegador no deja leer la imagen de la cámara.');return}
     const cp=new ImageData(new Uint8ClampedArray(img.data),img.width,img.height);
     const r=await analizar(img,Z.rect);if(!DIR.on||v!==DIR.vuelta)return;
+    {const t0=(r.top||[])[0];DIR.pose=t0&&t0.q?{g:t0.g,q:t0.q,Z:{x0:Z.x0,y0:Z.y0,cw:Z.cw,chh:Z.chh,ow:Z.ow,oh:Z.oh},t:performance.now()}:DIR.pose}
     if(r.fallo){$v('va-ddiag').textContent=MT.roto?'motor en la página ('+MT.roto+')':'el motor no ha contestado';return}
     DIR.ms.push(r.ms);if(DIR.ms.length>20)DIR.ms.shift();
     const med=DIR.med=DIR.ms.slice().sort((a,b)=>a-b)[DIR.ms.length>>1],lento=med>220;
@@ -4771,6 +4809,7 @@ async function vuelta(v){const V=DIR.v;
 function contarDirecto(i,g,aMano){if(DIR.modo==='comprobar'){comprobarDirecto(i,g,aMano);return}const mk=$v('va-dmarco'),ent=indice()[i];if(!ent)return;const a=est().abierta,x=itemDe(ent,'directo',porDefecto(ent,((DIR.arco||{})[ent.im]||0)>VVER.UMB));DIR.arco={};
   const o=a.items.find(y=>y.via==='directo'&&y.n===x.n&&y.im===x.im&&y.fuente==='mercado');
   if(o){o.q=Math.min(999,o.q+1);DIR.ultima=o.id}else{a.items.unshift(x);DIR.ultima=x.id}
+  if(esSet1(o||x)){const P=DIR.pose,img=P&&P.g===g&&performance.now()-P.t<900?esquinaEd(DIR.v,P):null;if(img)EDIMG.set(DIR.ultima,img)}
   if(!guardaAbierta(a))throw new Error('no se ha podido guardar la carta');
   if(aMano){DIR.man={g,t:performance.now()};if(DIR.seg)DIR.seg.fijar(g)}
   DIR.dn=0;DIR.dk='';$v('va-dcand').hidden=true;
@@ -4814,8 +4853,9 @@ function pintaDirecto(){if(!$v('va-dir'))return;
   const a=est().abierta;$v('va-dn').textContent=cuenta(a.items);$v('va-dtot').textContent=eur(sumItems(a.items));
   const so=sonidoOn(),b=$v('va-dson');b.setAttribute('aria-pressed',so?'true':'false');b.textContent=so?'Sonido':'Sin sonido';
   const x=a.items.find(y=>y.id===DIR.ultima),u=$v('va-dult');if(!x){u.hidden=true;return}
+  const ed=esSet1(x)?edBotones(x,'d-ed'):'',ei=EDIMG.get(x.id);u.classList.toggle('ed',!!ed);
   u.hidden=false;u.innerHTML=`${th(x.im,'sm')}<div class="va-d-ut"><b>${E(x.nm)}${x.q>1?' ×'+x.q:''}</b><span>${E(x.imp)} · ${x.precio!=null?eur(x.precio):'sin precio'}${x.rev?' · comprueba la impresión al revisar':''}</span></div>
-    <div class="va-d-ub"><button type="button" class="va-d-b" data-vx="d-desh">Deshacer</button><button type="button" class="va-d-b" data-vx="d-mas">+1</button></div>`}
+    <div class="va-d-ub"><button type="button" class="va-d-b" data-vx="d-desh">Deshacer</button><button type="button" class="va-d-b" data-vx="d-mas">+1</button></div>${ed?`<div class="va-d-ed">${ei?`<img src="${ei}" alt="Esquina de la carta: marca de la edición">`:'<span class="va-ed-t" style="flex:1">Mira abajo a la derecha de la carta: 1st o 2nd EDITION</span>'}<div class="va-ed-k">${ed}</div></div>`:''}`}
 function deshacer(){const a=est().abierta,j=a.items.findIndex(y=>y.id===DIR.ultima);if(j<0)return;
   if(a.items[j].q>1)a.items[j].q--;else{a.items.splice(j,1);DIR.ultima=null}guardaAbierta(a);pintaDirecto();$v('va-dpista').textContent='Deshecho'}
 function masUna(){const a=est().abierta,x=a.items.find(y=>y.id===DIR.ultima);if(!x)return;x.q=Math.min(999,x.q+1);guardaAbierta(a);pintaDirecto()}
@@ -5472,6 +5512,7 @@ function accion(a,v){
     case 'd-desh':deshacer();break;
     case 'd-cand':{const p=String(v).split(',').map(Number);try{contarDirecto(p[0],p[1],true)}catch(err){toast('No se ha podido guardar la carta')}break}
     case 'd-mas':masUna();break;
+    case 'd-ed':{const [id,n]=v.split('|'),a=est().abierta,x=a.items.find(y=>y.id===id),r=NCMAP.get(Number(n));if(x&&r){const img=EDIMG.get(id);ponImpresion(x,r);if(img)EDIMG.set(x.id,img);guardaAbierta(a);pintaDirecto()}break}
     case 'd-rean':reanudar();break;
     case 'd-cam':DIR.cara=DIR.cara==='environment'?'user':'environment';encender().then(()=>DIR.seg&&DIR.seg.soltar()).catch(e=>pausar(ERRCAM[e&&e.name]||'No se ha podido cambiar de cámara.'));break;
     case 'd-luz':{const t=DIR.stream&&DIR.stream.getVideoTracks()[0];if(!t)break;DIR.luz=!DIR.luz;
