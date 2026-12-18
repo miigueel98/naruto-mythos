@@ -2601,7 +2601,7 @@ function init(){
     if(el=t.closest('[data-gamev]')){const [id,i]=el.dataset.gamev.split('|');const x=DECKX.find(d=>d.id===id),v=x&&x.x.variantes&&x.x.variantes[+i];if(v)copyGame({name:x.corto+' · '+v.nombre,...applyVar(x.deck,v)});return}
     if(el=t.closest('[data-load]')){const id=el.dataset.load;const r=id==='suna-v1'?SUNA.v1:(DECKX.find(x=>x.id===id)||{}).deck;if(r)loadDeckObj(r);return}
     if(el=t.closest('[data-gr]')){G.r=+el.dataset.gr;renderGuideTab();const y=$('gd-round');if(y&&el.classList.contains('btn'))y.scrollIntoView({behavior:'smooth',block:'start'});return}
-    if(el=t.closest('[data-gt]')){G.tab=el.dataset.gt;if(el.dataset.gr2)G.r=+el.dataset.gr2;document.querySelectorAll('#gd-seg button').forEach(b=>b.classList.toggle('on',b.dataset.gt===G.tab));renderGuideTab();return}
+    if(el=t.closest('button[data-gt],[role="tab"][data-gt]')){G.tab=el.dataset.gt;if(el.dataset.gr2)G.r=+el.dataset.gr2;document.querySelectorAll('#gd-seg button').forEach(b=>b.classList.toggle('on',b.dataset.gt===G.tab));renderGuideTab();return}
     if(el=t.closest('[data-gf]')){G.f=el.dataset.gf;renderGuideList();return}if(el=t.closest('[data-ge]')){G.e=el.dataset.ge;renderGuideList();return}
     if(el=t.closest('[data-mx]')){const [i,j]=el.dataset.mx.split(',').map(Number),rows=[...META.arquetipos,META.mi],n=rows.map(a=>a.corto||a.nombre),m=(rows[i].match||[]).find(x=>x.rival===n[j]),w=$('g-matrix-why');w.hidden=false;w.innerHTML=`<b>${esc(n[i])} contra ${esc(n[j])}:</b> ${m?m.motivo+(m.wr?` <span class="tiny">(${esc(m.wr)})</span>`:''):'sin datos.'}`;linkCards(w);return}
     if(el=t.closest('[data-fn]')){CF.nota=CF.nota===el.dataset.fn?'':el.dataset.fn;cardsLimit=60;renderCardChips();renderCards();return}if(el=t.closest('[data-ms]')){G.ms=el.dataset.ms;renderMetaStats();growBars($('g-meta'));return}if(el=t.closest('[data-loadt]')){const l=(TORNEOS.listas||[])[+el.dataset.loadt];if(l)loadDeckObj({name:'🏆 '+(l.jugador||'')+' · '+(l.arquetipo||''),notes:(l.evento||'')+' · puesto '+l.puesto,cards:l.deck.cards,missions:l.deck.missions||[]});return}if(el=t.closest('[data-cs]')){const c=+el.dataset.cs;G.cs=G.cs===c?-1:c;renderCmp();return}if(el=t.closest('[data-cg]')){G.cg=el.dataset.cg;renderCmp();return}if(el=t.closest('[data-loadv]')){const [id,i]=el.dataset.loadv.split('|');const x=DECKX.find(d=>d.id===id),v=x&&x.x.variantes&&x.x.variantes[+i];if(v)loadDeckObj({name:x.corto+' · '+v.nombre,notes:v.para||'',...applyVar(x.deck,v)});return}if(el=t.closest('[data-fs]')){CF.set=el.dataset.fs;cardsLimit=60;renderCardChips();renderCards();return}if(el=t.closest('[data-fc]')){CF.cost=CF.cost===el.dataset.fc?'':el.dataset.fc;cardsLimit=60;renderCardChips();renderCards();return}
@@ -7236,22 +7236,22 @@ th{font-weight:400;letter-spacing:.03em}
 html[data-layout="m"] td,html[data-layout="m"] th{font-size:.8rem;line-height:1.35}
 
 /* ---------- 2. guías de mazo: cada bloque con su color y lo importante más contrastado ---------- */
-#gd-body .panel[data-gt]{--gt:var(--orange2);border-top:3px solid var(--gt)}
-#gd-body .panel[data-gt="mano"]{--gt:var(--chakra)}
-#gd-body .panel[data-gt="mull"]{--gt:var(--ok)}
-#gd-body .panel[data-gt="plan"]{--gt:var(--orange)}
-#gd-body .panel[data-gt="clave"]{--gt:var(--gold)}
-#gd-body .panel[data-gt="err"]{--gt:var(--bad)}
-#gd-body .panel[data-gt]>h3,#gd-body .panel[data-gt]>.sec-h h3,#gd-body .panel[data-gt]>.ord-h .ord-t{color:var(--gt);font-size:1.34rem;text-shadow:0 2px 0 rgba(0,0,0,.5)}
-#gd-body .panel[data-gt]>.ord-h .ord-ch{color:var(--gt)}
-#gd-body .panel[data-gt]>.eyebrow{color:color-mix(in srgb,var(--gt) 65%,var(--text))}
+#gd-body .panel[data-gtc]{--gt:var(--orange2);border-top:3px solid var(--gt)}
+#gd-body .panel[data-gtc="mano"]{--gt:var(--chakra)}
+#gd-body .panel[data-gtc="mull"]{--gt:var(--ok)}
+#gd-body .panel[data-gtc="plan"]{--gt:var(--orange)}
+#gd-body .panel[data-gtc="clave"]{--gt:var(--gold)}
+#gd-body .panel[data-gtc="err"]{--gt:var(--bad)}
+#gd-body .panel[data-gtc]>h3,#gd-body .panel[data-gtc]>.sec-h h3,#gd-body .panel[data-gtc]>.ord-h .ord-t{color:var(--gt);font-size:1.34rem;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#gd-body .panel[data-gtc]>.ord-h .ord-ch{color:var(--gt)}
+#gd-body .panel[data-gtc]>.eyebrow{color:color-mix(in srgb,var(--gt) 65%,var(--text))}
 #gd-body .note{color:var(--text)}
 #gd-body .note b:first-child{font-size:1.06em;letter-spacing:.02em;color:var(--orange2)}
 #gd-body .note.tip b:first-child{color:var(--ok)}
 #gd-body .note.warn b:first-child{color:var(--warn)}
 #gd-round>.row>h3{color:var(--text);font-size:1.1rem;line-height:1.3}
 #gd-body h4{font-weight:400;font-size:1.02rem;color:var(--orange2)}
-#gd-body .panel[data-gt="err"] li::marker{color:var(--bad)}
+#gd-body .panel[data-gtc="err"] li::marker{color:var(--bad)}
 
 /* ---------- 3 y 4. lista de Mazos: grupos, jugador y puesto, ilustración de fondo, «Mis mazos» ---------- */
 .gl-sep{display:flex;align-items:center;gap:10px;margin:12px 0 -4px;font-size:1.04rem;color:var(--orange2)}
@@ -7563,8 +7563,8 @@ html[data-tab="1"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1f
   /* ---------- guías de mazo: títulos de bloque con nombre claro y color propio (el color lo pone data-gt en el CSS) ---------- */
   const GT=[[/^la mano que quieres/i,'Tu mano ideal de salida','mano'],[/^¿te la quedas\?/i,'Mulligan: ¿te la quedas?','mull'],[/^qué jugar en cada fase/i,'Tu plan, ronda a ronda','plan'],
     [/^cartas clave/i,'Las cartas que deciden','clave'],[/^errores típicos/i,'Errores que cuestan la partida','err']];
-  function titGuia(){const B=$('gd-body');if(!B)return;B.querySelectorAll('.panel:not([data-gt])').forEach(p=>{const h=p.querySelector('h3');if(!h||h.closest('.panel')!==p){p.dataset.gt='otro';return}
-      const t=h.textContent.replace(/\s+/g,' ').trim(),m=GT.find(x=>x[0].test(t));p.dataset.gt=m?m[2]:'otro';if(!m)return;
+  function titGuia(){const B=$('gd-body');if(!B)return;B.querySelectorAll('.panel:not([data-gtc])').forEach(p=>{const h=p.querySelector('h3');if(!h||h.closest('.panel')!==p){p.dataset.gtc='otro';return}
+      const t=h.textContent.replace(/\s+/g,' ').trim(),m=GT.find(x=>x[0].test(t));p.dataset.gtc=m?m[2]:'otro';if(!m)return;
       h.textContent=m[1];const o=p.querySelector(':scope>.ord-h .ord-t');if(o){const n=o.firstChild;if(n&&n.nodeType===3)n.data=m[1];else o.insertBefore(document.createTextNode(m[1]),o.firstChild)}})}
 
   /* ---------- lista de Mazos: «Mis mazos» (los guardados del Constructor), mazos de torneo por arquetipo competitivo,
