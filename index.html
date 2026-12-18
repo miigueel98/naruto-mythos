@@ -9330,7 +9330,7 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
       (c.items || []).forEach(x => { if (x.b || x.baja || x.n == null) return; const q = x.q || 1, r = NC(x.n); items.push([x.n, q]); cartas += q; if (r && r.p != null) valor += r.p * q; });
       return { nombre: String(c.nombre || '').slice(0, 60), tipo: t.t === 'col' ? 'col' : 'car', sets: t.s || [], items };
     }).filter(c => c.items.length);
-    const mazos = (Array.isArray(D) ? D : []).slice(0, 40).map(d => ({ name: String(d.name || '').slice(0, 80), cards: d.cards || {}, missions: d.missions || [] }));
+    const mazos = (Array.isArray(D) ? D : []).map(d => ({ name: String(d.name || '').slice(0, 80), cards: d.cards || {}, missions: d.missions || [] }));
     return { cols, mazos, cartas, valor: Math.round(valor * 100) / 100 };
   }
 
@@ -9355,12 +9355,16 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
   }
 
   function vistaPerfil() {
-    const m = mio(), p = S.pub, ver = (p && p.ver) || { col: true, mazos: true };
+    const m = mio(), p = S.pub, ver = (p && p.ver) || { col: true, mazos: false };
+    /* Cada mazo se comparte solo si se marca (ninguno por defecto); al actualizar se recuerdan los que ya estaban publicados. */
+    const ya = new Set(((p && p.datos && p.datos.mazos) || []).map(x => x.name));
     const est = !S.pubLeido ? 'Comprobando…' : p ? 'Publicado el ' + new Date(p.act).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'No publicado: nadie más lo ve.';
     return '<div class="panel stack so-perfil"><h3>Tu perfil público</h3>'
       + '<p class="small">Lo que marques lo podrán ver los jugadores con cuenta. Nada se publica solo: se envía una foto de ahora cuando pulsas «Publicar».</p>'
       + '<label class="so-chk"><input type="checkbox" id="so-vcol"' + (ver.col ? ' checked' : '') + '> Mis colecciones y álbum <span class="tiny muted">(' + m.cols.length + ' · ' + m.cartas + ' cartas · ' + eur(m.valor) + ')</span></label>'
-      + '<label class="so-chk"><input type="checkbox" id="so-vmaz"' + (ver.mazos ? ' checked' : '') + '> Mis mazos guardados <span class="tiny muted">(' + m.mazos.length + ')</span></label>'
+      + (m.mazos.length ? '<details class="acc so-mzs"' + (ya.size ? ' open' : '') + '><summary>Mazos que compartes <span class="tiny muted" id="so-nmz">(' + m.mazos.filter(x => ya.has(x.name)).length + ' de ' + m.mazos.length + ')</span></summary>'
+        + '<p class="tiny muted">Ninguno se comparte si no lo marcas.</p><div class="stack">' + m.mazos.map((x, i) => '<label class="so-chk"><input type="checkbox" class="so-mz" data-i="' + i + '"' + (ya.has(x.name) ? ' checked' : '') + '> ' + esc(x.name || 'Mazo sin nombre') + '</label>').join('') + '</div></details>'
+        : '<p class="tiny muted">No tienes mazos guardados.</p>')
       + '<p class="tiny muted" id="so-est">' + esc(est) + '</p>'
       + '<div class="row"><button type="button" class="btn" data-so="pub">' + (p ? 'Actualizar' : 'Publicar') + '</button>' + (p ? '<button type="button" class="btn ghost sm" data-so="despub">Dejar de compartir</button>' : '') + '</div></div>';
   }
@@ -9496,8 +9500,9 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
       return;
     }
     if (a === 'pub') {
-      const vc = !!(document.getElementById('so-vcol') || {}).checked, vm = !!(document.getElementById('so-vmaz') || {}).checked, m = mio(), s = yo();
-      const datos = { cols: vc ? m.cols : [], mazos: vm ? m.mazos : [] }, res = { cartas: vc ? m.cartas : null, valor: vc ? m.valor : null, mazos: vm ? m.mazos.length : 0 };
+      const vc = !!(document.getElementById('so-vcol') || {}).checked, m = mio(), s = yo();
+      const elegidos = [...document.querySelectorAll('#so-root .so-mz:checked')].map(x => m.mazos[+x.dataset.i]).filter(Boolean).slice(0, 40), vm = elegidos.length > 0;
+      const datos = { cols: vc ? m.cols : [], mazos: elegidos }, res = { cartas: vc ? m.cartas : null, valor: vc ? m.valor : null, mazos: elegidos.length };
       b.disabled = true;
       try { await soc().pubGuardar({ nombre: s.usuario || 'Jugador', ver: { col: vc, mazos: vm }, res, datos: JSON.stringify(datos) }); S.pub = await soc().pubLeer(s.id); S.err = ''; if (typeof toast === 'function') toast('Perfil publicado'); }
       catch (er) { S.err = fallo(er); }
@@ -9507,6 +9512,7 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
   });
   document.addEventListener('input', e => {
     const t = e.target; if (!t) return;
+    if (t.classList && t.classList.contains('so-mz')) { const n = document.getElementById('so-nmz'), all = document.querySelectorAll('#so-root .so-mz'); if (n) n.textContent = '(' + [...all].filter(x => x.checked).length + ' de ' + all.length + ')'; return; }
     if (t.id === 'so-q') { S.q = t.value; const p = t.selectionStart; pinta(); const n = document.getElementById('so-q'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) {} } }
     if (t.id === 'so-pq') { const q = t.value.trim().toLowerCase(); document.querySelectorAll('.so-mias .so-carta').forEach(x => { x.hidden = !!q && !x.dataset.f.includes(q); }); }
   });
