@@ -1775,7 +1775,8 @@ h4.role{margin:16px 0 2px;text-transform:capitalize;color:var(--chakra);display:
 
   /* tras entrar o cambiar de perfil la página se recarga: no repetir la pantalla de carga */
   try {
-    if (ss && ss.getItem('nm_dev_sin_splash')) {
+    var visto = ss && ss.getItem('nm_dev_splash_visto'); try { ss && ss.setItem('nm_dev_splash_visto', '1'); } catch (e) {}
+    if (ss && (ss.getItem('nm_dev_sin_splash') || visto || document.wasDiscarded)) {
       ss.removeItem('nm_dev_sin_splash');
       var sp = document.getElementById('splash'); if (sp) sp.remove();
       document.documentElement.classList.add('pf-sin-splash');
@@ -2175,7 +2176,7 @@ function analysisHtml(d,opt){opt=opt||{};const s=analyzeDeck(d),p=s.prof,m=s.sim
 
 /* ======================= MAZOS DEL USUARIO ======================= */
 let DECKS=[],cur=null;
-function loadDecks(){try{DECKS=JSON.parse(LS.get('nm_decks','[]'))||[]}catch(e){DECKS=[]}}
+function loadDecks(){try{DECKS=JSON.parse(LS.get('nm_decks','[]'))||[]}catch(e){DECKS=[]}if(!Array.isArray(DECKS))DECKS=[];DECKS=DECKS.filter(d=>d&&typeof d==='object').map(d=>Object.assign({},d,{id:String(d.id||uid()),name:String(d.name||'Mazo'),cards:d.cards&&typeof d.cards==='object'&&!Array.isArray(d.cards)?d.cards:{},missions:Array.isArray(d.missions)?d.missions:[]}))}
 function saveDecks(){LS.set('nm_decks',JSON.stringify(DECKS))}
 const uid=()=>Math.random().toString(36).slice(2,9);
 const curDeck=()=>DECKS.find(d=>d.id===cur);
@@ -2552,8 +2553,8 @@ let VIEW='inicio';
 function go(route,silent){route=OLD[route]||route;let v=route,gid=null;if(route.startsWith('guia-')){v='guias';gid=route.slice(5)}if(!VIEWS.includes(v)){v='inicio';route='inicio'}
   VIEW=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='guias'){if(gid)openGuide(gid);else{G.id=null;$('g-list').hidden=false;$('g-deck').hidden=true}}
-  if(v==='taller')renderDeck();if(v==='partida')renderPartida();if(v==='mercado'&&!$('m-sellado').hidden)renderSealed();
-  if(!silent){try{history.replaceState(null,'','#'+route)}catch(e){}window.scrollTo({top:0})}}
+  if(v==='taller')renderDeck();if(v==='partida')renderPartida();if(v==='mercado'){if(!window.__mkOk){window.__mkOk=1;try{renderMarket()}catch(e){}}if(!$('m-sellado').hidden)renderSealed()}
+  if(!silent){try{if(location.hash!=='#'+route)history.pushState(null,'','#'+route);else history.replaceState(history.state,'','#'+route)}catch(e){}window.scrollTo({top:0})}}
 const LAY={pref:LS.get('nm_layout','auto')};
 /* LAYOUT3: móvil / tablet / PC */
 function applyLayout(){const w=window.innerWidth,p=LAY.pref,R=document.documentElement,
@@ -2573,7 +2574,7 @@ function init(){
   $('btn-search').innerHTML=ic('search');$('sheet-x').innerHTML=ic('x');$('f-open').innerHTML=ic('filter');
   const NI={valorar:'scan',revisiones:'review',promos:'gift',cazador:'target',regionales:'cup',competicion:'bolt',inicio:'home',guias:'decks',taller:'build',cartas:'cards',mercado:'chart',aprender:'book',partida:'score'};document.querySelectorAll('#nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(NI[b.dataset.v])));
   document.querySelectorAll('.search').forEach(s=>s.insertAdjacentHTML('afterbegin',ic('search')));
-  applyLayout();window.addEventListener('resize',applyLayout);
+  applyLayout();{let w0=innerWidth;window.addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;applyLayout()}})}
   // inicio
   $('hero-fan').innerHTML=fan(['KS|075','KS|120','KS|076','KS|136','KS|003'].filter(k=>DBMAP.has(k)),'lg holo');
   $('quick').innerHTML=[['valorar','scan','Valoraciones','Escanea y valora tus cartas'],['revisiones','review','Revisiones','Tus partidas, ronda a ronda'],['cazador','target','Mi Cazador','Tu mazo frente al del campeón'],['competicion','bolt','Competir','El meta y tres mazos para ganar'],['regionales','cup','Regionales','Lo que se jugó en los torneos'],['guias','decks','Mazos',DECKX.length+' mazos y cómo ganarles'],['taller','build','Constructor','Crea, analiza y compara mazos'],['cartas','cards','Cartas','El catálogo completo, con foto'],['promos','gift','Promos','Cartas de torneo y de evento'],['mercado','chart','Mercado','Precios y ventas, al día'],['aprender','book','Aprender','Reglas, táctica y combos'],['partida','score','Partida','Marcador, chakra y coach']].map(([g,i,b,s],n)=>`<button type="button" class="qcard" data-go="${g}" style="--i:${n}"><span class="qi">${ic(i)}</span><span class="grow"><b>${b}</b><span>${s}</span></span></button>`).join('');
@@ -2581,7 +2582,7 @@ function init(){
   // cartas
   const fill=(id,vals)=>{$(id).innerHTML+=vals.map(v=>`<option>${esc(v)}</option>`).join('')};fill('f-village',[...new Set(DB.map(c=>c.village).filter(Boolean))].sort());fill('f-group',[...new Set(DB.map(c=>c.group).filter(Boolean))].sort());fill('f-rar',[...new Set(DB.map(c=>c.rarity).filter(Boolean))].sort());
   $('card-names').innerHTML=DB.map(c=>`<option value="${esc(cfull(c))}">`).join('');$('mission-add').innerHTML=DB.filter(c=>c.type==='Mission').map(c=>`<option value="${key(c)}">${esc(c.title)} · ${c.points} pts [${c.set}]</option>`).join('');
-  renderCardChips();renderCards();renderMarket();renderGuideList();renderDeck();renderPartida();prepLegacy();
+  [renderCardChips,renderCards,renderGuideList,renderDeck,renderPartida,prepLegacy].forEach(f=>{try{f()}catch(e){try{console.error(e);window.NMERR&&NMERR.apunta('init',e&&e.message,f.name)}catch(_){}}});
   // eventos
   ['q','f-type','f-village','f-group','f-rar','f-kw','f-sort'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{cardsLimit=60;renderCards()}));
   $('more-btn').onclick=()=>{cardsLimit+=60;renderCards()};$('f-open').onclick=()=>{$('f-panel').hidden=!$('f-panel').hidden};
@@ -3117,7 +3118,7 @@ const CD=[{"tab": "1 · Cazador de Sonido", "name": "Cazador de Sonido", "eyebro
 const CR=[["c-cazador", "S", "Campeón de Münster", "La lista con la que Adrian Mroz ganó el Regional de Münster (8 ganadas y 2 perdidas en las eliminatorias, contra tres Sonidos y un Orochimaru). En el simulador, las listas casi iguales le ganan a Sonido 9 de 17."], ["c-sonido", "S", "El mejor en general", "Lista exacta del n.º 4 del ranking, 8 de 8 en la muestra. Contra otro Sonido es un 50 % que decide quien juega el último. Tazuna y High Priority Mission le dan puntos que el resto de Sonidos no tiene."], ["b-t2-sonido4", "A", "Sonido estándar", "El mismo motor con Refuerzos y Sand Burial. Las listas casi iguales van 72 de 128 en el simulador y 34 de 68 contra otro Sonido. Sólido y sin sorpresas."], ["b-user-hibrido", "B", "Mucha mesa, poca mano", "Puertas, Hermanos Demonio y Gaara: 14 cartas de coste 2 o menos. Le faltan cartas que roben y lleva una copia de casi todo, así que cada partida sale distinta."], ["b-valor-medio", "B", "El más duro de matar", "Solo 2 dianas para Sand Coffin y 10 respuestas. Hermanos, Zabuza y Kimimaro ganan la D pronto. Roba poco y sus piezas de 5 caen con Rasengan."], ["a4", "B", "Hermanos con Gaara", "El mismo esqueleto con el que Ryumi le ganó 2 de 2 a Sonido en la muestra. Una copia de casi todo: irregular.<span data-nmh='cp_rec_35430180'></span>"], ["b-user-aggro-gato", "B", "Hermanos con Gaara y Zabuza", "Como la anterior con Zabuza y Gato. Mismo techo y misma irregularidad."], ["b-control-desgaste", "B", "Caza ocultas", "15 cartas que castigan ocultas y poder bajo: contra un Sonido con Refuerzos hace daño. Pero solo 2 cartas roban, y quedarte sin mano es justo tu problema."], ["b-t2-sasuke-arena", "B", "Parecido al Cazador, peor", "Cambia Rasengan y Sakura por Sasuke maldito y Tsunade. En el simulador esas listas van 1 de 7 contra Sonido: demasiado lentas."], ["b-user-sand-chidori", "B", "Arena con One-Tail", "12 cartas baratas y un One-Tail que no se puede derrotar.<span data-nmh='cp_rec_0422cf50'></span>"], ["b-t2-kakashi-kabuto", "C", "Rompe mejoras, pero frágil", "Kakashi Curse Sealing descarta mejoras, que es bueno contra Rasengan y Sand Coffin. Lleva 6 piezas de poder 1 (Pakkun, Yashamaru) y en listas parecidas va 0 de 2 contra Sonido."], ["m4", "C", "Sonido de antes", "Sonido del Set 1, sin Tayuya gratis ni Puertas con descuento. Superado por las listas de arriba."], ["a3", "C", "Sonido sin respuestas", "Todo Cuatro del Sonido y solo 2 respuestas: ni Sand Coffin ni Rasengan. En el espejo pierde."], ["m0", "C", "Buenas cartas, mal momento", "Sasuke maldito y Tsunade con Gaara. Las listas parecidas van 2 de 7 contra Sonido: una carta de 7 de chakra gana una misión y Sonido gana tres."], ["m1", "C", "Lenta", "Tsunade, Itachi y Sasuke maldito. El arquetipo va 3 de 13 contra Sonido en la muestra."], ["a1", "C", "Descartar no frena a Sonido", "Itachi, Sasuke y Kin hacen descartar, pero Sonido roba más de lo que le quitas. 2 de 7 en listas parecidas."], ["m5", "C", "Ino roba piezas baratas", "Buena idea contra Puertas de coste 2, pero 7 dianas de poder 1 y dos Orochimaru de 6 de chakra."], ["b-control-mesa", "C", "Muchas respuestas, poca mano", "11 respuestas y solo 2 cartas que roban. 7 dianas de poder 1."], ["suna", "C", "Tu Arena", "One-Tail aguanta todo, pero Arena va 0 de 3 contra Sonido en la muestra y casi no roba."], ["m2", "C", "Arena con Tsunade", "Dos One-Tail y Orochimaru: tres cartas de 6 de chakra y poca mesa al principio."], ["m3", "C", "Kimimaro", "Kimimaro aguanta, pero el mazo depende de tener cartas en mano para no perderlo, y Sonido te deja sin ellas."], ["a0", "C", "Vive de la ficha de ventaja", "Gana empates con el Edge. Sonido no empata: te pasa por 10."], ["a2", "C", "Ocultos y Tsunade", "Buen robo y Tenten contra ocultas, pero su plan es que le derroten personajes y Sonido prefiere moverlos."], ["b-extra-combo", "D", "Sapos", "Jiraiya e invocaciones va 3 de 12 contra Sonido en la muestra. 9 dianas de poder 1."], ["b-valor-cadenas", "D", "Todo a una carta", "El Zorro de 12 de poder gana una misión. Coste medio 3,7: llegas tarde a las otras tres."], ["b-extra-cadenas", "D", "Orochimaru al 8", "El mazo más caro de la app (coste medio 3,9). Orochimaru Sannin va 2 de 5 contra Sonido, y con listas mejores que esta."], ["b-extra-desgaste", "D", "Quita chakra", "Robar 1 de chakra no frena a un mazo que juega cartas gratis."], ["b-control-edge", "D", "Puntos directos", "9 dianas de poder 1 y solo 2 respuestas. Tazuna y Mizuki no puntúan si no ganas la misión."], ["b-valor-combo", "D", "Contrato de Tazuna", "7 attachments: Sabotage lo deshace. Poco poder para ganar las misiones donde cobra."], ["b-agr-emboscada", "D", "Emboscadas", "Muchas respuestas pero ninguna forma de robar: se queda sin mano en la ronda 3."], ["b-agr-marea-hoja", "D", "Marea de la Hoja", "17 cartas baratas y 9 de poder 1: comida para Sand Coffin, que lleva el 92 % de los mazos."], ["b-agr-pesas-guy", "D", "Pesas, primera idea", "10 attachments y ninguna respuesta. Mismo problema que mi v1, más acusado."], ["c-pesas", "C", "4 de 7 contra la IA", "La v2 ganó 4 de 7 contra la IA media (la v1, 0 de 4). Contra un Sonido bien jugado sigue por debajo: Kidomaru mueve la torre y Jirobo crece con tus propios cuerpos. La v3 está sin probar."]];
 const ST={d:0,r:0};
 const kk=c=>c.replace('-','|');
-const im=k=>`<img src="img/${k}.webp" alt="${CC[k]?CC[k].n:k}">`;
+const im=k=>`<img loading="lazy" decoding="async" src="img/${k}.webp" alt="${CC[k]?CC[k].n:k}">`;
 const bars=(rows,max)=>`<div class="cp-bars">${rows.map(r=>`<div class="cp-bar"><span>${r[0]}</span><span class="tr"><i class="${r[3]||''}" style="width:${Math.max(2,100*r[1]/max)}%"></i></span><span class="v">${r[2]}</span></div>`).join('')}</div>`;
 function pc(o){
   if(typeof o==='string')o={c:o};
@@ -3239,7 +3240,7 @@ if((location.hash||'').replace('#','')==='competicion')window.go('competicion',t
 const RG={"fecha": "29/11/2026", "mun": {"url": "https://topdeck.gg/bracket/germany-regional-main-event", "top": [[1, "Szymon", 8, "", "", "Sonido", "5.º-8.º", "r-mun-5"], [2, "Andrzej Ozimski", 7, "", "", "Sonido", "5.º-8.º", "r-mun-6"], [3, "Stanislaw", 7, "", "", "Sonido", "9.º-16.º", ""], [4, "Tedd", 7, "", "", "Sonido", "3.º-4.º", "r-mun-3"], [5, "Jakub J", 7, "", "", "Sonido", "9.º-16.º", ""], [6, "Ravi", 7, "", "", "Sonido", "5.º-8.º", "r-mun-7"], [7, "Alex Moroni", 7, "", "", "Sonido", "9.º-16.º", ""], [8, "DTND_Simone", 6, "", "", "Sonido", "9.º-16.º", ""], [9, "mak52554", 6, "", "", "Sonido", "2.º", "r-mun-2"], [10, "Adrian Mroz", 6, "", "", "Hoja con ocultas", "1.º", "r-mun-1"], [11, "Marius Knauf", 6, "", "", "Sonido", "9.º-16.º", ""], [12, "nathan faby", 6, "", "", "Hoja y Arena", "5.º-8.º", "r-mun-8"], [13, "Mister_Mrozikk", 6, "", "", "Hoja con ocultas", "9.º-16.º", "r-mun-mrozikk"], [14, "Salih", 6, "", "", "Orochimaru", "3.º-4.º", "r-mun-salih"], [15, "DTND_EVERGREED", 6, "", "", "Hoja y Arena", "9.º-16.º", "r-mun-15"], [16, "Willynho", 6, "", "", "Sonido", "9.º-16.º", "r-mun-willynho"]], "ofi": [["1.º", "Adrian Mroz", 10, "Hoja con ocultas", "r-mun-1", 30], ["2.º", "mak52554", 9, "Sonido", "r-mun-2", 31], ["3.º-4.º", "Tedd", 4, "Sonido", "r-mun-3", 30], ["3.º-4.º", "Salih", 14, "Orochimaru", "r-mun-salih", 30], ["5.º-8.º", "Szymon", 1, "Sonido", "r-mun-5", 32], ["5.º-8.º", "Andrzej Ozimski", 2, "Sonido", "r-mun-6", 32], ["5.º-8.º", "Ravi", 6, "Sonido", "r-mun-7", 30], ["5.º-8.º", "nathan faby", 12, "Hoja y Arena", "r-mun-8", 30], ["9.º-16.º", "Stanislaw", 3, "Sonido", "", 31], ["9.º-16.º", "Jakub J", 5, "Sonido", "", 30], ["9.º-16.º", "Alex Moroni", 7, "Sonido", "", 31], ["9.º-16.º", "DTND_Simone", 8, "Sonido", "", 31], ["9.º-16.º", "Marius Knauf", 11, "Sonido", "", 30], ["9.º-16.º", "Mister_Mrozikk", 13, "Hoja con ocultas", "r-mun-mrozikk", 30], ["9.º-16.º", "DTND_EVERGREED", 15, "Hoja y Arena", "r-mun-15", 31], ["9.º-16.º", "Willynho", 16, "Sonido", "r-mun-willynho", 30]], "arch": [["Sonido", 11], ["Hoja con ocultas", 2], ["Hoja y Arena", 2], ["Orochimaru", 1]], "cartas": [["SS-005", 16], ["KS-120", 16], ["KS-033", 16], ["KS-133", 15], ["SS-109", 14], ["KS-139", 13], ["KS-060", 13], ["SS-039", 12], ["KS-122", 12], ["SS-032", 11]], "mis": [["KS-M02", 11], ["SS-M02", 7], ["SS-M05", 6], ["KS-M07", 5], ["SS-M09", 4], ["SS-M06", 4]], "cruces": [[1, 16, 2, 0], [8, 9, 0, 2], [4, 13, 2, 1], [5, 12, 0, 2], [6, 11, 1, 0], [3, 14, 0, 2], [7, 10, 1, 2], [2, 15, 2, 1]], "leido": "domingo 29/11/2026, con el torneo terminado", "resumen": "Ganó Adrian Mroz con el Cazador: venía 10.º del suizo y eliminó a tres Sonidos y al Orochimaru de Salih. En el Top 16, por lista oficial, había 11 mazos de Sonido, 1 de Orochimaru y 4 de Hoja o Arena; el único de Hoja que pasó de cuartos fue el campeón.", "rondas": [["Cuartos", [["mak52554", 2, "Szymon", 1], ["Tedd", 2, "nathan faby", 0], ["Salih", 2, "Ravi", 1], ["Adrian Mroz", 2, "Andrzej Ozimski", 0]]], ["Semifinales", [["mak52554", 2, "Tedd", 1], ["Adrian Mroz", 2, "Salih", 1]]], ["Final", [["Adrian Mroz", 2, "mak52554", 0]]]], "fin": true}, "orl": {"url": "https://topdeck.gg/bracket/naruto-mythos-tcg-regional-pro-play-summit-orlando", "n": 43, "arch": [["Sasuke maldito", 17, 10], ["Hoja variada", 10, 3], ["Sonido", 9, 2], ["Arena", 4, 1], ["Jiraiya y sapos", 3, 0]], "top8": [["1.º", "Noel Pagan", "3-3", "Sasuke maldito con médicas", "m0", "Entró el último al Top 16 por desempate y ganó las cuatro eliminatorias."], ["2.º", "Shaun Speakman", "4-2", "Arena con One-Tail", "m2", "El único finalista que no era de la Hoja."], ["3.º-4.º", "David Melendez", "5-1", "Hoja con Ino y Orochimaru", "m5", "Roba personajes con Ino y puntúa 2 extra con Orochimaru."], ["3.º-4.º", "Matthew Deer", "4-2", "Sasuke maldito con Itachi", "m0", "Mismas bases que el campeón, con dos Itachi."], ["5.º-8.º", "Camilo Restrepo", "5-1", "Sasuke maldito con Naruto", "m0", "31 cartas y dos Rasengan."], ["5.º-8.º", "Marsl", "5-1", "Tsunade, Shino e Itachi", "m1", "Cuatro Tsunade y cuatro Shino: robo y recuperación."], ["5.º-8.º", "William Doxtader", "4-2", "Tsunade, Shino e Itachi", "m1", "29 de sus 30 cartas son las de Marsl."], ["5.º-8.º", "Brandon Mercado", "4-2", "Sonido con Kimimaro", "m3", "El único Sonido del Top 8."]], "cartas": [["KS-003", 15, 30], ["KS-033", 15, 36], ["KS-101", 15, 37], ["KS-021", 14, 34], ["KS-122", 14, 34], ["KS-016", 13, 24], ["KS-120", 13, 34], ["KS-011", 12, 27], ["KS-053", 12, 34], ["KS-135", 12, 23]], "mis": [["KS-M10", 13, 32], ["KS-M02", 12, 26], ["KS-M06", 11, 32], ["KS-M05", 7, 15], ["KS-M07", 2, 10]]}, "alt": [{"gid": "c-cazador", "nombre": "Cazador de Sonido", "titular": "Es el mazo campeón de Münster, y tu Cazador de la guía ya lleva su lista exacta: las 30 cartas y las tres misiones de Adrian Mroz.", "mazo": "r-mun-mrozikk", "mazoTxt": "La otra versión del mismo mazo en el Top 16 es la Hoja maldita de Mister_Mrozikk, con Tsunade, Tonton y Sasuke Heaven Curse Mark. Cayó en la primera eliminatoria.", "cambios": []}, {"gid": "c-sonido", "nombre": "Sonido de campeón", "titular": "De las 11 listas de Sonido del Top 16 de Münster, 10 llevan Gaara Sand Burial y las 11 llevan Rasengan. Ninguna lleva Tazuna.", "mazo": "r-mun-2", "mazoTxt": "El Sonido del finalista, mak52554, es la referencia: 31 cartas, dos Sand Burial y Flash Bomb. Perdió la final contra el Cazador.", "cambios": [["SS|076", "KS|139", "Sale Tazuna, entra 1 Gaara Sand Burial", "Lo llevan 10 de los 11 Sonidos del Top 16. Sobre Sand Coffin derrota a Jirobo o a Kidomaru en el espejo."]]}, {"gid": "c-pesas", "nombre": "Pesas de Konoha", "titular": "Nadie lleva Pesas: ni en las 43 listas de Orlando, ni en las 16 del Top 16 de Münster, ni en los 234 mazos de la élite del simulador.", "mazo": "r-mun-salih", "mazoTxt": "Si quieres algo que casi nadie juega y que ha llegado lejos, el Orochimaru de Salih fue semifinalista en Münster y solo cayó contra el campeón. Yo dejaría Pesas para jugar por gusto.", "cambios": []}]}, CN={"SS-M02": ["Reconnaissance", ""], "KS-M02": ["Chunin Exam", ""], "KS-133": ["Naruto Uzumaki", "Rasengan"], "KS-101": ["Tonton", "Tsunade's Ninja Pig"], "KS-M06": ["Rescue a Friend", ""], "KS-060": ["Kidomaru", "Spiral Spider Web"], "KS-120": ["Gaara", "Sand Coffin"], "SS-005": ["Naruto Uzumaki", "Shadow Clone Jutsu"], "SS-109": ["Planned Reinforcements", ""], "KS-135": ["Sakura Haruno", "The Leaf Medical Corps"], "KS-122": ["Jirobo", "Slamming Palm"], "SS-M05": ["Adverse Terrain", ""], "SS-M09": ["Behind Enemy Lines", ""], "KS-021": ["Shikamaru Nara", "Genin of Team 10"], "SS-032": ["Jirobo", "South Gate of Sound Four"], "KS-033": ["Shino Aburame", "Insect Clones"], "KS-016": ["Kakashi Hatake", "Sharingan"], "KS-053": ["Kabuto Yakushi", "Yin Healing Wound Destruction"], "KS-139": ["Gaara", "Sand Burial"], "KS-011": ["Sakura Haruno", "Genin of Team 7"], "KS-003": ["Tsunade", "Master Medical Ninja"], "KS-M07": ["I Have to Go", ""], "SS-M06": ["Keep a Low Profile", ""], "KS-M05": ["Bring It Back", ""], "SS-039": ["Tayuya", "North Gate of Sound Four"], "KS-M10": ["Chakra Training", ""]};
 const ST={ev:'mun'};
 const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const kk=c=>c.replace('-','|'), img=k=>`<img src="img/${k.replace('|','-')}.webp" alt="" data-k="${kk(k)}" loading="lazy">`;
+const kk=c=>c.replace('-','|'), img=k=>`<img loading="lazy" decoding="async" src="img/${k.replace('|','-')}.webp" alt="" data-k="${kk(k)}" loading="lazy">`;
 const bars=(rows,max)=>`<div class="cp-bars">${rows.map(r=>`<div class="cp-bar"><span>${r[0]}</span><span class="tr"><i class="${r[3]||''}" style="width:${Math.max(2,100*r[1]/max)}%"></i></span><span class="v">${r[2]}</span></div>`).join('')}</div>`;
 const dk=id=>DECKX.find(d=>d.id===id);
 const lnk=(id,txt)=>dk(id)?`<a href="#guia-${id}" data-go="guia-${id}">${e(txt||dk(id).corto||dk(id).nombre)}</a>`:e(txt||'');
@@ -3371,7 +3372,7 @@ let Z=null, CN={"KS-003":["Tsunade","Master Medical Ninja"],"KS-004":["Tsunade",
 const ST={m:0,e:0};
 const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kk=c=>c.replace('-','|'), nm=k=>CN[k]?CN[k][0]:k, ver=k=>CN[k]?CN[k][1]:'';
-const img=k=>`<img src="img/${k}.webp" alt="${e(nm(k))}" title="${e(nm(k)+' · '+ver(k))}" data-k="${kk(k)}" loading="lazy">`;
+const img=k=>`<img loading="lazy" decoding="async" src="img/${k}.webp" alt="${e(nm(k))}" title="${e(nm(k)+' · '+ver(k))}" data-k="${kk(k)}" loading="lazy">`;
 const dec=v=>String(Math.round(v*10)/10).replace('.',',');
 function pc(u,mine){
   const corto=nm(u.c).split(' ')[0];
@@ -3502,13 +3503,13 @@ const eu=v=>v==null?'—':(v>=100?Math.round(v):String(Math.round(v*100)/100).re
 const fd=d=>{if(!d)return '';const a=d.split('-');return a.length===3?`${+a[2]}/${+a[1]}/${a[0]}`:a.length===2?`${['','enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][+a[1]]} de ${a[0]}`:d};
 const SET={'PR-KS':'Set 1','PR-SS':'Set 2','PR-AK':'Akatsuki'};
 const TP={weekly:'ch',store:'ok',regional:'gold',lanz:'ok',evento:'warn',producto:'line',otro:'line',nd:'line'};
-const img=c=>`<img src="img/${PIMG[c.k]||c.k}.webp" alt="${e(c.nm)}" loading="lazy">`;
+const img=c=>`<img loading="lazy" decoding="async" src="img/${PIMG[c.k]||c.k}.webp" alt="${e(c.nm)}" loading="lazy">`;
 const fecha=c=>c.fe||c.prim||'9999';
 const precio=c=>c.m60!=null?c.m60:(c.med!=null?c.med:(Object.values(c.res)[0]||[0,0])[1]);
 function det(c){
   const mer=Object.entries(c.mer).map(([k,n])=>`${n} en ${k==='ebay'?'eBay':k}`).join(', ');
   const ad=pl=>{const A=c.ads.filter(a=>a[0]===pl);return A.length?`<div><h4 style="margin:0 0 6px">${pl} · ${A.length} anuncios, desde ${eu(A[0][2])}</h4><div class="cp-tw"><table class="cp-t pm-t"><tbody>${A.slice(0,12).map(a=>`<tr><td>${a[3]?`<a href="${e(a[3])}" target="_blank" rel="noopener">${e(a[1])}</a>`:e(a[1])}${a[4]?' <span class="tiny">(el anuncio no deja claro qué versión es)</span>':''}</td><td>${eu(a[2])}</td></tr>`).join('')}</tbody></table></div>${A.length>12?`<p class="tiny">Y ${A.length-12} más, hasta ${eu(A[A.length-1][2])}.</p>`:''}</div>`:`<p class="small"><b>${pl}:</b> ningún anuncio claro de esta carta el ${e(P.fecha)}.</p>`};
-  return `<div class="pm-det"><div class="pm-top"><img src="img/${PIMG[c.k]||c.k}.webp" alt="${e(c.nm)}"><div class="stack">
+  return `<div class="pm-det"><div class="pm-top"><img loading="lazy" decoding="async" src="img/${PIMG[c.k]||c.k}.webp" alt="${e(c.nm)}"><div class="stack">
      <div><span class="eyebrow">${SET[c.s]} · n.º ${e(c.no)} · ${e(c.rar)}</span><h3 style="margin:2px 0">${e(c.nm)}</h3><span class="muted">${e(c.sub)}</span></div>
      <div class="pm-tx"><b style="color:var(--text)">Qué hace</b>${c.co!=null?` <span class="tiny">· coste ${c.co}, poder ${c.po}</span>`:''}<br>${c.es?e(c.es):'No tengo el texto de esta carta: es del set Akatsuki, que aún no está en la base de datos de la app.'}</div>
      <div><b style="color:var(--text)">De dónde sale:</b> ${c.ori?e(c.ori):'no lo he podido averiguar.'}${c.fe?` <span class="muted">(${fd(c.fe)})</span>`:''} <span class="pill ${c.cer==='confirmado'?'ok':c.cer==='probable'?'ch':'line'}">${e(c.cer)}</span>${c.fu?` <a class="tiny" href="${e(c.fu)}" target="_blank" rel="noopener">fuente</a>`:''}${c.nota?`<br><span class="small">${e(c.nota)}</span>`:''}</div>
@@ -3613,7 +3614,7 @@ const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 const ST={i:0,lv:(()=>{try{return localStorage.getItem('rv-nivel')||'ini'}catch(_){return 'ini'}})()};
 const VER={ok:['✔','Bien'],warn:['⚠','Mejorable'],bad:['✖','Error']};
 const COMO={puntos:'por puntos',abandono_rival:'el rival dejó la partida',abandono_mio:'la dejaste tú'};
-const fig=(n,pie)=>`<figure class="rv-fig"><a href="img/${n}.webp" target="_blank" rel="noopener"><img src="img/${n}.webp" alt="${e(pie)}" loading="lazy"></a><figcaption>${e(pie)}</figcaption></figure>`;
+const fig=(n,pie)=>`<figure class="rv-fig"><a href="img/${n}.webp" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="img/${n}.webp" alt="${e(pie)}" loading="lazy"></a><figcaption>${e(pie)}</figcaption></figure>`;
 function partida(p){
   return `<div class="panel stack"><div class="rv-g"><h3 style="margin:0">Partida ${p.n} · contra ${e(p.rival)}</h3><span class="rv-res ${p.resultado}">${p.resultado==='g'?'Ganada':'Perdida'} ${e(p.marcador)}</span><span class="rv-chip">${e(COMO[p.como]||p.como)}</span><span class="rv-chip">ELO ${e(p.elo)}</span></div>
     <p style="margin:0"><b style="color:var(--text)">${e(p.titular)}</b></p><p class="small muted" style="margin:0">Su mazo: ${e(p.mazo_rival)}</p>
@@ -4698,6 +4699,7 @@ async function abrirDirecto(){
   try{await encender()}catch(e){cerrarDirecto(true);
     if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))DIR.bloq='La cámara en directo no está disponible: '+(ERRCAM[e.name])+' Mientras, puedes usar «Hacer foto» o «Pasar un mazo en vídeo».';
     else toast(ERRCAM[e&&e.name]||'No se ha podido abrir la cámara');render();return}
+  if(document.hidden){pausar('Cámara en pausa mientras no mirabas la página.');return}
   // umbrales del motor v2 (MEDIDA.md); floja: un reflejo no rompe la racha. Sin «caida»: con cartas foil el reflejo baja la nota
   // de la carta ya contada y la contaba dos veces; para otra copia igual, apartar la carta un momento o pulsar +1
   // vacio/larga: la carta contada se suelta con 2 fotogramas de marco claramente vacío o, si no está claro, tras ~2,5 s sin verla
@@ -4713,7 +4715,7 @@ async function encender(){apagar();
   try{const ds=await navigator.mediaDevices.enumerateDevices();$v('va-dcam').hidden=ds.filter(d=>d.kind==='videoinput').length<2}catch(_){$v('va-dcam').hidden=true}}
 function apagar(){if(DIR.stream){DIR.stream.getTracks().forEach(t=>t.stop());DIR.stream=null}if(DIR.v)DIR.v.srcObject=null}
 function pausar(txt){if(!DIR.on&&!DIR.stream)return;DIR.on=false;clearTimeout(DIR.tm);apagar();const p=$v('va-dpausa');if(p){$v('va-dpausat').textContent=txt||'Cámara en pausa.';p.hidden=false}}
-async function reanudar(){$v('va-dpausa').hidden=true;try{await encender();DIR.on=true;DIR.seg.soltar();arrancar()}catch(e){pausar(ERRCAM[e&&e.name]||'No se ha podido abrir la cámara.')}}
+async function reanudar(){$v('va-dpausa').hidden=true;try{await encender();if(document.hidden){pausar('Cámara en pausa mientras no mirabas la página.');return}DIR.on=true;DIR.seg.soltar();arrancar()}catch(e){pausar(ERRCAM[e&&e.name]||'No se ha podido abrir la cámara.')}}
 function cerrarDirecto(sinPintar){DIR.on=false;clearTimeout(DIR.tm);apagar();const d=$v('va-dir');if(d)d.hidden=true;document.documentElement.classList.remove('va-dir-on');if(!sinPintar)render()}
 async function bucle(v){if(!DIR.on||v!==DIR.vuelta)return;const t0=performance.now();
   try{await vuelta(v);if(DIR.fallos){DIR.fallos=0;$v('va-dpista').classList.remove('va-d-err')}}
@@ -5949,6 +5951,7 @@ html:not(.nm-admin) .nm-solo { display: none !important }
   /* cambiar de perfil recarga la página: es la única forma segura de que ningún apartado se quede con
      datos del perfil anterior en memoria. Si el navegador no recarga, se hace lo que se puede sin recargar. */
   function recargar(pid) {
+    try { const t0 = +sessionStorage.getItem('nm_dev_rec') || 0; if (Date.now() - t0 < 20000) { suave(pid); return; } sessionStorage.setItem('nm_dev_rec', String(Date.now())); } catch (e) {}
     try { sessionStorage.setItem('nm_dev_sin_splash', '1'); } catch (e) {}
     NM.recargando = true;
     let ok = true;
@@ -6528,7 +6531,7 @@ html:not(.nm-admin) .nm-solo { display: none !important }
     if (ES_ADMIN || !NUBE.leerAcceso || !NM.activo) return;
     const a = await NUBE.leerAcceso(); if (a === undefined) return; const L = a && Array.isArray(a.ocultas) ? a.ocultas : [];
     let antes = '[]'; try { antes = localStorage.getItem(kAcc()) || '[]'; localStorage.setItem(kAcc(), JSON.stringify(L)); } catch (e) {}
-    if (antes !== JSON.stringify(L) && JSON.parse(antes).some(v => !L.includes(v))) { try { location.reload(); } catch (e) {} return; }   // le han devuelto algo: se recarga limpio
+    if (antes !== JSON.stringify(L) && JSON.parse(antes).some(v => !L.includes(v))) { try { const t0 = +sessionStorage.getItem('nm_dev_rec') || 0; if (Date.now() - t0 > 20000) { sessionStorage.setItem('nm_dev_rec', String(Date.now())); location.reload(); return; } } catch (e) {} }   // le han devuelto algo: se recarga limpio
     ocultarVistas(L);
   }
   function panelAcceso(items) {
@@ -7388,7 +7391,7 @@ html[data-tab="1"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1f
   document.addEventListener('pointerdown',e=>{if(abierto&&!abierto.caja.contains(e.target)&&!abierto.boton.contains(e.target))cierra(false)},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&abierto){e.stopPropagation();cierra(true)}},true);
   addEventListener('blur',()=>cierra(false));
-  addEventListener('resize',()=>cierra(false));
+  {let w0=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;cierra(false)}})}
 
   /* ---------- ambientes: desplegable anclado a la cabecera ---------- */
   const ESC={noche:'<svg viewBox="0 0 84 58" aria-hidden="true"><rect width="84" height="58" fill="#090d18"/><circle cx="60" cy="19" r="11" fill="#5d6dc4"/><circle cx="60" cy="19" r="17" fill="none" stroke="#2c3875" stroke-width="1.5"/><path d="M0 44l12-11 8 6 13-17 9 12 9-8 11 14 10-9 12 10v17H0z" fill="#1c2756"/><path d="M0 50q14-8 28-2t28-1 28 0v11H0z" fill="#0d1430"/><path d="M8 18c0-5 7-6 8-1.5.7 3.4-4 4.4-4.6 1.6M8 18c0 6 9 7 15 3" fill="none" stroke="#ff8f2b" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -7912,7 +7915,7 @@ html[data-tab="1"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1f
   /* ---------- carta del mes, mazo del mes y ranking online ---------- */
   function trioHtml() {
     var D = movDatos(), h = '', r = D.mes.filter(function (x) { return x.im; })[0] || D.mes[0];
-    if (r) h += '<div class="tp"><span class="eyebrow">Carta del mes</span><div class="tp-c">' + (r.im ? '<img src="img/' + esc(r.im) + '.webp" alt="" loading="lazy" width="96" height="134">' : '<span></span>') +
+    if (r) h += '<div class="tp"><span class="eyebrow">Carta del mes</span><div class="tp-c">' + (r.im ? '<img loading="lazy" decoding="async" src="img/' + esc(r.im) + '.webp" alt="" loading="lazy" width="96" height="134">' : '<span></span>') +
       '<div class="tp-t"><b>' + esc(r.nm) + '</b><span class="cd-v">' + esc(r.sub || '') + '</span><span class="cd-m">' + esc([NCC.ed[r.s] || r.s, NCC.rar[r.r] || r.r].join(' · ')) + '</span>' +
       '<span class="tp-n"><b>' + D.m30[r.n] + '</b> ventas en 30 días · <b>' + eur(r.p) + '</b></span><button type="button" class="btn ghost sm" data-mk="' + r.n + '">Ver en el mercado</button></div></div>' +
       '<span class="tiny">La impresión más vendida del ' + fmtDay(END - 30) + ' al ' + fmtDay(END) + '.</span></div>';
@@ -8930,4 +8933,97 @@ button.pill.fm-pl{cursor:pointer;font:inherit}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script><!--FORMATO:FIN-->
+<!--ESTABLE:INICIO--><style>html[data-layout="m"] #g-cards .dcard .fan .th{pointer-events:none}.est-err ol{margin:8px 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}.est-err summary{cursor:pointer;display:flex;gap:8px;align-items:center}</style><script>/* ESTABLE (18/12/2026): que la app no «se salga» ni vuelva a empezar en el móvil.
+   1. Botón o gesto «atrás» de Android/iPhone: con una ficha abierta la cierra (antes salía de la app).
+   2. Si el móvil descarta la pestaña al irte a otra app, al volver se recupera la sección y la posición, sin pantalla de carga.
+   3. Registro de errores (los últimos 30) en este dispositivo, visible en Administración y en Perfiles > «Informe de errores». */
+(function () {
+  'use strict';
+  if (window.NMESTABLE) return; window.NMESTABLE = 1;
+  const $ = id => document.getElementById(id);
+  const ss = (() => { try { return window.sessionStorage; } catch (e) { return null; } })();
+
+  /* ---------- 3. registro de errores ---------- */
+  const KERR = 'nm_errlog';
+  function apunta(tipo, msg, donde) {
+    try {
+      const L = JSON.parse(localStorage.getItem(KERR) || '[]'); const m = String(msg || '').slice(0, 300);
+      if (L.length && L[L.length - 1].m === m) { L[L.length - 1].n = (L[L.length - 1].n || 1) + 1; L[L.length - 1].t = Date.now(); }
+      else L.push({ t: Date.now(), tipo, m, d: String(donde || '').slice(0, 120), v: location.hash.slice(0, 40) });
+      localStorage.setItem(KERR, JSON.stringify(L.slice(-30)));
+    } catch (e) {}
+  }
+  addEventListener('error', e => { if (e && e.message) apunta('error', e.message, (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno); });
+  addEventListener('unhandledrejection', e => { const r = e && e.reason; apunta('promesa', r && (r.message || r.codigo || r) || 'rechazo sin motivo', r && r.stack ? String(r.stack).split('\n')[1] : ''); });
+  window.NMERR = { leer: () => { try { return JSON.parse(localStorage.getItem(KERR) || '[]'); } catch (e) { return []; } }, borrar: () => { try { localStorage.removeItem(KERR); } catch (e) {} }, apunta };
+
+  function panelErrores() {
+    const L = NMERR.leer().slice().reverse();
+    const f = t => new Date(t).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    return '<details class="panel est-err"><summary><b>Informe de errores de este dispositivo</b> <span class="pill ' + (L.length ? 'warn' : 'ok') + '">' + L.length + '</span></summary>'
+      + (L.length ? '<ol class="small">' + L.map(x => '<li><b>' + f(x.t) + '</b> · ' + esc(x.m) + (x.n > 1 ? ' (×' + x.n + ')' : '') + '<br><span class="muted">' + esc(x.d) + ' · ' + esc(x.v) + '</span></li>').join('') + '</ol>'
+        + '<div class="row" style="gap:6px"><button type="button" class="btn ghost sm" data-est="copiar">Copiar informe</button><button type="button" class="btn ghost sm" data-est="borrar">Vaciar</button></div>'
+        : '<p class="small">Sin errores guardados. Si la app falla, vuelve aquí y pulsa «Copiar informe» para enviarlo.</p>') + '</details>';
+  }
+  function pintaErrores() { const r = $('adm-root'); if (!r) return; let p = r.querySelector('.est-err'); const h = panelErrores(); if (p) p.outerHTML = h; else r.insertAdjacentHTML('beforeend', h); }
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest && e.target.closest('[data-est]'); if (!b) return;
+    if (b.dataset.est === 'borrar') { NMERR.borrar(); pintaErrores(); }
+    if (b.dataset.est === 'copiar') { const t = JSON.stringify(NMERR.leer(), null, 1); try { navigator.clipboard.writeText(t).then(() => { try { toast('Informe copiado'); } catch (x) {} }); } catch (x) {} }
+  });
+
+  /* ---------- 1. «atrás» cierra la ficha ---------- */
+  let porAtras = false, porUI = false;
+  function envolver(nombre, f) { const o = window[nombre]; if (typeof o !== 'function' || o.__est) return; const w = f(o); w.__est = 1; window[nombre] = w; }
+  envolver('openSheet', o => function () {
+    const yaAbierta = $('sheet') && $('sheet').classList.contains('on');
+    const r = o.apply(this, arguments);
+    try { if (!yaAbierta && !(history.state && history.state.nmSheet)) history.pushState({ nmSheet: 1 }, '', location.href); } catch (e) {}
+    return r;
+  });
+  envolver('closeSheet', o => function () {
+    const abierta = $('sheet') && $('sheet').classList.contains('on');
+    const r = o.apply(this, arguments);
+    try {
+      if (abierta && !porAtras && history.state && history.state.nmSheet) {
+        if (porUI) history.back();                                   // cierre con la X, el fondo o Escape: se quita la entrada
+        else history.replaceState(null, '', location.href);          // cierre por un enlace de dentro: la entrada queda neutra
+      }
+    } catch (e) {}
+    return r;
+  });
+  addEventListener('popstate', () => { if ($('sheet') && $('sheet').classList.contains('on')) { porAtras = true; try { closeSheet(); } finally { porAtras = false; } } });
+  function porLaUI(e) { porUI = true; try { closeSheet(); } finally { porUI = false; } if (e) { e.preventDefault(); e.stopImmediatePropagation(); } }
+  function engancharCierre() {
+    const x = $('sheet-x'), bg = $('sheet-bg');
+    if (x) x.onclick = porLaUI; if (bg) bg.onclick = porLaUI;
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('sheet') && $('sheet').classList.contains('on')) porLaUI(e); }, true);
+
+  /* ---------- 2. volver donde estabas si el móvil descartó la pestaña ---------- */
+  const KV = 'nm_dev_vuelta';
+  function guardaVuelta() { try { ss && ss.setItem(KV, JSON.stringify({ h: location.hash, y: Math.round(scrollY), t: Date.now() })); } catch (e) {} }
+  addEventListener('pagehide', guardaVuelta);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') guardaVuelta(); });
+  function recupera() {
+    try {
+      const v = ss && JSON.parse(ss.getItem(KV) || 'null'); if (!v || Date.now() - v.t > 3 * 3600e3) return;
+      if (v.h && v.h !== location.hash) return;                     // el usuario ha abierto otra dirección
+      if (v.y > 0) {
+        let n = 0; const ir = () => { if (document.documentElement.scrollHeight > v.y + 200 || n > 20) { scrollTo({ top: v.y, behavior: 'instant' }); return; } n++; setTimeout(ir, 150); };
+        setTimeout(ir, 300);
+      }
+    } catch (e) {}
+  }
+
+  function iniciar() {
+    engancharCierre();
+    const g = window.go;
+    if (typeof g === 'function' && !g.__estErr) { const w = function (r) { const x = g.apply(this, arguments); try { if (String(r || '') === 'admin') setTimeout(pintaErrores, 50); } catch (e) {} return x; }; w.__estErr = 1; window.go = w; }
+    recupera();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+</script><!--ESTABLE:FIN-->
 </body></html>
