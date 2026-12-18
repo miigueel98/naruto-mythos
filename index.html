@@ -4108,6 +4108,31 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 @keyframes vaFadeO{to{opacity:0}}@keyframes vaFadeI{from{opacity:0}to{opacity:1}}
 .va-alb-stage.turning .va-alb-pg:not(.va-leaf)::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(0,0,0,.45),transparent 60%);animation:vaFadeO .72s ease forwards;pointer-events:none}
 .va-slot{display:flex;flex-direction:column;gap:12px}
+/*ALB1812:CSS*/
+#sheet-b .va-hu2{display:grid;grid-template-columns:minmax(104px,36%) 1fr;gap:14px;align-items:start}
+#sheet-b .va-hu2 .va-sim{width:100%;margin:0;border-radius:10px}
+#sheet-b .va-hu2 .va-hd{display:flex;flex-direction:column;gap:10px;min-width:0}
+#sheet-b .va-hu2 dl{grid-template-columns:1fr;gap:0}
+#sheet-b .va-hu2 dt{margin-top:4px}
+#sheet-b .va-hu2 .va-full{grid-column:1/-1;min-width:0}
+#sheet-b .va-hq{margin:0;display:flex;flex-direction:column;gap:2px}
+#sheet-b .va-hq b{font-size:1.05rem}
+#sheet-b .va-imps{display:flex;flex-direction:column;gap:8px}
+#sheet-b .va-imp{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+#sheet-b .va-imp.on{border-color:color-mix(in srgb,var(--orange) 70%,transparent);background:color-mix(in srgb,var(--orange) 9%,var(--bg2))}
+#sheet-b .va-imp .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+#sheet-b .va-imp .grow b{font-size:.92rem}
+#sheet-b .va-lnk{align-self:flex-start;background:none;border:0;padding:2px 0;color:var(--orange);font:inherit;font-size:.8rem;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#sheet-b .va-hu2 .va-step .ibtn{width:40px;height:40px}
+#sheet-b .va-otras{display:flex;flex-direction:column;gap:6px}
+.va-alb-stage.rap .va-pk{cursor:copy}
+.va-alb-stage.rap .va-pk.hole::before{content:'+';position:absolute;inset:0;display:grid;place-items:center;font-size:1.6rem;font-weight:800;color:var(--orange);z-index:2;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+#va-snack{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:9000;
+  display:flex;align-items:center;gap:10px;max-width:min(92vw,460px);padding:10px 12px 10px 16px;border-radius:14px;background:#17121a;color:#fff;
+  border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .2s,transform .2s;font-size:.88rem}
+#va-snack.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#va-snack span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#va-snack button{flex:none;background:none;border:0;color:var(--orange);font:inherit;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:6px 4px;cursor:pointer}
 .va-slot .va-sim{position:relative;width:min(260px,72%);margin:0 auto;aspect-ratio:63/88;border-radius:12px;background:center/cover no-repeat var(--bg2);box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .va-slot .va-sim.hole{filter:grayscale(1);opacity:.45}
 .va-slot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}
@@ -5175,11 +5200,11 @@ function pagina(i){const sl=ALB.S.slice(i*9,i*9+9);let h=sl.map((o,j)=>bolsillo(
 function album(s,p,col){const F=fmt(),hue=col?F.hue.col:F.hue.car,S=albSlots(s,p,col),tot=Math.max(1,Math.ceil(S.length/9));
   const dos=albDos();FIL.pag=Math.min(Math.max(0,FIL.pag||0),tot-1);if(dos)FIL.pag-=FIL.pag%2;ALB={S,tot,t:null,fin:null,dos};
   const ctl=`<div class="va-albctl"><div class="seg" role="radiogroup" aria-label="Orden del álbum">${[['num','Por número'],['rar','Por rareza']].map(([k,x])=>`<button type="button" role="radio" aria-checked="${F.ord===k}" class="${F.ord===k?'on':''}" data-vx="aord" data-vi="${k}">${x}</button>`).join('')}</div>
-    ${s?`<button type="button" class="chip${hue?' on':''}" aria-pressed="${hue}" data-vx="ahue">Huecos de las que faltan</button>`:''}</div>`;
+    ${s?`<button type="button" class="chip${hue?' on':''}" aria-pressed="${hue}" data-vx="ahue">Huecos de las que faltan</button>`:''}<button type="button" class="chip${FIL.rap?' on':''}" aria-pressed="${!!FIL.rap}" data-vx="arap">Toque rápido +1</button></div>`;
   if(!S.length)return `<div class="va-alb">${ctl}<p class="small muted" style="margin:0">Aún no tienes ninguna de este set aquí. Activa «Huecos de las que faltan» para ver el álbum entero.</p></div>`;
   return `<div class="va-alb">${ctl}
-    <p class="tiny muted" style="margin:0">${F.ord==='rar'?'Ordenado por rareza y, dentro de cada una, por número.':'Una fila por carta: Normal · Full Art · Foil (las Rare, Normal · Art). Las que faltan, en blanco y negro. Al final, misiones, legendarias y promos.'} Toca un bolsillo para ver la carta.</p>
-    <div class="va-alb-stage${dos?' dos':''}" id="va-alb-st"><button type="button" class="va-flip prev" data-vx="apag" data-vi="-1" aria-label="Página anterior"${FIL.pag?'':' disabled'}>‹</button>
+    <p class="tiny muted" style="margin:0">${F.ord==='rar'?'Ordenado por rareza y, dentro de cada una, por número.':'Una fila por carta: Normal · Full Art · Foil (las Rare, Normal · Art). Las que faltan, en blanco y negro. Al final, misiones, legendarias y promos.'} ${FIL.rap?'<b>Toque rápido:</b> cada toque suma una copia (con «Deshacer»). Quítalo para abrir la carta y elegir edición.':'Toca un bolsillo para sumar o quitar copias y elegir la edición.'}</p>
+    <div class="va-alb-stage${dos?' dos':''}${FIL.rap?' rap':''}" id="va-alb-st"><button type="button" class="va-flip prev" data-vx="apag" data-vi="-1" aria-label="Página anterior"${FIL.pag?'':' disabled'}>‹</button>
       <div class="va-alb-pg${dos?' dos':''}" id="va-alb-pg">${vista(FIL.pag)}</div>
       <button type="button" class="va-flip next" data-vx="apag" data-vi="1" aria-label="Página siguiente"${FIL.pag+(dos?2:1)<=tot-1?'':' disabled'}>›</button></div>
     <div class="va-albnav"><span class="small" id="va-alb-n" aria-live="polite">${pagTxt()}</span>${tot>1?`<input type="range" id="va-alb-r" min="1" max="${tot}" value="${FIL.pag+1}" aria-label="Ir a la página">`:''}</div></div>`}
@@ -5280,22 +5305,42 @@ function opcionesImp(h){const e=h.im?indice()[THIDX.get(h.im)]:null;const L=e?to
   return L.sort((a,b)=>varDe(a.no)-varDe(b.no)||(NCC_SETORD[a.s]||9)-(NCC_SETORD[b.s]||9)||a.no.localeCompare(b.no))}
 function nuevoDeImp(r){return limpiaItem({id:nid(),n:r.n,im:r.im||'',nm:r.nm,sub:r.sub||'',imp:impTxt(r),q:1,precio:r.p!=null?r.p:null,fuente:'mercado',fecha:hoyISO(),via:'mano'})}
 const impOpt=r=>(NCC.ed[r.s]||r.s)+' · '+r.no+' · '+varTxt(r.no)+' · '+(NCC.rar[r.r]||r.r)+(r.v&&!/^(Normal|Holo|Full Art)$/.test(r.v)?' · '+r.v:'')+(r.p!=null?' · '+eur(r.p):' · sin ventas');
-function verHueco(s,k){const S=est(),h=(catalogo().lista[s]||[]).find(x=>x.k===k);if(!h){HU=null;closeSheet();return}
+/*ALB1812*/function verHueco(s,k){const S=est(),h=(catalogo().lista[s]||[]).find(x=>x.k===k);if(!h){HU=null;closeSheet();return}
   const lots=lotesHueco(S,s,k),q=lots.reduce((a,x)=>a+x.q,0),ops=opcionesImp(h),val=lots.reduce((a,x)=>{const r=NCMAP.get(x.n);return a+(x.fuente!=='manual'&&r&&r.p!=null?r.p*x.q:0)},0);
   if(!HU||HU.s!==s||HU.k!==k)HU={s,k,n:null,conf:false};
   if(HU.n==null||!ops.some(o=>o.n===HU.n))HU.n=lots.length?lots[lots.length-1].n:(h.imps.slice().sort((a,b)=>(b.vt||0)-(a.vt||0))[0]||ops[0]).n;
-  const r=NCMAP.get(HU.n),col=S.car,otras=ops.some(o=>huecoDe(o)!==k||(SETDE[o.s]||0)!==s);
-  const nota=lots.length?'Si el escáner se equivocó de variante, rareza o edición, elige aquí la buena: cambian '+(q===1?'la que tienes':'las '+q+' de este hueco')+(otras?' y, si es otra variante o rareza, pasan a su propio hueco del álbum':'')+'.'
-    :r&&r.p!=null?'Se guarda al precio de referencia: '+eur(r.p)+' por carta.':'Sin ventas registradas: se guarda sin precio (ponlo en «Mis cartas» si quieres que sume).';
-  openSheet(h.nm+(h.sub?' · '+h.sub:''),`<div class="va-slot va-hu"><div class="va-sim${q?'':' hole'}"${h.im?` style="background-image:url(img/${E(h.im)}.webp)"`:''}></div>
-    <dl><dt>Número</dt><dd>${E(etqNo(h))} · Set ${s}</dd><dt>Rareza</dt><dd>${E(NCC.rar[h.r]||h.r)} · ${E(varTxt(h.no))}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}${TIPO1[h.tipo]?' · '+E(TIPO1[h.tipo]):''}</dd>
-      <dt>La tienes</dt><dd>${q?`<b class="va-tengo">${ic('check')} ${q} ${q===1?'copia':'copias'}</b> en «${E(col.nombre)}»${val?' · vale hoy '+eur(val):''}`:`<span class="va-down">No, te falta</span>${h.desde!=null?' · comprarla desde '+eur(h.desde):''}`}</dd></dl>
-    <div class="row"><span class="small grow"><b>Cuántas tienes</b></span><span class="va-step"><button type="button" class="ibtn" data-vx="hu-" aria-label="Una menos"${q?'':' disabled'}>−</button><b>${q}</b><button type="button" class="ibtn" data-vx="hu+" aria-label="Una más">+</button></span></div>
-    <div class="stack" style="gap:6px"><label class="small" for="va-husel"><b>Impresión</b> (edición, variante y rareza)</label>
-      <select id="va-husel" class="va-mvsel" data-husel="1" aria-label="Impresión">${ops.map(o=>`<option value="${o.n}"${o.n===HU.n?' selected':''}>${E(impOpt(o))}</option>`).join('')}</select>
-      <p class="tiny muted" style="margin:0">${E(nota)}</p></div>
-    ${q?`<div class="row"><button type="button" class="btn ghost sm" data-vx="cmas" data-vi="n${lots[lots.length-1].n}">Mover o vender</button><button type="button" class="btn ${HU.conf?'danger':'ghost'} sm" data-vx="hu0">${HU.conf?'¿Seguro? Toca otra vez':'Quitar todas'}</button></div>`
-      :`<div class="row"><button type="button" class="btn" data-vx="hu+">Añadir a «${E(col.nombre)}»</button></div>`}</div>`)}
+  const col=S.car,aqui=o=>huecoDe(o)===k&&(SETDE[o.s]||0)===s;let mias=ops.filter(aqui);if(!mias.length)mias=ops;
+  lots.forEach(x=>{const r=NCMAP.get(x.n);if(r&&mias.indexOf(r)<0)mias.push(r)});
+  const cuenta=n=>lots.filter(x=>x.n===n).reduce((a,x)=>a+x.q,0),L=catalogo().lista,vistos=new Set();
+  const otras=ops.filter(o=>!aqui(o)).filter(o=>{const s2=SETDE[o.s]||0,k2=huecoDe(o),id=s2+'|'+k2;if(vistos.has(id)||!(L[s2]||[]).some(x=>x.k===k2))return false;vistos.add(id);return true});
+  const fila=o=>{const c=cuenta(o.n),ed=NCC.ed[o.s]||o.s;
+    return `<div class="va-imp${c?' on':''}"><div class="grow"><b>${E(ed)}</b><span class="tiny muted">${E(o.no)} · ${E(NCC.rar[o.r]||o.r)}${o.v&&!/^(Normal|Holo|Full Art)$/.test(o.v)?' · '+E(o.v):''} · ${o.p!=null?eur(o.p):'sin ventas'}</span>${q&&!c?`<button type="button" class="va-lnk" data-vx="humv" data-vi="${o.n}">Pasar aquí ${q===1?'la que tienes':'las '+q}</button>`:''}</div>
+      <span class="va-step"><button type="button" class="ibtn" data-vx="hi-" data-vi="${o.n}" aria-label="Una menos de ${E(ed)}"${c?'':' disabled'}>−</button><b>${c}</b><button type="button" class="ibtn" data-vx="hi+" data-vi="${o.n}" aria-label="Una más de ${E(ed)}">+</button></span></div>`};
+  openSheet(h.nm+(h.sub?' · '+h.sub:''),`<div class="va-slot va-hu va-hu2"><div class="va-sim${q?'':' hole'}"${h.im?` style="background-image:url(img/${E(h.im)}.webp)"`:''}></div>
+    <div class="va-hd"><dl><dt>Número</dt><dd>${E(etqNo(h))} · Set ${s}</dd><dt>Rareza</dt><dd>${E(NCC.rar[h.r]||h.r)} · ${E(varTxt(h.no))}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}${TIPO1[h.tipo]?' · '+E(TIPO1[h.tipo]):''}</dd></dl>
+      <p class="va-hq">${q?`<b class="va-tengo">${ic('check')} Tienes ${q}</b><span class="tiny muted">en «${E(col.nombre)}»${val?' · vale hoy '+eur(val):''}</span>`:`<b class="va-down">Te falta</b><span class="tiny muted">${h.desde!=null?'desde '+eur(h.desde):'sin ventas registradas'}</span>`}</p>
+      ${q?'':`<button type="button" class="btn" data-vx="hu+">${ic('plus')} Añadir</button>`}</div>
+    <div class="va-full stack" style="gap:6px"><span class="small"><b>${mias.length>1?'Por edición':'Copias'}</b>${mias.length>1?' · ¿el escáner leyó mal la edición? Usa «Pasar aquí» o resta en una y suma en otra':''}</span>
+      <div class="va-imps">${mias.map(fila).join('')}</div></div>
+    ${otras.length?`<div class="va-full va-otras"><span class="tiny muted">Otras versiones de esta carta</span><div class="row">${otras.map(o=>{const s2=SETDE[o.s]||0,k2=huecoDe(o),q2=lotesHueco(S,s2,k2).reduce((a,x)=>a+x.q,0);return `<button type="button" class="chip${q2?' on':''}" data-vx="hueco" data-vi="${s2}|${E(k2)}">${E(varTxt(o.no))}${s2!==s?' · Set '+s2:''}${q2?' · '+q2:''}</button>`}).join('')}</div></div>`:''}
+    ${q?`<div class="va-full row"><button type="button" class="btn ghost sm" data-vx="cmas" data-vi="n${lots[lots.length-1].n}">Mover o vender</button><button type="button" class="btn ${HU.conf?'danger':'ghost'} sm" data-vx="hu0">${HU.conf?'¿Seguro? Toca otra vez':'Quitar todas'}</button></div>`:''}</div>`)}
+/* suma o resta una copia de una impresión concreta del hueco abierto */
+function cambiaImpN(n,d){const S=est();if(!HU)return;n=Number(n);const lots=lotesHueco(S,HU.s,HU.k).filter(x=>x.n===n),l=lots[lots.length-1];
+  if(d>0){if(l&&l.q<999)l.q+=1;else{const r=NCMAP.get(n);if(!r)return;S.car.items.push(nuevoDeImp(r))}}
+  else{if(!l)return;l.q-=1;if(l.q<=0)S.car.items.splice(S.car.items.indexOf(l),1)}
+  HU.n=n;HU.conf=false;if(!guardaCarteras(S.C))return;render();verHueco(HU.s,HU.k)}
+/* Toque rápido: un toque en el álbum suma una copia (la impresión que ya tienes o la más vendida) */
+function rapida(i){const o=ALB&&ALB.S[+i];if(!o||!o.h)return false;const S=est(),h=o.h,lots=lotesHueco(S,h.s,h.k);
+  const n=lots.length?lots[lots.length-1].n:((h.imps.slice().sort((a,b)=>(b.vt||0)-(a.vt||0))[0])||opcionesImp(h)[0]||{}).n,r=NCMAP.get(n);if(!r)return false;
+  let l=lots.filter(x=>x.n===n).pop();if(l&&l.q<999)l.q+=1;else{l=nuevoDeImp(r);S.car.items.push(l)}
+  if(!guardaCarteras(S.C))return true;const id=l.id,q=lots.reduce((a,x)=>a+x.q,0)+(lots.indexOf(l)<0?1:0);render();
+  aviso((q>1?'×'+q+' ':'+1 ')+h.nm+' · '+String(NCC.ed[r.s]||r.s).replace(/^Set \d+ · /,''),()=>{const S2=est(),x=S2.car.items.find(y=>y.id===id);if(!x)return;x.q-=1;if(x.q<=0)S2.car.items.splice(S2.car.items.indexOf(x),1);if(guardaCarteras(S2.C)){render();toast('Deshecho')}},()=>{HU=null;verHueco(h.s,h.k)});return true}
+/* aviso abajo con «Deshacer» y «Ver» */
+function aviso(txt,des,ver){let b=document.getElementById('va-snack');
+  if(!b){b=document.createElement('div');b.id='va-snack';b.setAttribute('role','status');document.body.appendChild(b);
+    b.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button');if(!t)return;const f=b._f&&b._f[t.dataset.k];b.classList.remove('on');clearTimeout(b._t);if(f)f()})}
+  b._f={u:des,v:ver};b.innerHTML=`<span>${E(txt)}</span>${ver?'<button type="button" data-k="v">Ver</button>':''}${des?'<button type="button" data-k="u">Deshacer</button>':''}`;
+  b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),4500)}
 function cambiaHueco(d){const S=est();if(!HU)return;const lots=lotesHueco(S,HU.s,HU.k);
   if(d>0){const l=lots[lots.length-1];if(l&&l.n===HU.n&&l.q<999)l.q+=1;else{const r=NCMAP.get(HU.n);if(!r)return;S.car.items.push(nuevoDeImp(r))}}
   else if(d<0){const l=lots[lots.length-1];if(!l)return;l.q-=1;if(l.q<=0)S.car.items.splice(S.car.items.indexOf(l),1)}
@@ -5473,7 +5518,11 @@ function accion(a,v){
     case 'aord':{const F=fmt();F.ord=v==='rar'?'rar':'num';guardaFmt(F);FIL.pag=0;render();break}
     case 'ahue':{const F=fmt(),k=est().car.tipo==='col'?'col':'car';F.hue[k]=!F.hue[k];guardaFmt(F);FIL.pag=0;render();break}
     case 'apag':pasaPag(FIL.pag+(+v));break;
-    case 'aslot':verSlot(v);break;
+    case 'aslot':if(!(FIL.rap&&rapida(v)))verSlot(v);break;
+    case 'arap':FIL.rap=!FIL.rap;render();break;
+    case 'hi+':cambiaImpN(v,1);break;
+    case 'hi-':cambiaImpN(v,-1);break;
+    case 'humv':cambiaImp(v);break;
     case 'buscar':BUS=!BUS;render();if(BUS)setTimeout(()=>{const i=$v('va-q');if(i){i.focus();i.scrollIntoView({block:'center'})}},50);break;
     case 'hist':openSheet('Sesiones guardadas',`<div class="stack" id="va-sheet">${historial(est())}</div>`);break;
     case 'cmas':MV=null;verGrupo(v);break;
