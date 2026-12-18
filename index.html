@@ -5308,7 +5308,7 @@ const impOpt=r=>(NCC.ed[r.s]||r.s)+' · '+r.no+' · '+varTxt(r.no)+' · '+(NCC.r
 /*ALB1812*/function verHueco(s,k){const S=est(),h=(catalogo().lista[s]||[]).find(x=>x.k===k);if(!h){HU=null;closeSheet();return}
   const lots=lotesHueco(S,s,k),q=lots.reduce((a,x)=>a+x.q,0),ops=opcionesImp(h),val=lots.reduce((a,x)=>{const r=NCMAP.get(x.n);return a+(x.fuente!=='manual'&&r&&r.p!=null?r.p*x.q:0)},0);
   if(!HU||HU.s!==s||HU.k!==k)HU={s,k,n:null,conf:false};
-  if(HU.n==null||!ops.some(o=>o.n===HU.n))HU.n=lots.length?lots[lots.length-1].n:(h.imps.slice().sort((a,b)=>(b.vt||0)-(a.vt||0))[0]||ops[0]).n;
+  if(HU.n==null||!ops.some(o=>o.n===HU.n))HU.n=lots.length?lots[lots.length-1].n:(conEd(h.imps.slice().sort((a,b)=>(b.vt||0)-(a.vt||0))[0]||ops[0])||ops[0]).n;
   const col=S.car,aqui=o=>huecoDe(o)===k&&(SETDE[o.s]||0)===s;let mias=ops.filter(aqui);if(!mias.length)mias=ops;
   lots.forEach(x=>{const r=NCMAP.get(x.n);if(r&&mias.indexOf(r)<0)mias.push(r)});
   const cuenta=n=>lots.filter(x=>x.n===n).reduce((a,x)=>a+x.q,0),L=catalogo().lista,vistos=new Set();
@@ -5320,7 +5320,7 @@ const impOpt=r=>(NCC.ed[r.s]||r.s)+' · '+r.no+' · '+varTxt(r.no)+' · '+(NCC.r
     <div class="va-hd"><dl><dt>Número</dt><dd>${E(etqNo(h))} · Set ${s}</dd><dt>Rareza</dt><dd>${E(NCC.rar[h.r]||h.r)} · ${E(varTxt(h.no))}${h.v&&!/^(Normal|Holo|Full Art)$/.test(h.v)?' · '+E(h.v):''}${TIPO1[h.tipo]?' · '+E(TIPO1[h.tipo]):''}</dd></dl>
       <p class="va-hq">${q?`<b class="va-tengo">${ic('check')} Tienes ${q}</b><span class="tiny muted">en «${E(col.nombre)}»${val?' · vale hoy '+eur(val):''}</span>`:`<b class="va-down">Te falta</b><span class="tiny muted">${h.desde!=null?'desde '+eur(h.desde):'sin ventas registradas'}</span>`}</p>
       ${q?'':`<button type="button" class="btn" data-vx="hu+">${ic('plus')} Añadir</button>`}</div>
-    <div class="va-full stack" style="gap:6px"><span class="small"><b>${mias.length>1?'Por edición':'Copias'}</b>${mias.length>1?' · ¿el escáner leyó mal la edición? Usa «Pasar aquí» o resta en una y suma en otra':''}</span>
+    <div class="va-full stack" style="gap:6px"><span class="small"><b>${mias.length>1?'Por edición':'Copias'}</b></span>
       <div class="va-imps">${mias.map(fila).join('')}</div></div>
     ${otras.length?`<div class="va-full va-otras"><span class="tiny muted">Otras versiones de esta carta</span><div class="row">${otras.map(o=>{const s2=SETDE[o.s]||0,k2=huecoDe(o),q2=lotesHueco(S,s2,k2).reduce((a,x)=>a+x.q,0);return `<button type="button" class="chip${q2?' on':''}" data-vx="hueco" data-vi="${s2}|${E(k2)}">${E(varTxt(o.no))}${s2!==s?' · Set '+s2:''}${q2?' · '+q2:''}</button>`}).join('')}</div></div>`:''}
     ${q?`<div class="va-full row"><button type="button" class="btn ghost sm" data-vx="cmas" data-vi="n${lots[lots.length-1].n}">Mover o vender</button><button type="button" class="btn ${HU.conf?'danger':'ghost'} sm" data-vx="hu0">${HU.conf?'¿Seguro? Toca otra vez':'Quitar todas'}</button></div>`:''}</div>`)}
@@ -5331,7 +5331,7 @@ function cambiaImpN(n,d){const S=est();if(!HU)return;n=Number(n);const lots=lote
   HU.n=n;HU.conf=false;if(!guardaCarteras(S.C))return;render();verHueco(HU.s,HU.k)}
 /* Toque rápido: un toque en el álbum suma una copia (la impresión que ya tienes o la más vendida) */
 function rapida(i){const o=ALB&&ALB.S[+i];if(!o||!o.h)return false;const S=est(),h=o.h,lots=lotesHueco(S,h.s,h.k);
-  const n=lots.length?lots[lots.length-1].n:((h.imps.slice().sort((a,b)=>(b.vt||0)-(a.vt||0))[0])||opcionesImp(h)[0]||{}).n,r=NCMAP.get(n);if(!r)return false;
+  const n=lots.length?lots[lots.length-1].n:(conEd((h.imps.slice().sort((a,b)=>(b.vt||0)-(a.vt||0))[0])||opcionesImp(h)[0]||null)||{}).n,r=NCMAP.get(n);if(!r)return false;
   let l=lots.filter(x=>x.n===n).pop();if(l&&l.q<999)l.q+=1;else{l=nuevoDeImp(r);S.car.items.push(l)}
   if(!guardaCarteras(S.C))return true;const id=l.id,q=lots.reduce((a,x)=>a+x.q,0)+(lots.indexOf(l)<0?1:0);render();
   aviso((q>1?'×'+q+' ':'+1 ')+h.nm+' · '+String(NCC.ed[r.s]||r.s).replace(/^Set \d+ · /,''),()=>{const S2=est(),x=S2.car.items.find(y=>y.id===id);if(!x)return;x.q-=1;if(x.q<=0)S2.car.items.splice(S2.car.items.indexOf(x),1);if(guardaCarteras(S2.C)){render();toast('Deshecho')}},()=>{HU=null;verHueco(h.s,h.k)});return true}
