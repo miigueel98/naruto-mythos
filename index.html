@@ -614,6 +614,7 @@ h4.role{margin:16px 0 2px;text-transform:capitalize;color:var(--chakra);display:
   <button data-v="promos" type="button"><span>Promos</span></button>
   <button data-v="mercado" type="button"><span>Mercado</span></button>
   <button data-v="valorar" type="button"><span>Valoraciones</span></button>
+  <button data-v="jugadores" type="button"><span>Jugadores</span></button>
   <button data-v="analista" id="nav-an" type="button" hidden><span>Análisis</span></button>
   <button data-v="admin" id="nav-admin" type="button" hidden><span>Administración</span></button>
   <button data-v="aprender" type="button" class="only-pc"><span>Aprender</span></button>
@@ -1679,6 +1680,7 @@ h4.role{margin:16px 0 2px;text-transform:capitalize;color:var(--chakra);display:
   </div>
 </section>
 <section class="view" id="v-formato"><div class="stack" id="fm-root"></div></section>
+<section class="view" id="v-jugadores"><div class="stack" id="so-root"></div></section>
 </main>
 </div>
 
@@ -1809,7 +1811,7 @@ let COACH={"usuario":"","generado":"","partidas":[]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const ICON={home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M9 8h6M9 12h6',decks:'M12 2 3 7l9 5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5',build:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',cards:'M8 3h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 7v13a1 1 0 0 0 1 1h9',chart:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7',score:'M3 5h18v14H3zM12 5v14M7 10v4M17 10v4',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.9-3.9',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',tablet:'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',auto:'M3 5h12v9H3zM6 18h6M9 14v4M17 9h4v10h-4z',x:'M6 6l12 12M18 6 6 18',back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',shuffle:'M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3',copy:'M9 9h11v11H9zM5 15V4h11',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',filter:'M4 5h16l-6 8v6l-4-2v-4z',star:'M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',bolt:'M13 2 5 13h6l-1 9 8-11h-6z',cup:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8',gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-3-5 0s4 0 5 0zM12 7c1-3 5-3 5 0s-4 0-5 0z',target:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 11.5v1',review:'M5 4h14v16H5zM8 9l2 2 4-4M8 15h8',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 7h6v10H9z',rotate:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',check:'M4 12.5l5 5L20 6.5'};
+const ICON={users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7.5M18 14a5 5 0 0 1 4 5v2',home:'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z',book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M9 8h6M9 12h6',decks:'M12 2 3 7l9 5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5',build:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4',cards:'M8 3h11a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM4 7v13a1 1 0 0 0 1 1h9',chart:'M4 20V4M4 20h16M7 15l4-5 3 3 5-7',score:'M3 5h18v14H3zM12 5v14M7 10v4M17 10v4',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.9-3.9',phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',tablet:'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',auto:'M3 5h12v9H3zM6 18h6M9 14v4M17 9h4v10h-4z',x:'M6 6l12 12M18 6 6 18',back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',minus:'M5 12h14',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',shuffle:'M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3',copy:'M9 9h11v11H9zM5 15V4h11',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',filter:'M4 5h16l-6 8v6l-4-2v-4z',star:'M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4',bolt:'M13 2 5 13h6l-1 9 8-11h-6z',cup:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8',gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-3-5 0s4 0 5 0zM12 7c1-3 5-3 5 0s-4 0-5 0z',target:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 11.5v1',review:'M5 4h14v16H5zM8 9l2 2 4-4M8 15h8',scan:'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M9 7h6v10H9z',rotate:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',check:'M4 12.5l5 5L20 6.5'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]||''}"/></svg>`;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)}
 const eur=v=>{if(v===null||v===undefined||v==='')return '–';const n=Number(v);return isNaN(n)?esc(v):n.toLocaleString('es-ES',{minimumFractionDigits:n>=1000?0:2,maximumFractionDigits:n>=1000?0:2})+' €'};
@@ -2547,7 +2549,7 @@ function prepLegacy(){document.querySelectorAll('.legacy .card-box').forEach(box
   document.querySelectorAll('.legacy .combo').forEach(c=>{const ks=[...new Set([...c.querySelectorAll('.cm')].map(x=>x.dataset.k))].slice(0,7);if(ks.length){c.querySelectorAll('.cm .th').forEach(t=>t.remove());const d=document.createElement('div');d.className='cstrip';d.innerHTML=ks.map(k=>cth(k,'sm')).join('');const h=c.querySelector('h4');if(h)h.after(d);else c.prepend(d)}})}
 
 /* ======================= NAVEGACIÓN, FORMATO Y ARRANQUE ======================= */
-const VIEWS=['inicio','guias','formato','competicion','cazador','revisiones','regionales','taller','cartas','promos','mercado','valorar','aprender','partida'];
+const VIEWS=['inicio','guias','formato','competicion','cazador','revisiones','regionales','taller','cartas','promos','mercado','valorar','jugadores','aprender','partida'];
 const OLD={mazos:'taller',analisis:'taller',suna:'guia-suna',recomendado:'guias',reglas:'aprender',avanzado:'aprender',estrategias:'aprender',glosario:'aprender'};
 let VIEW='inicio';
 function go(route,silent){route=OLD[route]||route;let v=route,gid=null;if(route.startsWith('guia-')){v='guias';gid=route.slice(5)}if(!VIEWS.includes(v)){v='inicio';route='inicio'}
@@ -2572,7 +2574,7 @@ function init(){
   try{const p=JSON.parse(LS.get('nm_partida','null'));if(p&&Array.isArray(p.p))PT={...PT,...p,ask:false}}catch(e){}
   // iconos
   $('btn-search').innerHTML=ic('search');$('sheet-x').innerHTML=ic('x');$('f-open').innerHTML=ic('filter');
-  const NI={valorar:'scan',revisiones:'review',promos:'gift',cazador:'target',regionales:'cup',competicion:'bolt',inicio:'home',guias:'decks',taller:'build',cartas:'cards',mercado:'chart',aprender:'book',partida:'score'};document.querySelectorAll('#nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(NI[b.dataset.v])));
+  const NI={valorar:'scan',jugadores:'users',revisiones:'review',promos:'gift',cazador:'target',regionales:'cup',competicion:'bolt',inicio:'home',guias:'decks',taller:'build',cartas:'cards',mercado:'chart',aprender:'book',partida:'score'};document.querySelectorAll('#nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(NI[b.dataset.v])));
   document.querySelectorAll('.search').forEach(s=>s.insertAdjacentHTML('afterbegin',ic('search')));
   applyLayout();{let w0=innerWidth;window.addEventListener('resize',()=>{if(innerWidth!==w0){w0=innerWidth;applyLayout()}})}
   // inicio
@@ -5891,6 +5893,57 @@ html:not(.nm-admin) .nm-solo { display: none !important }
         },
         async leerPrivado(ruta) { try { const d = await FS.getDoc(FS.doc(db, 'privado', ruta)); return d.exists() ? d.data() : null; } catch (e) { const m = mal(e); if (m.codigo === 'sin-permiso') return null; throw m; } },
         async guardarPrivado(ruta, obj) { try { await FS.setDoc(FS.doc(db, 'privado', ruta), obj); } catch (e) { throw mal(e); } },
+        /* Jugadores (18/12/2026): perfil público, seguidos y mensajes. Reglas en firestore.rules (publico, amigos, chats). */
+        social: {
+          async pubGuardar(o) {
+            const u = yo(); if (!u) throw U.err('sin-cuenta');
+            try {
+              const txt = String(o.datos || '{}'); if (txt.length > MAX) throw U.err('lleno');
+              await FS.setDoc(FS.doc(db, 'publico', u.uid, 'd', 'datos'), { s: txt });
+              await FS.setDoc(FS.doc(db, 'publico', u.uid), { v: 1, nombre: String(o.nombre || 'Jugador').slice(0, 40), act: Date.now(),
+                ver: { col: !!(o.ver && o.ver.col), mazos: !!(o.ver && o.ver.mazos) },
+                res: { cartas: o.res && o.res.cartas != null ? Math.round(o.res.cartas) : null, valor: o.res && o.res.valor != null ? Number(o.res.valor) : null, mazos: o.res ? Math.round(o.res.mazos || 0) : 0 } });
+            } catch (e) { throw mal(e); }
+          },
+          async pubBorrar() { const u = yo(); if (!u) throw U.err('sin-cuenta'); try { await FS.deleteDoc(FS.doc(db, 'publico', u.uid, 'd', 'datos')); await FS.deleteDoc(FS.doc(db, 'publico', u.uid)); } catch (e) { throw mal(e); } },
+          async pubLeer(id) {
+            try {
+              const d = await FS.getDoc(FS.doc(db, 'publico', id)); if (!d.exists()) return null;
+              const m = d.data(), x = await FS.getDoc(FS.doc(db, 'publico', id, 'd', 'datos'));
+              let datos = {}; try { datos = x.exists() ? JSON.parse(x.data().s || '{}') : {}; } catch (e) {}
+              return { id: d.id, nombre: String(m.nombre || 'Jugador'), act: m.act || 0, ver: m.ver || {}, res: m.res || {}, datos };
+            } catch (e) { throw mal(e); }
+          },
+          async pubListar() {
+            try { const out = []; (await FS.getDocs(FS.query(FS.collection(db, 'publico'), FS.orderBy('act', 'desc'), FS.limit(100)))).forEach(d => { const m = d.data(); out.push({ id: d.id, nombre: String(m.nombre || 'Jugador'), act: m.act || 0, res: m.res || {} }); }); return out; }
+            catch (e) { throw mal(e); }
+          },
+          async amigosLeer() { const u = yo(); if (!u) throw U.err('sin-cuenta'); try { const d = await FS.getDoc(FS.doc(db, 'amigos', u.uid)); return d.exists() && Array.isArray(d.data().lista) ? d.data().lista : []; } catch (e) { throw mal(e); } },
+          async amigosGuardar(lista) {
+            const u = yo(); if (!u) throw U.err('sin-cuenta');
+            try { await FS.setDoc(FS.doc(db, 'amigos', u.uid), { v: 1, lista: (lista || []).slice(0, 200).map(a => ({ id: String(a.id).slice(0, 64), nombre: String(a.nombre || '').slice(0, 40) })) }); } catch (e) { throw mal(e); }
+          },
+          async chats() {
+            const u = yo(); if (!u) throw U.err('sin-cuenta');
+            try { const out = []; (await FS.getDocs(FS.query(FS.collection(db, 'chats'), FS.where('u', 'array-contains', u.uid)))).forEach(d => { const m = d.data(); out.push({ id: d.id, u: m.u || [], nombres: m.nombres || {}, act: m.act || 0, ult: String(m.ult || '') }); }); return out.sort((a, b) => b.act - a.act); }
+            catch (e) { throw mal(e); }
+          },
+          async chatLeer(par) {
+            try { const out = []; (await FS.getDocs(FS.query(FS.collection(db, 'chats', par, 'm'), FS.orderBy('act'), FS.limitToLast(120)))).forEach(d => out.push(Object.assign({ id: d.id }, d.data()))); return out; }
+            catch (e) { throw mal(e); }
+          },
+          async chatEnviar(par, otro, cab, msg) {
+            const u = yo(); if (!u) throw U.err('sin-cuenta');
+            const carta = c => c ? { n: Number(c.n) || 0, nm: String(c.nm || '').slice(0, 80), no: String(c.no || '').slice(0, 20), rar: String(c.rar || '').slice(0, 30), ed: String(c.ed || '').slice(0, 40), im: String(c.im || '').slice(0, 40) } : null;
+            const m = { de: u.uid, act: Date.now(), t: String(msg.t || '').slice(0, 500) }, of = carta(msg.of), pide = carta(msg.pide);
+            if (of) m.of = of; if (pide) m.pide = pide;
+            const nombres = {}; Object.keys((cab && cab.nombres) || {}).slice(0, 2).forEach(k => { nombres[k] = String(cab.nombres[k] || '').slice(0, 40); });
+            try {
+              await FS.setDoc(FS.doc(db, 'chats', par), { u: [u.uid, otro].sort(), nombres, act: m.act, ult: (of ? 'Propuesta de cambio · ' : '') + m.t.slice(0, 100) });
+              await FS.addDoc(FS.collection(db, 'chats', par, 'm'), m);
+            } catch (e) { throw mal(e); }
+          }
+        } /*SOCIAL-AD-FIN*/,
         async leerAcceso(uid) { const u = yo(), id = uid || (u && u.uid); if (!id) return undefined; try { const d = await FS.getDoc(FS.doc(db, 'acceso', id)); return d.exists() ? d.data() : null; } catch (e) { return undefined; } },   // undefined = no se sabe (sin red o sin permiso): se queda lo que había
         async guardarAcceso(uid, obj) { try { await FS.setDoc(FS.doc(db, 'acceso', uid), obj); } catch (e) { throw mal(e); } }
       };
@@ -7519,11 +7572,11 @@ html[data-tab="1"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1f
   /* ---------- secciones: grupos, iconos y textos ---------- */
   const GRUPOS=[['jugar','Jugar','partida',['guias','taller','partida','aprender']],
     ['competir','Competir','regionales',['formato','competicion','cazador','revisiones','regionales','analista']],
-    ['coleccion','Colección','cartas',['cartas','promos','mercado','valorar']]];
+    ['coleccion','Colección','cartas',['cartas','promos','mercado','valorar','jugadores']]];
   const OTROS=['otros','Más','mas'];
   const DESC={guias:'Los mazos y cómo jugar cada uno',taller:'Crea, analiza y compara mazos',partida:'Marcador, chakra y coach',aprender:'Reglas, táctica y combos',
     formato:'Lista restringida y DUEL desde el 21/12',competicion:'El meta y los mazos para ganar',cazador:'Tu mazo frente al del campeón',revisiones:'Tus partidas, ronda a ronda',regionales:'Lo que se jugó en los torneos',analista:'Tus números, solo para ti',
-    cartas:'El catálogo completo, con foto',promos:'Cartas de torneo y de evento',mercado:'Precios y ventas, al día'};
+    cartas:'El catálogo completo, con foto',promos:'Cartas de torneo y de evento',mercado:'Precios y ventas, al día',jugadores:'Perfiles, amigos e intercambios'};
   const PRI=['inicio'];
   function leer(){if(!nav)return [];return [...nav.querySelectorAll('button[data-v]')].map(b=>{const v=b.dataset.v,s=b.querySelector('span'),q=document.querySelector('#quick .qcard[data-go="'+v+'"] .grow>span');
     return {v:v,n:(s?s.textContent:b.textContent).trim()||v,oculto:b.hidden,on:b.classList.contains('on'),d:b.dataset.desc||(q&&q.textContent.trim())||DESC[v]||''}})}
@@ -9200,4 +9253,279 @@ html[data-layout="m"] .view>.stack{gap:20px}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', luego); else luego();
 })();
 </script><!--DISENO:FIN-->
+<!--SOCIAL:INICIO--><style>/* Jugadores (18/12/2026) */
+#so-root .so-tabs{margin:0}
+#so-root .so-err{margin:0}
+.so-chk{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);cursor:pointer}
+.so-chk input{width:20px;height:20px;accent-color:var(--orange);flex:none}
+.so-q{width:100%;min-height:42px;padding:8px 12px;border-radius:9px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:inherit}
+.so-lista{display:flex;flex-direction:column}
+.so-fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.so-fila:last-child{border-bottom:0}
+.so-fila .grow{min-width:0;display:flex;flex-direction:column;gap:2px}
+.so-fila .grow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.so-av{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-family:var(--f-display);font-size:1.1rem;color:var(--accent-ink);background:var(--orange)}
+.so-av.big{width:52px;height:52px;font-size:1.5rem}
+.so-top h3{margin:0}
+.so-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.so-carta{position:relative;display:block;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--bg2);overflow:hidden;cursor:pointer;aspect-ratio:63/88}
+.so-carta[aria-pressed="true"]{outline:3px solid var(--orange);outline-offset:1px}
+.so-img{display:block;width:100%;height:100%;object-fit:cover}
+.so-sin{background:var(--surface2)}
+.so-carta .so-q{position:absolute;top:4px;right:4px;width:auto;min-height:0;padding:1px 6px;border:0;border-radius:999px;font-size:.66rem;font-weight:700;background:var(--ok,#2fbf71);color:#fff}
+.so-carta .so-no{position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:5px;font-size:.6rem;background:rgba(0,0,0,.72);color:#fff}
+.so-ficha{display:flex;flex-direction:column;gap:12px}
+.so-ficha-img{width:min(230px,70%);margin:0 auto;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.so-ficha dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0}.so-ficha dt{color:var(--muted);font-size:.8rem}.so-ficha dd{margin:0}
+.so-prop textarea,.so-env textarea{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line2);background:var(--bg2);color:var(--text);font:inherit;resize:vertical}
+.so-mias{max-height:46vh;overflow:auto;padding:2px}
+.so-of{display:flex;flex-direction:column;gap:4px;min-width:0}
+.so-of-t{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.so-of-c{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.so-of-c>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.so-of-img{width:54px;flex:none;aspect-ratio:63/88;object-fit:cover;border-radius:5px}
+.so-msgs{display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow:auto;padding:4px 2px}
+.so-m{align-self:flex-start;max-width:88%;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px 12px 12px 4px;background:var(--surface2);border:1px solid var(--line)}
+.so-m.yo{align-self:flex-end;border-radius:12px 12px 4px 12px;background:color-mix(in srgb,var(--orange) 16%,var(--surface2));border-color:color-mix(in srgb,var(--orange) 40%,var(--line))}
+.so-m p{margin:0}
+.so-trato{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.so-trato{grid-template-columns:1fr}}
+.so-env{display:flex;gap:8px;align-items:flex-end}
+.so-env textarea{flex:1}
+</style><script>/* Jugadores (18/12/2026): perfil público, amigos, colecciones y mazos de otros, y mensajes con propuestas de cambio.
+   Habla con la nube por NMP.NUBE.social (lo añade el adaptador de Firebase; ver social_app.py). Sin cuenta o sin
+   esas funciones, la sección explica qué falta. Lo que se publica lo elige cada persona y se puede retirar. */
+(function () {
+  'use strict';
+  const $r = () => document.getElementById('so-root');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const eur = v => v == null ? '–' : v.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+  const fecha = t => { try { const d = new Date(t), h = new Date(); return d.toDateString() === h.toDateString() ? d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+  const LS = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  const nube = () => (window.NMP && window.NMP.NUBE) || null;
+  const soc = () => { const n = nube(); return n && n.social ? n.social : null; };
+  const yo = () => { const n = nube(); try { return n && n.sesion ? n.sesion() : null; } catch (e) { return null; } };
+  const NC = n => { try { return NCMAP.get(Number(n)) || null; } catch (e) { return null; } };
+  const ed = r => { try { return (NCC.ed[r.s] || r.s); } catch (e) { return r.s; } };
+  const rar = r => { try { return (NCC.rar[r.r] || r.r); } catch (e) { return r.r; } };
+  const img = (im, cls) => im ? '<img class="' + (cls || 'so-img') + '" src="img/' + esc(im) + '.webp" alt="" loading="lazy" decoding="async">' : '<span class="' + (cls || 'so-img') + ' so-sin"></span>';
+
+  /* ---------- estado ---------- */
+  const S = { tab: 'perfil', ver: null, chat: null, lista: null, amigos: null, chats: null, msgs: null, err: '', cargando: false, q: '', pub: null, pubLeido: false };
+  const FALTA = 'Esta parte aún no está activada en el servidor de la app. Vuelve a probar más tarde.';
+  function fallo(e) {
+    const c = e && (e.codigo || e.code);
+    if (c === 'sin-permiso' || c === 'permission-denied') return FALTA + (window.NMP && NMP.esAdmin ? ' (Administración: publica en la consola de Firebase las reglas de datos/perfiles/firestore.rules, con «publico», «amigos» y «chats».)' : '');
+    if (c === 'sin-cuenta') return 'Entra con tu cuenta para usar esta parte.';
+    return 'No hay conexión con la nube. Inténtalo otra vez.';
+  }
+
+  /* ---------- lo mío, para publicar ---------- */
+  function mio() {
+    const C = LS('nm_val_carteras') || { lista: [] }, T = LS('nm_val_tipos') || {}, D = LS('nm_decks') || [];
+    let cartas = 0, valor = 0;
+    const cols = (C.lista || []).map(c => {
+      const t = T[c.id] || {}, items = [];
+      (c.items || []).forEach(x => { if (x.b || x.baja || x.n == null) return; const q = x.q || 1, r = NC(x.n); items.push([x.n, q]); cartas += q; if (r && r.p != null) valor += r.p * q; });
+      return { nombre: String(c.nombre || '').slice(0, 60), tipo: t.t === 'col' ? 'col' : 'car', sets: t.s || [], items };
+    }).filter(c => c.items.length);
+    const mazos = (Array.isArray(D) ? D : []).slice(0, 40).map(d => ({ name: String(d.name || '').slice(0, 80), cards: d.cards || {}, missions: d.missions || [] }));
+    return { cols, mazos, cartas, valor: Math.round(valor * 100) / 100 };
+  }
+
+  /* ---------- pintar ---------- */
+  function pinta() {
+    const R = $r(); if (!R) return;
+    const s = yo(), so = soc();
+    let h = '<div class="panel so-cab"><span class="eyebrow">Comunidad</span><h2>Jugadores</h2>'
+      + '<p class="small">Comparte tu colección y tus mazos, sigue a otros jugadores y proponles cambios de cartas.</p></div>';
+    if (!so) { R.innerHTML = h + '<div class="panel"><p>Esta parte necesita las cuentas de la app (Firebase). En esta versión no están disponibles.</p></div>'; return; }
+    if (!s) { R.innerHTML = h + '<div class="panel"><p><b>Entra con tu cuenta</b> (botón de tu perfil, arriba a la derecha) para ver a otros jugadores y compartir tu colección. Los perfiles sin cuenta solo viven en este dispositivo.</p></div>'; return; }
+    const tabs = [['perfil', 'Tu perfil'], ['jug', 'Jugadores'], ['amigos', 'Amigos'], ['msg', 'Mensajes']];
+    h += '<div class="seg so-tabs" role="tablist">' + tabs.map(([k, t]) => '<button type="button" role="tab" aria-selected="' + (S.tab === k) + '" class="' + (S.tab === k ? 'on' : '') + '" data-so="tab" data-v="' + k + '">' + t + '</button>').join('') + '</div>';
+    if (S.err) h += '<p class="note so-err" role="alert">' + esc(S.err) + '</p>';
+    if (S.ver) h += vistaJugador();
+    else if (S.chat) h += vistaChat();
+    else if (S.tab === 'perfil') h += vistaPerfil();
+    else if (S.tab === 'jug') h += vistaLista(S.lista, 'Aún no hay jugadores con el perfil público.');
+    else if (S.tab === 'amigos') h += vistaLista(S.amigosLista, 'Todavía no sigues a nadie. Búscalos en «Jugadores» y pulsa «Seguir».', true);
+    else if (S.tab === 'msg') h += vistaChats();
+    R.innerHTML = h;
+  }
+
+  function vistaPerfil() {
+    const m = mio(), p = S.pub, ver = (p && p.ver) || { col: true, mazos: true };
+    const est = !S.pubLeido ? 'Comprobando…' : p ? 'Publicado el ' + new Date(p.act).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'No publicado: nadie más lo ve.';
+    return '<div class="panel stack so-perfil"><h3>Tu perfil público</h3>'
+      + '<p class="small">Lo que marques lo podrán ver los jugadores con cuenta. Nada se publica solo: se envía una foto de ahora cuando pulsas «Publicar».</p>'
+      + '<label class="so-chk"><input type="checkbox" id="so-vcol"' + (ver.col ? ' checked' : '') + '> Mis colecciones y álbum <span class="tiny muted">(' + m.cols.length + ' · ' + m.cartas + ' cartas · ' + eur(m.valor) + ')</span></label>'
+      + '<label class="so-chk"><input type="checkbox" id="so-vmaz"' + (ver.mazos ? ' checked' : '') + '> Mis mazos guardados <span class="tiny muted">(' + m.mazos.length + ')</span></label>'
+      + '<p class="tiny muted" id="so-est">' + esc(est) + '</p>'
+      + '<div class="row"><button type="button" class="btn" data-so="pub">' + (p ? 'Actualizar' : 'Publicar') + '</button>' + (p ? '<button type="button" class="btn ghost sm" data-so="despub">Dejar de compartir</button>' : '') + '</div></div>';
+  }
+
+  function fila(j, esAmigo) {
+    const r = j.res || {}, ami = S.amigosSet && S.amigosSet.has(j.id);
+    return '<div class="so-fila"><span class="so-av" aria-hidden="true">' + esc((j.nombre || '?').trim().charAt(0).toUpperCase()) + '</span>'
+      + '<div class="grow"><b>' + esc(j.nombre || 'Jugador') + '</b><span class="tiny muted">' + (r.cartas != null ? r.cartas + ' cartas · ' + eur(r.valor) : 'Sin colección compartida') + (r.mazos ? ' · ' + r.mazos + (r.mazos === 1 ? ' mazo' : ' mazos') : '') + '</span></div>'
+      + '<button type="button" class="btn sm" data-so="ver" data-v="' + esc(j.id) + '">Ver</button>'
+      + (j.id === (yo() || {}).id ? '' : '<button type="button" class="btn ghost sm" data-so="' + (ami ? 'dejar' : 'seguir') + '" data-v="' + esc(j.id) + '" data-n="' + esc(j.nombre || '') + '">' + (ami ? 'Siguiendo' : 'Seguir') + '</button>')
+      + '</div>';
+  }
+  function vistaLista(L, vacio, esAmigos) {
+    if (L == null) return '<div class="panel"><p class="small muted">Cargando…</p></div>';
+    const q = S.q.trim().toLowerCase(), F = L.filter(j => !q || String(j.nombre || '').toLowerCase().includes(q));
+    return '<div class="panel stack">' + (esAmigos ? '' : '<input type="search" class="so-q" id="so-q" placeholder="Buscar por nombre" value="' + esc(S.q) + '" aria-label="Buscar jugador">')
+      + (F.length ? '<div class="so-lista">' + F.map(j => fila(j, esAmigos)).join('') + '</div>' : '<p class="small muted">' + esc(q ? 'Nadie con ese nombre.' : vacio) + '</p>') + '</div>';
+  }
+
+  function vistaJugador() {
+    const J = S.ver;
+    if (!J.datos) return '<div class="panel"><button type="button" class="btn ghost sm" data-so="atras">‹ Volver</button><p class="small muted">Cargando…</p></div>';
+    const d = J.datos, me = (yo() || {}).id === J.id, ami = S.amigosSet && S.amigosSet.has(J.id);
+    let h = '<div class="panel stack so-jug"><div class="row"><button type="button" class="btn ghost sm" data-so="atras">‹ Volver</button></div>'
+      + '<div class="so-fila so-top"><span class="so-av big" aria-hidden="true">' + esc((J.nombre || '?').charAt(0).toUpperCase()) + '</span><div class="grow"><h3>' + esc(J.nombre) + '</h3><span class="tiny muted">Actualizado el ' + esc(fecha(J.act)) + '</span></div></div>'
+      + (me ? '<p class="tiny muted">Así ven tu perfil los demás.</p>' : '<div class="row"><button type="button" class="btn sm" data-so="hablar" data-v="' + esc(J.id) + '" data-n="' + esc(J.nombre) + '">Mensaje</button><button type="button" class="btn ghost sm" data-so="' + (ami ? 'dejar' : 'seguir') + '" data-v="' + esc(J.id) + '" data-n="' + esc(J.nombre) + '">' + (ami ? 'Siguiendo' : 'Seguir') + '</button></div>')
+      + '</div>';
+    const cols = d.cols || [];
+    h += '<div class="panel stack"><h3>Colecciones y álbum</h3>' + (cols.length ? cols.map((c, ci) => {
+      const tot = c.items.reduce((a, x) => a + x[1], 0);
+      return '<details class="acc"' + (ci === 0 ? ' open' : '') + '><summary>' + esc(c.nombre) + ' <span class="tiny muted">· ' + tot + ' cartas</span></summary><div class="acc-b"><div class="so-grid">'
+        + c.items.map(([n, q]) => { const r = NC(n); if (!r) return ''; return '<button type="button" class="so-carta" data-so="carta" data-v="' + n + '" aria-label="' + esc(r.nm + ' · ' + r.no + ' · ' + rar(r)) + '">' + img(r.im) + (q > 1 ? '<span class="so-q">×' + q + '</span>' : '') + '<span class="so-no">' + esc(r.no) + '</span></button>'; }).join('')
+        + '</div></div></details>';
+    }).join('') : '<p class="small muted">No comparte su colección.</p>') + '</div>';
+    const mz = d.mazos || [];
+    h += '<div class="panel stack"><h3>Mazos guardados</h3>' + (mz.length ? mz.map((m, i) => '<div class="so-fila"><div class="grow"><b>' + esc(m.name) + '</b><span class="tiny muted">' + Object.values(m.cards || {}).reduce((a, b) => a + b, 0) + ' cartas</span></div><button type="button" class="btn ghost sm" data-so="mazo" data-v="' + i + '">Abrir en el constructor</button></div>').join('') : '<p class="small muted">No comparte sus mazos.</p>') + '</div>';
+    return h;
+  }
+
+  function cartaHTML(o, tit) {
+    if (!o) return '';
+    return '<div class="so-of"><span class="tiny so-of-t">' + esc(tit) + '</span><div class="so-of-c">' + img(o.im, 'so-of-img') + '<div><b>' + esc(o.nm) + '</b><span class="tiny">' + esc(o.no) + ' · ' + esc(o.rar) + '</span><span class="tiny muted">' + esc(o.ed) + '</span></div></div></div>';
+  }
+  function vistaChats() {
+    const L = S.chats; if (L == null) return '<div class="panel"><p class="small muted">Cargando…</p></div>';
+    const me = (yo() || {}).id;
+    return '<div class="panel stack">' + (L.length ? '<div class="so-lista">' + L.map(c => { const otro = c.u.find(x => x !== me), nm = (c.nombres || {})[otro] || 'Jugador';
+      return '<button type="button" class="so-fila so-chatf" data-so="chat" data-v="' + esc(c.id) + '" data-o="' + esc(otro) + '" data-n="' + esc(nm) + '"><span class="so-av" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase()) + '</span><span class="grow"><b>' + esc(nm) + '</b><span class="tiny muted">' + esc(c.ult || '') + '</span></span><span class="tiny muted">' + esc(fecha(c.act)) + '</span></button>'; }).join('') + '</div>'
+      : '<p class="small muted">Sin conversaciones. Abre el perfil de un jugador y pulsa «Mensaje», o toca una carta de su álbum para proponer un cambio.</p>') + '</div>';
+  }
+  function vistaChat() {
+    const C = S.chat, me = (yo() || {}).id, M = S.msgs;
+    return '<div class="panel stack so-chat"><div class="row"><button type="button" class="btn ghost sm" data-so="atras">‹ Volver</button><b class="grow">' + esc(C.nombre) + '</b><button type="button" class="btn ghost sm" data-so="verj" data-v="' + esc(C.otro) + '">Ver perfil</button></div>'
+      + '<div class="so-msgs" id="so-msgs">' + (M == null ? '<p class="small muted">Cargando…</p>' : M.length ? M.map(m => '<div class="so-m' + (m.de === me ? ' yo' : '') + '">' + (m.of || m.pide ? '<div class="so-trato">' + cartaHTML(m.of, m.de === me ? 'Ofreces' : 'Te ofrece') + cartaHTML(m.pide, m.de === me ? 'A cambio de su' : 'A cambio de tu') + '</div>' : '') + (m.t ? '<p>' + esc(m.t) + '</p>' : '') + '<span class="tiny muted">' + esc(fecha(m.act)) + '</span></div>').join('') : '<p class="small muted">Escribe el primer mensaje.</p>') + '</div>'
+      + '<form class="so-env" data-so-form="msg"><textarea id="so-t" rows="2" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea><button type="submit" class="btn">Enviar</button></form></div>';
+  }
+
+  /* ---------- carta de otro: ficha y propuesta de cambio ---------- */
+  function datoCarta(n) { const r = NC(n); return r ? { n: r.n, nm: String(r.nm + (r.sub ? ' · ' + r.sub : '')).slice(0, 80), no: r.no, rar: rar(r), ed: ed(r), im: r.im || '' } : null; }
+  function fichaCarta(n) {
+    const r = NC(n); if (!r || typeof openSheet !== 'function') return;
+    const me = (yo() || {}).id === S.ver.id;
+    openSheet(r.nm + (r.sub ? ' · ' + r.sub : ''), '<div class="so-ficha">' + img(r.im, 'so-ficha-img') + '<dl><dt>Impresión</dt><dd>' + esc(ed(r)) + ' · ' + esc(r.no) + '</dd><dt>Rareza</dt><dd>' + esc(rar(r)) + '</dd><dt>Precio de referencia</dt><dd>' + eur(r.p) + '</dd></dl>'
+      + (me ? '' : '<button type="button" class="btn" data-so="proponer" data-v="' + r.n + '">Proponer un cambio</button>') + '</div>');
+  }
+  function proponer(n) {
+    const quiero = datoCarta(n), m = mio(), mias = [];
+    m.cols.forEach(c => c.items.forEach(([k]) => { if (mias.indexOf(k) < 0) mias.push(k); }));
+    S.prop = { quiero, of: null };
+    openSheet('Proponer un cambio', '<div class="stack so-prop">' + cartaHTML(quiero, 'Quieres su') + '<p class="small"><b>¿Qué carta ofreces?</b></p>'
+      + (mias.length ? '<input type="search" class="so-q" id="so-pq" placeholder="Filtrar tus cartas" aria-label="Filtrar tus cartas"><div class="so-grid so-mias">' + mias.map(k => { const r = NC(k); return r ? '<button type="button" class="so-carta" data-so="ofrezco" data-v="' + k + '" data-f="' + esc((r.nm + ' ' + r.no + ' ' + (r.sub || '')).toLowerCase()) + '" aria-pressed="false">' + img(r.im) + '<span class="so-no">' + esc(r.no) + '</span></button>' : ''; }).join('') + '</div>'
+        : '<p class="small muted">Tu colección está vacía: puedes mandar solo el mensaje.</p>')
+      + '<textarea id="so-pt" rows="2" maxlength="500" placeholder="Mensaje (opcional)" aria-label="Mensaje"></textarea><button type="button" class="btn" data-so="enviaprop">Enviar propuesta</button></div>');
+  }
+
+  /* ---------- nube ---------- */
+  async function cargaAmigos() { try { const L = await soc().amigosLeer(); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id)); } catch (e) { S.amigos = []; S.amigosSet = new Set(); S.err = fallo(e); } }
+  async function abre(tab) {
+    S.tab = tab; S.ver = null; S.chat = null; S.err = ''; pinta();
+    try {
+      if (S.amigos == null) await cargaAmigos();
+      if (tab === 'perfil') { S.pub = await soc().pubLeer(yo().id); S.pubLeido = true; }
+      if (tab === 'jug') S.lista = await soc().pubListar();
+      if (tab === 'amigos') { const P = await Promise.all(S.amigos.map(a => soc().pubLeer(a.id).catch(() => null))); S.amigosV = P; }
+      if (tab === 'msg') S.chats = await soc().chats();
+    } catch (e) { S.err = fallo(e); S.pubLeido = true; if (tab === 'jug') S.lista = []; if (tab === 'msg') S.chats = []; }
+    if (tab === 'amigos') S.amigosLista = (S.amigos || []).map((a, i) => (S.amigosV && S.amigosV[i]) || { id: a.id, nombre: a.nombre });
+    pinta();
+  }
+  async function verJugador(id) {
+    S.ver = { id }; S.chat = null; S.err = ''; pinta();
+    try { const p = await soc().pubLeer(id); if (!p) { S.ver = null; S.err = 'Ese jugador ya no comparte su perfil.'; pinta(); return; } S.ver = p; }
+    catch (e) { S.ver = null; S.err = fallo(e); }
+    pinta(); scrollTo(0, 0);
+  }
+  async function abreChat(otro, nombre) {
+    const me = yo().id, par = [me, otro].sort().join('_');
+    S.chat = { id: par, otro, nombre }; S.ver = null; S.msgs = null; S.err = ''; pinta();
+    await leeMsgs();
+  }
+  async function leeMsgs() { if (!S.chat) return; try { S.msgs = await soc().chatLeer(S.chat.id); } catch (e) { S.msgs = []; S.err = fallo(e); } pinta(); const b = document.getElementById('so-msgs'); if (b) b.scrollTop = b.scrollHeight; }
+  async function envia(msg) {
+    const C = S.chat, s = yo(); if (!C || !s) return false;
+    try { await soc().chatEnviar(C.id, C.otro, { nombres: { [s.id]: (S.pub && S.pub.nombre) || s.usuario || 'Jugador', [C.otro]: C.nombre } }, msg); return true; }
+    catch (e) { S.err = fallo(e); pinta(); return false; }
+  }
+
+  /* ---------- eventos ---------- */
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('[data-so]'); if (!b) return;
+    const a = b.dataset.so, v = b.dataset.v;
+    if (a === 'tab') { abre(v); return; }
+    if (a === 'atras') { S.ver = null; S.chat = null; pinta(); return; }
+    if (a === 'ver' || a === 'verj') { verJugador(v); return; }
+    if (a === 'carta') { fichaCarta(v); return; }
+    if (a === 'mazo') { const m = S.ver && S.ver.datos && S.ver.datos.mazos[+v]; if (m && typeof loadDeckObj === 'function') { try { loadDeckObj({ name: m.name + ' (de ' + S.ver.nombre + ')', notes: '', cards: m.cards, missions: m.missions }); } catch (er) { console.warn('jugadores: abrir mazo', er); } } return; }
+    if (a === 'seguir' || a === 'dejar') {
+      const L = (S.amigos || []).filter(x => x.id !== v); if (a === 'seguir') L.push({ id: v, nombre: String(b.dataset.n || '').slice(0, 40) });
+      try { await soc().amigosGuardar(L); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id)); if (S.tab === 'amigos' && !S.ver) { abre('amigos'); return; } } catch (er) { S.err = fallo(er); }
+      pinta(); return;
+    }
+    if (a === 'hablar') { abreChat(v, b.dataset.n || 'Jugador'); return; }
+    if (a === 'chat') { abreChat(b.dataset.o, b.dataset.n || 'Jugador'); return; }
+    if (a === 'proponer') { proponer(v); return; }
+    if (a === 'ofrezco') { document.querySelectorAll('.so-mias .so-carta').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (S.prop) S.prop.of = datoCarta(v); return; }
+    if (a === 'enviaprop') {
+      const P = S.prop, J = S.ver; if (!P || !J) return; const t = (document.getElementById('so-pt') || {}).value || '';
+      if (!P.of && !t.trim()) { if (typeof toast === 'function') toast('Elige una carta o escribe un mensaje'); return; }
+      b.disabled = true; S.chat = { id: [yo().id, J.id].sort().join('_'), otro: J.id, nombre: J.nombre };
+      const ok = await envia({ t: t.trim().slice(0, 500), of: P.of, pide: P.quiero });
+      if (ok) { if (typeof closeSheet === 'function') closeSheet(); S.ver = null; S.tab = 'msg'; await leeMsgs(); if (typeof toast === 'function') toast('Propuesta enviada'); }
+      else { S.chat = null; b.disabled = false; }
+      return;
+    }
+    if (a === 'pub') {
+      const vc = !!(document.getElementById('so-vcol') || {}).checked, vm = !!(document.getElementById('so-vmaz') || {}).checked, m = mio(), s = yo();
+      const datos = { cols: vc ? m.cols : [], mazos: vm ? m.mazos : [] }, res = { cartas: vc ? m.cartas : null, valor: vc ? m.valor : null, mazos: vm ? m.mazos.length : 0 };
+      b.disabled = true;
+      try { await soc().pubGuardar({ nombre: s.usuario || 'Jugador', ver: { col: vc, mazos: vm }, res, datos: JSON.stringify(datos) }); S.pub = await soc().pubLeer(s.id); S.err = ''; if (typeof toast === 'function') toast('Perfil publicado'); }
+      catch (er) { S.err = fallo(er); }
+      pinta(); return;
+    }
+    if (a === 'despub') { try { await soc().pubBorrar(); S.pub = null; if (typeof toast === 'function') toast('Ya no compartes tu perfil'); } catch (er) { S.err = fallo(er); } pinta(); return; }
+  });
+  document.addEventListener('input', e => {
+    const t = e.target; if (!t) return;
+    if (t.id === 'so-q') { S.q = t.value; const p = t.selectionStart; pinta(); const n = document.getElementById('so-q'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) {} } }
+    if (t.id === 'so-pq') { const q = t.value.trim().toLowerCase(); document.querySelectorAll('.so-mias .so-carta').forEach(x => { x.hidden = !!q && !x.dataset.f.includes(q); }); }
+  });
+  document.addEventListener('submit', async e => {
+    const f = e.target; if (!f || f.dataset.soForm !== 'msg') return; e.preventDefault();
+    const ta = document.getElementById('so-t'), t = ta ? ta.value.trim() : ''; if (!t) return;
+    const btn = f.querySelector('button'); if (btn) btn.disabled = true;
+    if (await envia({ t: t.slice(0, 500) })) await leeMsgs(); else if (btn) btn.disabled = false;
+  });
+
+  /* refresco de la conversación abierta mientras se mira la página */
+  setInterval(() => { if (S.chat && !document.hidden && location.hash === '#jugadores') leeMsgs(); }, 20000);
+
+  /* ---------- entrada ---------- */
+  function entra() { if (!$r()) return; S.ver = null; S.chat = null; abre(S.tab || 'perfil'); }
+  const g = window.go;
+  if (typeof g === 'function' && !g.__so) { const w = function (r) { const x = g.apply(this, arguments); try { if (r === 'jugadores') entra(); } catch (e) {} return x; }; w.__so = 1; window.go = w; }
+  window.NMSOC = { pinta, abre, S, _test: { mio } };
+  if ((location.hash || '') === '#jugadores') setTimeout(entra, 400);
+})();
+</script><!--SOCIAL:FIN-->
 </body></html>
