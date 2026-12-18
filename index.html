@@ -4772,7 +4772,7 @@ async function abrirDirecto(){
   motor().catch(()=>{});arrancar()}
 function arrancar(){clearTimeout(DIR.tm);DIR.vuelta=(DIR.vuelta||0)+1;DIR.fallos=0;bucle(DIR.vuelta)}
 async function encender(){apagar();
-  const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:DIR.cara},width:{ideal:1920},height:{ideal:1080}}});
+  const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:DIR.cara},width:{ideal:(navigator.deviceMemory||4)<=2?1280:1920},height:{ideal:(navigator.deviceMemory||4)<=2?720:1080}}});
   DIR.stream=s;DIR.v.srcObject=s;try{await DIR.v.play()}catch(_){}
   const t=s.getVideoTracks()[0];let caps={};try{caps=t.getCapabilities?t.getCapabilities():{}}catch(_){}
   $v('va-dluz').hidden=!caps.torch;DIR.luz=false;$v('va-dluz').textContent='Linterna';
