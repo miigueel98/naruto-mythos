@@ -604,6 +604,7 @@ h4.role{margin:16px 0 2px;text-transform:capitalize;color:var(--chakra);display:
 <nav class="nav" id="nav" aria-label="Secciones">
   <button data-v="inicio" type="button"><span>Inicio</span></button>
   <button data-v="guias" type="button"><span>Mazos</span></button>
+  <button data-v="formato" type="button"><span>Formato 21/12</span></button>
   <button data-v="competicion" type="button"><span>Competir</span></button>
   <button data-v="cazador" type="button"><span>Mi Cazador</span></button>
   <button data-v="revisiones" type="button"><span>Revisiones</span></button>
@@ -651,8 +652,8 @@ h4.role{margin:16px 0 2px;text-transform:capitalize;color:var(--chakra);display:
       <div class="strip snap" id="ideas"></div>
     </div>
 
-    <!--ORDEN:NOV--><details class="acc ord-nov" data-ord-k="novedades"><summary>Novedades <span class="ord-nd">· la última, del 07/12/2026</span></summary><div class="acc-b ord-nov-b"><details class="acc" open><summary>Novedades a 07/12/2026</summary><div class="acc-b">
-      <ul><!--TORNEO:NOV-->        <li><b>Valoraciones:</b> sección nueva. Pasa tus cartas por delante de la cámara del móvil y las reconoce y suma solas, con lo que vale cada una según las ventas reales de la base de mercado. También con un vídeo del mazo o con una foto. Guarda cada sesión en la cartera que elijas (puedes tener varias, como «Mi colección» y «Repetidas»), que compara lo que valían al guardarlas con los precios de hoy, sigue su valor cuando cambia el mercado y se exporta a PDF o a un HTML editable. <a href="#valorar">Abrir</a></li>
+    <!--ORDEN:NOV--><details class="acc ord-nov" data-ord-k="novedades"><summary>Novedades <span class="ord-nd">· la última, del 07/12/2026</span></summary><div class="acc-b ord-nov-b"><details class="acc" open><summary>Novedades a 18/12/2026</summary><div class="acc-b">
+      <ul><li><b>Formato 21/12:</b> lista restringida de 13 cartas (cada mazo elige una, hasta 2 copias) y DUEL que se activa en cualquier misión. Comprobador de mazos y mazos nuevos ya legales, probados en el simulador. <a href="#formato" data-go="formato">Ver qué cambia</a></li><!--TORNEO:NOV-->        <li><b>Valoraciones:</b> sección nueva. Pasa tus cartas por delante de la cámara del móvil y las reconoce y suma solas, con lo que vale cada una según las ventas reales de la base de mercado. También con un vídeo del mazo o con una foto. Guarda cada sesión en la cartera que elijas (puedes tener varias, como «Mi colección» y «Repetidas»), que compara lo que valían al guardarlas con los precios de hoy, sigue su valor cuando cambia el mercado y se exporta a PDF o a un HTML editable. <a href="#valorar">Abrir</a></li>
 <li><b>Laboratorio:</b> los diez mazos de la app, todos contra todos (900 partidas en el simulador): quién gana más y dónde falla cada uno. <a href="#competicion" data-go="competicion">Abrir Competir</a></li><!--/TORNEO:NOV-->
         <li data-nmh="nov_586d5a16" hidden></li><li data-nmh="nov_e45fa4ee" hidden></li><li data-nmh="nov_000eacf8" hidden></li>
         <li data-nmh="nov_eab617fe" hidden></li>
@@ -1677,6 +1678,7 @@ h4.role{margin:16px 0 2px;text-transform:capitalize;color:var(--chakra);display:
     <div id="p-body" class="stack"></div>
   </div>
 </section>
+<section class="view" id="v-formato"><div class="stack" id="fm-root"></div></section>
 </main>
 </div>
 
@@ -2544,7 +2546,7 @@ function prepLegacy(){document.querySelectorAll('.legacy .card-box').forEach(box
   document.querySelectorAll('.legacy .combo').forEach(c=>{const ks=[...new Set([...c.querySelectorAll('.cm')].map(x=>x.dataset.k))].slice(0,7);if(ks.length){c.querySelectorAll('.cm .th').forEach(t=>t.remove());const d=document.createElement('div');d.className='cstrip';d.innerHTML=ks.map(k=>cth(k,'sm')).join('');const h=c.querySelector('h4');if(h)h.after(d);else c.prepend(d)}})}
 
 /* ======================= NAVEGACIÓN, FORMATO Y ARRANQUE ======================= */
-const VIEWS=['inicio','guias','competicion','cazador','revisiones','regionales','taller','cartas','promos','mercado','valorar','aprender','partida'];
+const VIEWS=['inicio','guias','formato','competicion','cazador','revisiones','regionales','taller','cartas','promos','mercado','valorar','aprender','partida'];
 const OLD={mazos:'taller',analisis:'taller',suna:'guia-suna',recomendado:'guias',reglas:'aprender',avanzado:'aprender',estrategias:'aprender',glosario:'aprender'};
 let VIEW='inicio';
 function go(route,silent){route=OLD[route]||route;let v=route,gid=null;if(route.startsWith('guia-')){v='guias';gid=route.slice(5)}if(!VIEWS.includes(v)){v='inicio';route='inicio'}
@@ -7423,11 +7425,11 @@ html[data-tab="1"] .cgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1f
 
   /* ---------- secciones: grupos, iconos y textos ---------- */
   const GRUPOS=[['jugar','Jugar','partida',['guias','taller','partida','aprender']],
-    ['competir','Competir','regionales',['competicion','cazador','revisiones','regionales','analista']],
+    ['competir','Competir','regionales',['formato','competicion','cazador','revisiones','regionales','analista']],
     ['coleccion','Colección','cartas',['cartas','promos','mercado','valorar']]];
   const OTROS=['otros','Más','mas'];
   const DESC={guias:'Los mazos y cómo jugar cada uno',taller:'Crea, analiza y compara mazos',partida:'Marcador, chakra y coach',aprender:'Reglas, táctica y combos',
-    competicion:'El meta y los mazos para ganar',cazador:'Tu mazo frente al del campeón',revisiones:'Tus partidas, ronda a ronda',regionales:'Lo que se jugó en los torneos',analista:'Tus números, solo para ti',
+    formato:'Lista restringida y DUEL desde el 21/12',competicion:'El meta y los mazos para ganar',cazador:'Tu mazo frente al del campeón',revisiones:'Tus partidas, ronda a ronda',regionales:'Lo que se jugó en los torneos',analista:'Tus números, solo para ti',
     cartas:'El catálogo completo, con foto',promos:'Cartas de torneo y de evento',mercado:'Precios y ventas, al día'};
   const PRI=['inicio'];
   function leer(){if(!nav)return [];return [...nav.querySelectorAll('button[data-v]')].map(b=>{const v=b.dataset.v,s=b.querySelector('span'),q=document.querySelector('#quick .qcard[data-go="'+v+'"] .grow>span');
@@ -8610,4 +8612,322 @@ function engancha(){const C=$m('g-cards');if(!C||C._m4)return;C._m4=1;if('Mutati
 engancha();
 const g0=window.go;if(typeof g0==='function'){const g=function(){const r=g0.apply(this,arguments);setTimeout(()=>{engancha();refresca()},120);return r};try{go=g}catch(_){window.go=g}}
 window.addEventListener('storage',e=>{if(e.key===KC)refresca()});
-})();</script><!--MAZOS4:FIN--></body></html>
+})();</script><!--MAZOS4:FIN--><!--FORMATO:INICIO--><style>/* FORMATO 21/12 */
+#fm-root{gap:16px}
+.fm-hero{position:relative;padding:20px 18px;border-radius:18px;border:1px solid var(--line);overflow:hidden;
+  background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--orange) 28%,transparent),transparent 60%),linear-gradient(180deg,var(--surface2),var(--surface))}
+.fm-hero h2{margin:4px 0 6px;font-size:clamp(1.5rem,6vw,2.2rem);line-height:1.05}
+.fm-hero p{margin:0;max-width:62ch}
+.fm-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fm-big{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:14px;text-decoration:none;color:var(--text);
+  background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid color-mix(in srgb,var(--orange) 45%,var(--line))}
+.fm-big b{font-family:"Ninja Naruto",var(--f-display);font-size:2rem;line-height:1;color:var(--orange)}
+.fm-big span{font-size:.82rem;color:var(--muted);line-height:1.3}
+.fm-p h4{margin:14px 0 8px}
+.fm-regla{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;margin:8px 0 10px;
+  background:color-mix(in srgb,var(--gold) 12%,transparent);border:1px dashed color-mix(in srgb,var(--gold) 60%,transparent)}
+.fm-regla>b{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;color:#1a0c00;
+  background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 55%,#b07a12);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.fm-rol h4{display:flex;align-items:center;gap:8px;font-size:1rem;color:var(--orange2)}
+.fm-rol h4::after{content:"";flex:1;height:1px;background:var(--line)}
+.fm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fm-rc{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--surface2) 70%,transparent);border:1px solid var(--line)}
+.fm-rc p{margin:0;font-size:.78rem;line-height:1.35}
+.fm-t{flex:none;display:inline-block}
+.fm-t .tile{width:64px}
+.fm-t.mini .tile{width:48px}.fm-t.mini .nm,.fm-t.mini .cp{display:none}
+.fm-t.x{position:relative}.fm-t.x::after{content:"✗";position:absolute;inset:0 0 auto auto;width:22px;height:22px;margin:2px;border-radius:50%;display:grid;place-items:center;
+  font-size:.8rem;font-weight:700;color:#fff;background:var(--bad);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.fm-t.x .th{filter:grayscale(.85) brightness(.7)}
+.fm-t.res .th{outline:2px solid var(--gold);outline-offset:1px}
+.fm-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.fm-strip.wrap{flex-wrap:wrap;overflow:visible}
+.fm-ejs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.fm-ej{padding:10px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface2) 60%,transparent)}
+.fm-ej.ok{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.fm-ej.bad{border-color:color-mix(in srgb,var(--bad) 55%,var(--line))}
+.fm-ej p{margin:2px 0 0}
+.fm-ej-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fm-sello{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#0b0b0b;background:var(--ok)}
+.fm-ej.bad .fm-sello,.fm-sello.bad{background:var(--bad);color:#fff}
+.fm-cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
+.fm-cmp>div{padding:10px;border-radius:12px;background:color-mix(in srgb,var(--surface2) 60%,transparent);border:1px solid var(--line)}
+.fm-cmp p{margin:6px 0 0}
+.fm-tab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-radius:14px;margin-top:4px;
+  background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--surface2) 80%,transparent) 0 10px,color-mix(in srgb,var(--surface) 80%,transparent) 10px 20px);border:1px solid var(--line)}
+.fm-mis{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:150px;padding:6px 2px;border-radius:10px;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.fm-mis-h{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fm-lado{display:flex;gap:4px;justify-content:center;min-height:56px;align-items:center}
+.fm-lado.rival .th{transform:rotate(180deg)}
+.fm-raya{width:80%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--orange),transparent)}
+.fm-pie{margin:6px 0 0}
+.fm-det{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.fm-det>summary{cursor:pointer;font-weight:600;color:var(--orange2);list-style:none;display:flex;align-items:center;gap:6px}
+.fm-det>summary::-webkit-details-marker{display:none}
+.fm-det>summary::before{content:"▸";transition:transform .2s}.fm-det[open]>summary::before{transform:rotate(90deg)}
+.fm-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.fm-kpis>div{padding:10px;border-radius:12px;background:color-mix(in srgb,var(--surface2) 60%,transparent);border:1px solid var(--line)}
+.fm-kpis b{display:block;font-family:"Ninja Naruto",var(--f-display);font-size:1.8rem;color:var(--orange)}
+.fm-kpis span{font-size:.8rem;color:var(--muted)}
+.fm-fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.fm-fila .grow{display:flex;flex-direction:column;min-width:0}
+.fm-fila .grow .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fm-nuevo{padding:12px;border-radius:14px;margin-top:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface2) 55%,transparent)}
+.fm-nh{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.fm-nh .grow{display:flex;flex-direction:column}
+.fm-num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#1a0c00;background:var(--orange)}
+.fm-wr{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-family:"Ninja Naruto",var(--f-display);font-size:1.5rem;color:var(--ok);line-height:1}
+.fm-wr small{font-family:var(--f-body);font-size:.66rem;color:var(--muted)}
+.fm-fuente{opacity:.85}
+.fm-aviso{margin-top:8px}
+.fm-rtag{margin-left:6px;padding:1px 6px;border-radius:999px;font-size:.66rem;vertical-align:middle;color:#1a0c00;background:var(--gold)}
+#deck-valid{display:flex;flex-wrap:wrap;gap:6px}
+button.pill.fm-pl{cursor:pointer;font:inherit}
+.fm-ban{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:12px 14px;border-radius:16px;text-align:left;color:var(--text);cursor:pointer;font:inherit;
+  border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));background:linear-gradient(100deg,color-mix(in srgb,var(--gold) 18%,var(--surface)),var(--surface))}
+.fm-ban .grow{display:flex;flex-direction:column;gap:2px}.fm-ban .grow span{font-size:.8rem;color:var(--muted)}
+.fm-ban-i{flex:none;padding:8px 10px;border-radius:12px;font-family:"Ninja Naruto",var(--f-display);color:#1a0c00;background:var(--gold)}
+.fm-ban-go{flex:none;font-size:.8rem;color:var(--gold);white-space:nowrap}
+@media (max-width:520px){.fm-dos,.fm-cmp{grid-template-columns:1fr}.fm-ban-go{display:none}.fm-grid{grid-template-columns:1fr 1fr;gap:8px}.fm-rc{flex-direction:column;align-items:center;text-align:center;padding:8px 6px}.fm-rc p{font-size:.74rem}.fm-ejs{grid-template-columns:1fr}}
+.fm-rc .tile .nm{display:none}.fm-rc .fm-t .tile{width:74px}.fm-rx{display:flex;flex-direction:column;gap:2px;min-width:0}.fm-rx b{font-size:.86rem;line-height:1.15}.fm-rx i{font-style:normal;font-size:.72rem;color:var(--gold);line-height:1.2}.fm-rx p{margin:4px 0 0}
+
+.fm-tab{position:relative;padding-left:30px}
+.fm-quien{position:absolute;left:4px;writing-mode:vertical-rl;transform:rotate(180deg);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fm-quien.r{top:26px}.fm-quien.y{bottom:14px;color:var(--orange2)}
+.fm-t.mini .tile{width:56px}
+.fm-t.duo .th{box-shadow:0 0 0 2px var(--chakra),0 0 14px 2px color-mix(in srgb,var(--chakra) 70%,transparent)}
+.fm-res{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+</style><script>window.NMFMT_NUEVOS=[{"id": "ARENA", "nombre": "Arena sellada", "idea": "Control de Gaara: Sand Coffin limpia lo pequeño, Sand Burial y Kiba rematan, Anko caza ocultos.", "de": ["c-cazador", "r-mun-1", "r-mun-15", "r-mun-8", "m2"], "cards": {"SS|046": 2, "KS|120": 2, "KS|139": 2, "KS|075": 2, "KS|084": 2, "KS|033": 2, "KS|011": 2, "KS|016": 2, "SS|030": 2, "KS|026": 2, "KS|054": 2, "KS|009": 1, "SS|008": 1, "KS|021": 2, "KS|045": 2, "KS|041": 1, "SS|021": 1}, "missions": ["SS|M02", "KS|M07", "KS|M05"]}, {"id": "SON_P", "nombre": "Sonido con Palma", "idea": "Los Cuatro del Sonido con Jirobo Slamming Palm como carta elegida: puertas baratas, Tayuya da chakra y la Palma crece en misiones llenas.", "de": ["c-sonido", "b-t2-sonido4", "r-mun-2", "r-mun-3", "r-mun-5", "r-mun-6", "r-mun-7", "r-mun-willynho", "m3", "m4", "a3"], "cards": {"SS|039": 2, "SS|032": 2, "KS|057": 2, "KS|122": 2, "SS|036": 2, "KS|062": 2, "KS|059": 2, "KS|064": 2, "KS|065": 1, "KS|075": 2, "KS|011": 2, "KS|033": 2, "KS|016": 1, "SS|076": 1, "SS|086": 1, "KS|026": 2, "KS|045": 2}, "missions": ["SS|M01", "SS|M04", "SS|M10"]}, {"id": "SON_S", "nombre": "Sonido con Sakon", "idea": "La misma base del Sonido eligiendo a Sakon Bearer of the Curse Mark: roba por cada misión con Sound Four.", "de": [], "cards": {"SS|039": 2, "SS|032": 2, "KS|057": 2, "KS|061": 2, "SS|036": 2, "KS|062": 2, "KS|059": 2, "KS|064": 2, "KS|065": 1, "KS|075": 2, "KS|011": 2, "KS|033": 2, "KS|016": 1, "SS|076": 1, "SS|086": 1, "KS|026": 2, "KS|045": 2}, "missions": ["SS|M01", "SS|M04", "SS|M10"]}, {"id": "SAPOS", "nombre": "Sapos de Jiraiya", "idea": "Invocaciones con Jiraiya Battle of the Sannin como carta elegida; Shino y Kiba sustituyen a los ocultos gratis.", "de": ["r-jiraiya-sapos", "b-extra-combo"], "cards": {"SS|143": 2, "KS|095": 2, "KS|096": 2, "KS|097": 2, "SS|144": 2, "KS|008": 2, "SS|004": 2, "KS|105": 1, "KS|132": 2, "SS|030": 2, "KS|021": 2, "KS|065": 1, "SS|039": 2, "SS|056": 1, "KS|033": 2, "KS|026": 2, "SS|142": 1}, "missions": ["KS|M05", "SS|M05", "SS|M01"]}, {"id": "PESAS", "nombre": "Pesas de Konoha legal", "idea": "Team Guy con pesas y kunais, Gaara Sand Coffin como carta elegida; sin Shadow Clone ni Planned Reinforcements entra Might Guy Teacher.", "de": ["c-pesas"], "cards": {"SS|116": 2, "KS|043": 2, "SS|087": 2, "SS|079": 2, "SS|021": 2, "SS|069": 2, "SS|070": 2, "KS|086": 2, "KS|033": 2, "SS|046": 2, "KS|120": 2, "SS|020": 2, "KS|039": 2, "SS|080": 2, "KS|042": 2}, "missions": ["KS|M01", "KS|M09", "KS|M06"]}, {"id": "HOJA_T", "nombre": "Hoja con Tsunade", "idea": "Hoja y Arena de desgaste con Tsunade Mitotic Regeneration: lo derrotado vuelve a la mano y Master Medical da chakra.", "de": ["r-mun-mrozikk", "b-t2-sasuke-arena", "m1", "m0", "a2"], "cards": {"KS|101": 2, "SS|086": 1, "KS|021": 2, "KS|011": 2, "KS|013": 1, "SS|046": 2, "KS|014": 2, "KS|041": 1, "KS|003": 2, "KS|033": 2, "KS|118": 1, "KS|004": 2, "KS|139": 2, "KS|075": 2, "KS|084": 2, "KS|026": 2, "KS|104": 1, "SS|141": 1}, "missions": ["SS|M02", "KS|M07", "KS|M05"]}, {"id": "E7_R", "nombre": "Equipo 7 con Rasengan", "idea": "Tempo del Equipo 7 con Naruto Rasengan como carta elegida; Kakashi Believing in the Team abarata y Sakura roba.", "de": ["b-t2-kakashi-kabuto", "a0", "m5", "b-valor-cadenas"], "cards": {"KS|011": 2, "KS|016": 1, "KS|033": 2, "KS|075": 2, "KS|084": 2, "KS|099": 2, "KS|106": 2, "KS|133": 2, "SS|008": 2, "SS|030": 2, "SS|080": 2, "KS|009": 2, "SS|007": 2, "KS|026": 2, "KS|012": 1, "KS|013": 1, "KS|021": 1}, "missions": ["KS|M06", "KS|M02", "SS|M02"]}, {"id": "ORO_K", "nombre": "Orochimaru con Kabuto", "idea": "Orochimaru de reanimación con Kabuto Yin Healing como carta elegida; Orochimaru «Yes, you'll do nicely» roba personajes.", "de": ["r-mun-salih"], "cards": {"SS|145": 2, "SS|039": 2, "SS|030": 2, "KS|138": 2, "KS|101": 2, "KS|054": 2, "KS|053": 2, "KS|033": 2, "KS|026": 2, "KS|041": 1, "SS|127": 2, "KS|045": 2, "KS|021": 2, "KS|016": 2, "KS|052": 2, "KS|056": 1}, "missions": ["SS|M03", "KS|M10", "KS|M06"]}];window.NMFMT_TORNEO=null;
+/* FORMATO 21/12: lista restringida del Estándar y nuevo DUEL (18/12/2026).
+   Fuente: anuncio oficial «NARUTO Mythos TCG: DUEL y lista de cartas restringidas» (narutotcgmythos.com).
+   - Sección nueva #formato (en Competir): qué cambia, ejemplos con las cartas, comprobador de mazos y mazos nuevos legales.
+   - Aviso en cada guía de mazo y en la lista de mazos si deja de ser legal; comprobación en el Constructor; sello en la ficha de carta.
+   Todo envuelve funciones de la app (openGuide, renderGuideList, renderDeck, openCard) sin cambiar su comportamiento. */
+(function () {
+  'use strict';
+  if (window.NMFMT) return;
+  const $ = id => document.getElementById(id);
+  const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const VIGOR = new Date(2026, 11, 21);
+  /* DBMAP, DECKX y DECKS son const/let globales: no cuelgan de window */
+  const DBM = () => (typeof DBMAP !== 'undefined' ? DBMAP : new Map()), DX = () => (typeof DECKX !== 'undefined' ? DECKX : []), DK = () => (typeof DECKS !== 'undefined' && Array.isArray(DECKS) ? DECKS : []);
+  const FUENTE = 'https://www.narutotcgmythos.com/naruto-mythos-tcg-duel-lista-restringida';
+
+  /* las 13 cartas, con su papel y por qué molestan (resumen propio del efecto) */
+  const RESTR = [
+    ['KS|107', 'Mover', 'Saca a todos tus demás personajes visibles de su misión y gana poder por cada uno: reorganizas la mesa entera de un golpe.'],
+    ['KS|136', 'Derrotar', 'Cada personaje derrotado te da chakra, y su mejora se lleva por delante a un enemigo a cambio de uno tuyo.'],
+    ['KS|133', 'Esconder', 'Esconde dos enemigos a la vez (uno de hasta 5 de poder y otro pequeño en cualquier misión); mejorada, los derrota.'],
+    ['KS|135', 'Ventaja', 'Mira tres cartas y juega un personaje en cualquier misión; mejorada, pagando 4 menos.'],
+    ['KS|004', 'Aguantar', 'Tus personajes derrotados vuelven a la mano en vez de a la pila de descarte: la mejor para mitigar derrotas.'],
+    ['KS|053', 'Ventaja', 'Vuelve a jugar el personaje de arriba de tu pila de descarte pagando 3 menos.'],
+    ['KS|120', 'Derrotar', 'Derrota un personaje de poder 1 o menos en cada misión: limpia fichas pequeñas y ocultos revelados.'],
+    ['KS|060', 'Mover', 'Mueve un personaje de su misión y, con AMBUSH, derrota uno de poder 1 o menos en juego.'],
+    ['KS|061', 'Ventaja', 'Roba una carta por cada misión donde tengas un Sound Four.'],
+    ['KS|122', 'Derrotar', 'Gana poder por cada personaje de su misión; mejorado, derrota a uno de poder 1 o menos.'],
+    ['SS|005', 'Ocultos', 'Pone la carta de arriba de tu mazo como personaje oculto; con AMBUSH, lo hace dos veces.'],
+    ['SS|144', 'Invocaciones', 'Abarata y potencia las invocaciones (Summon) y te devuelve chakra con cada una.'],
+    ['SS|109', 'Ocultos', 'Se une a una misión y te regala un personaje oculto al final de cada ronda.']
+  ];
+  const ALIAS = { 'KS|000': 'KS|133' };              // Naruto legendaria (KS-133-L) = el Rasengan
+  const RSET = new Map(RESTR.map(r => [r[0], r]));
+  const base = k => ALIAS[k] || k;
+  const esR = k => RSET.has(base(k));
+  const nom = k => { const c = DBM().get(k); return c ? c.title + (c.version ? ' · ' + c.version : '') : k; };
+  const corto = k => { const c = DBM().get(k); return c ? (c.version ? c.title.split(' ')[0] + ' ' + c.version : c.title) : k; };
+
+  /* ¿es legal en Estándar desde el 21/12? */
+  function legalStd(d) {
+    const cards = (d && d.cards) || {}, porBase = {};
+    Object.keys(cards).forEach(k => { if (cards[k] > 0 && esR(k)) porBase[base(k)] = (porBase[base(k)] || 0) + cards[k]; });
+    const lleva = Object.keys(porBase);
+    const errs = [];
+    if (lleva.length > 1) errs.push('lleva ' + lleva.length + ' cartas de la lista restringida (solo puede llevar una)');
+    lleva.forEach(k => { if (porBase[k] > 2) errs.push('más de 2 copias de ' + nom(k)); });
+    return { legal: !errs.length, lleva, copias: porBase, errs };
+  }
+
+  /* mazos nuevos para el formato (los resultados los pone el torneo del simulador) */
+  const NUEVOS = window.NMFMT_NUEVOS || [];
+
+  /* ---------- piezas de pintado ---------- */
+  const tl = (k, q, cls, largo) => '<span class="fm-t' + (cls ? ' ' + cls : '') + '">' + (typeof tile === 'function' ? tile(k, q || 0, largo ? {} : { short: 1 }) : E(k)) + '</span>';
+  const pill = (t, c) => '<span class="pill ' + (c || 'line') + '">' + t + '</span>';
+  function dias() { const n = Math.ceil((VIGOR - new Date()) / 864e5); return n > 1 ? 'Entra en vigor en ' + n + ' días' : n === 1 ? 'Entra en vigor mañana' : 'En vigor desde el 21/12/2026'; }
+
+  function bloqueLista() {
+    const roles = [...new Set(RESTR.map(r => r[1]))];
+    return '<div class="panel fm-p"><span class="eyebrow">Formato Estándar</span><h3>La lista restringida</h3>'
+      + '<div class="fm-regla"><b>1</b><span>Cada mazo puede elegir <b>una sola</b> carta de la lista y llevar <b>hasta 2 copias</b> de ella. Las otras doce quedan fuera de ese mazo.</span></div>'
+      + '<p class="small">No se prohíbe ninguna carta: se elige cuál llevar. Las distintas impresiones de una carta (Rare Art, Gold, Secret o la legendaria) llevan el mismo número, así que cuentan como esa carta. Toca una para ver su ficha.</p>'
+      + roles.map(ro => '<div class="fm-rol"><h4>' + E(ro) + '</h4><div class="fm-grid">' + RESTR.filter(r => r[1] === ro).map(r =>
+        '<div class="fm-rc">' + tl(r[0], 0, '', 1) + '<div class="fm-rx"><b>' + E((DBMAP.get(r[0]) || {}).title || r[0]) + '</b><i>' + E((DBMAP.get(r[0]) || {}).version || '') + ' · ' + E(r[0].replace('|', '-')) + '</i><p class="small">' + E(r[2]) + '</p></div></div>').join('') + '</div></div>').join('')
+      + '</div>';
+  }
+
+  function bloqueEjemplos() {
+    const ej = (ok, tit, ks, txt) => '<div class="fm-ej ' + (ok ? 'ok' : 'bad') + '"><div class="fm-ej-h"><span class="fm-sello">' + (ok ? '✓' : '✗') + '</span><b>' + tit + '</b></div>'
+      + '<div class="fm-strip">' + ks.map(x => tl(x[0], x[1], x[2])).join('') + '</div><p class="small">' + txt + '</p></div>';
+    const caz = DX().find(x => x.id === 'c-cazador'), lc = caz ? legalStd(caz.deck).lleva : [];
+    return '<div class="panel fm-p"><span class="eyebrow">Con ejemplos</span><h3>¿Es legal mi mazo?</h3><div class="fm-ejs">'
+      + ej(true, 'Legal', [['KS|120', 2], ['KS|075', 2], ['KS|139', 2]], 'Dos copias de Gaara Sand Coffin y ninguna otra carta de la lista. El resto del mazo no cambia.')
+      + ej(false, 'No legal', [['KS|120', 1], ['KS|053', 1, 'x']], 'Una copia de cada una sigue siendo <b>dos cartas distintas</b> de la lista. Hay que quedarse con una de las dos.')
+      + ej(false, 'No legal', [['KS|120', 3, 'x']], 'Tres copias: el máximo es 2, como con cualquier carta.')
+      + (lc.length ? ej(false, 'El Cazador de Münster', lc.map(k => [k, caz.deck.cards[k], k === 'KS|120' ? '' : 'x']), 'Llevaba ' + lc.length + ' cartas de la lista. Para jugarlo desde el 21/12 se queda con una (aquí, Gaara Sand Coffin) y cambia las demás: mira «Arena sellada» abajo.') : '')
+      + '</div></div>';
+  }
+
+  /* tablero de ejemplo para DUEL: tres misiones con las cartas donde toca */
+  function tablero(cols, pie, res, duo) {
+    const t = k => tl(k, 0, 'mini' + ((duo || []).includes(k) ? ' duo' : ''));
+    return '<div class="fm-tab"><span class="fm-quien r">Rival</span><span class="fm-quien y">Tú</span>' + cols.map((c, i) => '<div class="fm-mis"><span class="fm-mis-h">Misión ' + 'DCB'[i] + '</span>'
+      + '<div class="fm-lado rival">' + (c.r || []).map(t).join('') + '</div><div class="fm-raya"></div>'
+      + '<div class="fm-lado yo">' + (c.y || []).map(t).join('') + '</div></div>').join('') + '</div>'
+      + (res ? '<div class="fm-res"><span class="pill bad">Antes: ' + res[0] + '</span><span class="pill ok">Desde el 21/12: ' + res[1] + '</span></div>' : '')
+      + (pie ? '<p class="small fm-pie">' + pie + '</p>' : '');
+  }
+  function bloqueDuel() {
+    const duel = [...DBM().entries()].filter(([, c]) => /DUEL/.test(c.text || '')).map(([k]) => k);
+    return '<div class="panel fm-p"><span class="eyebrow">Regla nueva</span><h3>DUEL: ahora vale en cualquier misión</h3>'
+      + '<div class="fm-cmp"><div><span class="pill bad">Antes</span><p class="small">El efecto DUEL solo se activaba si el personaje que nombra estaba <b>en esa misión</b>, tuyo o del rival.</p></div>'
+      + '<div><span class="pill ok">Desde el 21/12</span><p class="small">Basta con que esté <b>en juego</b>, en cualquier misión y sea tuyo o del rival. Juntarlos en la misma misión casi nunca salía; ahora DUEL se activa mucho más.</p></div></div>'
+      + '<h4>Ejemplo 1 · Temari y Shikamaru en misiones distintas</h4>'
+      + tablero([{ y: ['SS|119'] }, { y: [] }, { y: ['SS|118'] }], 'Temari («You can\'t hide forever») tiene <b>DUEL Shikamaru Nara: roba una carta y gana el Edge</b>. Con Shikamaru dos misiones más allá, antes no hacía nada; ahora roba y se lleva el Edge.', ['no se activa', 'roba y gana el Edge'], ['SS|119', 'SS|118'])
+      + '<h4>Ejemplo 2 · El personaje del rival también cuenta</h4>'
+      + tablero([{ y: ['SS|114'], r: ['KS|040'] }, { r: [] }, { r: ['SS|115'] }], 'Gaara («Well, is that all?») esconde a un enemigo, y con <b>DUEL Rock Lee</b> lo derrota. Si el rival tiene un Rock Lee en cualquier misión, el DUEL de tu Gaara se activa.', ['solo esconde a Tenten', 'derrota a Tenten'], ['SS|114', 'SS|115'])
+      + '<h4>Ejemplo 3 · Cuidado con Itachi</h4>'
+      + tablero([{ y: ['SS|054'] }, { r: ['KS|013'] }, {}], 'Itachi («Avoiding Conflict») tiene <b>DUEL Sasuke Uchiha: −3 de poder</b>. Ahora le basta con que haya <b>cualquier</b> Sasuke en juego, también el del rival, para bajar de 8 a 5. El anuncio lo menciona en broma: el cambio le sienta mal.', ['8 de poder', '5 de poder'], ['SS|054', 'KS|013'])
+      + '<div class="note" style="margin-top:10px"><b>En el simulador:</b> narutomythosgame.com puede tardar en aplicar el cambio. Si una carta con DUEL no se activa allí desde otra misión, es por eso, no por tu jugada.</div>'
+      + (duel.length ? '<details class="fm-det"><summary>Las ' + duel.length + ' cartas con DUEL (toca una para ver su ficha)</summary><div class="fm-strip wrap">' + duel.map(k => tl(k)).join('') + '</div></details>' : '')
+      + '</div>';
+  }
+
+  function filaMazo(nombre, d, go, extra) {
+    const v = legalStd(d);
+    return '<div class="fm-fila">' + '<span class="fm-sello ' + (v.legal ? 'ok' : 'bad') + '">' + (v.legal ? '✓' : '✗') + '</span>'
+      + '<span class="grow"><b>' + E(nombre) + '</b><span class="small">' + (v.legal ? (v.lleva.length ? 'Legal · elige ' + E(corto(v.lleva[0])) : 'Legal · no lleva ninguna de la lista') : 'Lleva ' + v.lleva.length + ': ' + v.lleva.map(k => E(corto(k))).join(', ')) + '</span></span>'
+      + (go ? '<button type="button" class="chip" data-go="' + E(go) + '">Ver</button>' : '') + (extra || '') + '</div>';
+  }
+  function bloqueComprobador() {
+    const mios = DK().filter(d => d && d.cards);
+    const app = DX();
+    const malos = app.filter(x => !legalStd(x.deck).legal).length;
+    return '<div class="panel fm-p" id="fm-comp"><span class="eyebrow">Comprobador</span><h3>Tus mazos y los de la app</h3>'
+      + '<div class="fm-kpis"><div><b>' + malos + '</b><span>de ' + app.length + ' mazos de la app dejan de ser legales</span></div><div><b>' + (app.length - malos) + '</b><span>siguen valiendo tal cual</span></div></div>'
+      + (mios.length ? '<h4>Tus mazos del Constructor</h4>' + mios.map(d => filaMazo(d.name || 'Sin nombre', d, null, '<button type="button" class="chip" data-fm-abre="' + E(d.id) + '">Abrir</button>')).join('') : '<p class="small">Cuando guardes mazos en el Constructor, aparecerán aquí con su comprobación.</p>')
+      + '<details class="fm-det"><summary>Los ' + app.length + ' mazos de la app</summary>' + app.map(x => filaMazo(x.nombre, x.deck, 'guia-' + x.id)).join('') + '</details></div>';
+  }
+
+  function bloqueNuevos() {
+    if (!NUEVOS.length) return '';
+    const med = window.NMFMT_TORNEO || null;
+    return '<div class="panel fm-p" id="fm-nuevos"><span class="eyebrow">Para el 21/12</span><h3>Mazos nuevos, ya legales</h3>'
+      + '<p class="small">Versiones de los arquetipos que más se juegan, cada una con su carta restringida elegida. '
+      + (med ? 'Medidos en el simulador con el piloto automático: ' + E(med.resumen) : '') + '</p>'
+      + NUEVOS.map((n, i) => {
+        const v = legalStd(n), r = n.res || null, ks = Object.keys(n.cards);
+        return '<div class="fm-nuevo"><div class="fm-nh"><span class="fm-num">' + (i + 1) + '</span><div class="grow"><b>' + E(n.nombre) + '</b><span class="small">' + E(n.idea) + '</span></div>'
+          + (r ? '<span class="fm-wr" title="Victorias en el simulador">' + r.wr + '%<small>' + r.g + ' part.</small></span>' : '') + '</div>'
+          + '<div class="row" style="gap:6px">' + (v.lleva.length ? pill('Elige: ' + E(corto(v.lleva[0])), 'gold') : pill('Sin carta de la lista', 'ok')) + (r && r.mejor ? pill('Gana a ' + E(r.mejor), 'ok') : '') + (r && r.peor ? pill('Sufre con ' + E(r.peor), 'bad') : '') + '</div>'
+          + '<details class="fm-det"><summary>Ver las 30 cartas y las misiones</summary><div class="fm-strip wrap">' + ks.map(k => tl(k, n.cards[k], esR(k) ? 'res' : '')).join('') + '</div>'
+          + '<div class="fm-strip wrap">' + n.missions.map(k => tl(k)).join('') + '</div>' + (n.notas ? '<p class="small">' + E(n.notas) + '</p>' : '') + '</details>'
+          + '<div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn sm" data-fm-carga="' + i + '">Abrir en el constructor</button><button type="button" class="btn ghost sm" data-fm-juego="' + i + '">Copiar para el juego</button></div></div>';
+      }).join('') + '</div>';
+  }
+
+  function pinta() {
+    const R = $('fm-root'); if (!R) return;
+    R.innerHTML = '<div class="fm-hero"><span class="eyebrow">Formato Estándar · ' + dias() + '</span><h2>Lista restringida y nuevo DUEL</h2>'
+      + '<p>Los dos cambios del anuncio oficial para el formato Estándar a partir del <b>21 de diciembre de 2026</b>, explicados con las cartas.</p>'
+      + '<div class="fm-dos"><a class="fm-big" href="#fm-lista"><b>13</b><span>cartas restringidas: eliges <b>una</b>, hasta 2 copias</span></a>'
+      + '<a class="fm-big" href="#fm-duel"><b>DUEL</b><span>se activa con el personaje <b>en juego</b>, no solo en la misma misión</span></a></div>'
+      + '<div class="row" style="gap:6px;margin-top:10px"><button type="button" class="btn sm" data-fm-ir="fm-comp">Comprobar mis mazos</button>' + (NUEVOS.length ? '<button type="button" class="btn ghost sm" data-fm-ir="fm-nuevos">Mazos nuevos legales</button>' : '') + '</div></div>'
+      + '<div id="fm-lista">' + bloqueLista() + '</div>' + bloqueEjemplos() + '<div id="fm-duel">' + bloqueDuel() + '</div>' + bloqueComprobador() + bloqueNuevos()
+      + '<p class="small fm-fuente">Fuente: anuncio oficial de Cicaboom, «DUEL y lista de cartas restringidas» (narutotcgmythos.com). Los textos de esta página son un resumen propio. <a href="' + FUENTE + '" target="_blank" rel="noopener">Leer el anuncio</a></p>';
+  }
+
+  /* ---------- enganches en la app ---------- */
+  function avisoGuia() {
+    try {
+      const x = DX().find(d => d.id === G.id), h = document.querySelector('#g-deck .dhead'); if (!x || !h || h.querySelector('.fm-aviso')) return;
+      const v = legalStd(x.deck); const a = document.createElement('div');
+      a.className = 'note ' + (v.legal ? 'tip' : 'warn') + ' fm-aviso';
+      const alt = NUEVOS.find(n => (n.de || []).includes(x.id));
+      a.innerHTML = v.legal ? '<b>Legal desde el 21/12.</b> ' + (v.lleva.length ? 'Su carta de la lista restringida es ' + E(nom(v.lleva[0])) + '.' : 'No lleva ninguna carta de la lista restringida.')
+        : '<b>No es legal desde el 21/12:</b> lleva ' + v.lleva.length + ' cartas de la lista restringida (' + v.lleva.map(k => E(corto(k))).join(', ') + ') y solo puede llevar una. '
+        + (alt ? '<a href="#formato" data-fm-nuevo="' + NUEVOS.indexOf(alt) + '">Versión legal: ' + E(alt.nombre) + '</a>' : '<a href="#formato" data-go="formato">Qué cambia</a>');
+      const t = h.querySelector('h2'); if (t) t.after(a); else h.prepend(a);
+    } catch (e) {}
+  }
+  function sellosLista() {
+    try {
+      DX().forEach(x => {
+        const b = document.querySelector('#g-cards .dcard[data-go="guia-' + x.id + '"]'); if (!b || b.querySelector('.fm-pl')) return;
+        const v = legalStd(x.deck), r = b.querySelector('.row'); if (!r) return;
+        const s = document.createElement('span'); s.className = 'pill fm-pl ' + (v.legal ? 'ok' : 'bad'); s.textContent = v.legal ? '✓ 21/12' : '✗ 21/12';
+        s.title = v.legal ? 'Legal en Estándar desde el 21/12' : 'No legal desde el 21/12: lleva ' + v.lleva.length + ' cartas de la lista restringida'; r.appendChild(s);
+      });
+    } catch (e) {}
+  }
+  function constructor() {
+    try {
+      const d = typeof curDeck === 'function' && curDeck(), box = $('deck-valid'); if (!box) return;
+      let s = box.querySelector('.fm-pl'); if (s) s.remove();
+      if (!d) return;
+      const v = legalStd(d); s = document.createElement('button'); s.type = 'button'; s.dataset.go = 'formato';
+      s.className = 'pill fm-pl ' + (v.legal ? 'ok' : 'bad'); s.textContent = v.legal ? 'Estándar 21/12 ✓' : 'Lista restringida: ' + v.lleva.length + ' cartas';
+      s.title = v.legal ? 'Cumple la lista restringida' : v.errs.join('; '); box.appendChild(s);
+      document.querySelectorAll('#deck-lines .dline').forEach(l => {
+        const b = l.querySelector('[data-add]'), k = b && b.dataset.add; if (!k || !esR(k) || l.querySelector('.fm-rtag')) return;
+        const t = document.createElement('span'); t.className = 'fm-rtag'; t.textContent = 'Restringida'; const n = l.querySelector('.n b'); if (n) n.after(t);
+      });
+    } catch (e) {}
+  }
+  function selloCarta(k) {
+    try {
+      if (!esR(k)) return; const s = document.querySelector('#sheet-b .cdetail .stack > div'); if (!s || s.querySelector('.fm-pl')) return;
+      const p = document.createElement('div'); p.className = 'note warn fm-pl'; p.style.marginTop = '8px';
+      p.innerHTML = '<b>Lista restringida (Estándar, desde el 21/12):</b> un mazo solo puede llevar una carta de la lista, con hasta 2 copias. <a href="#formato" data-go="formato">Ver la lista</a>';
+      s.appendChild(p);
+    } catch (e) {}
+  }
+  function bannerInicio() {
+    try {
+      const h = document.querySelector('#v-inicio .hero'); if (!h || $('fm-ban') || new Date() > new Date(2027, 1, 1)) return;
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'fm-ban'; b.className = 'fm-ban'; b.dataset.go = 'formato';
+      b.innerHTML = '<span class="fm-ban-i">21/12</span><span class="grow"><b>Nuevo formato Estándar</b><span>Lista restringida de 13 cartas y DUEL en cualquier misión. ' + E(dias()) + '.</span></span><span class="fm-ban-go">Ver qué cambia</span>';
+      h.after(b);
+    } catch (e) {}
+  }
+
+  function envolver(nombre, despues) {
+    const f = window[nombre]; if (typeof f !== 'function' || f.__fm) return;
+    const w = function () { const r = f.apply(this, arguments); try { despues.apply(this, arguments); } catch (e) {} return r; };
+    w.__fm = 1; window[nombre] = w;
+    try { if (nombre === 'openGuide') openGuide = w; else if (nombre === 'renderGuideList') renderGuideList = w; else if (nombre === 'renderDeck') renderDeck = w; else if (nombre === 'openCard') openCard = w; else if (nombre === 'go') go = w; } catch (e) {}
+  }
+
+  function iniciar() {
+    envolver('openGuide', avisoGuia);
+    envolver('renderGuideList', sellosLista);
+    envolver('renderDeck', constructor);
+    envolver('openCard', selloCarta);
+    envolver('go', function (r) { if ((r || '').split('#')[0] === 'formato') pinta(); });
+    document.addEventListener('click', function (e) {
+      const t = e.target; if (!t || !t.closest) return; let el;
+      if ((el = t.closest('[data-fm-ir]'))) { e.preventDefault(); const z = $(el.dataset.fmIr); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if ((el = t.closest('#fm-root a[href^="#fm-"]'))) { e.preventDefault(); const z = $(el.getAttribute('href').slice(1)); if (z) z.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if ((el = t.closest('[data-fm-carga]'))) { const n = NUEVOS[+el.dataset.fmCarga]; if (n && typeof loadDeckObj === 'function') loadDeckObj({ name: n.nombre, notes: 'Formato Estándar 21/12 · ' + n.idea, cards: n.cards, missions: n.missions }); return; }
+      if ((el = t.closest('[data-fm-juego]'))) { const n = NUEVOS[+el.dataset.fmJuego]; if (n && typeof copyGame === 'function') copyGame({ name: n.nombre, cards: n.cards, missions: n.missions }); return; }
+      if ((el = t.closest('[data-fm-abre]'))) { try { cur = el.dataset.fmAbre; } catch (x) {} go('taller'); return; }
+      if ((el = t.closest('[data-fm-nuevo]'))) { e.preventDefault(); go('formato'); setTimeout(() => { const z = document.querySelectorAll('#fm-nuevos .fm-nuevo')[+el.dataset.fmNuevo]; if (z) { z.scrollIntoView({ block: 'start' }); const d = z.querySelector('details'); if (d) d.open = true; } }, 60); return; }
+    }, true);
+    bannerInicio();
+    if ((location.hash || '') === '#formato') { try { go('formato', true); } catch (e) {} }
+    try { if ((typeof VIEW !== 'undefined' && VIEW === 'guias') && G.id) avisoGuia(); sellosLista(); } catch (e) {}
+  }
+
+  window.NMFMT = { legalStd, RESTR, esR, pinta, NUEVOS };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+})();
+</script><!--FORMATO:FIN-->
+</body></html>
