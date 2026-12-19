@@ -3926,6 +3926,20 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 .va-d-chk b{font-size:1.6rem;letter-spacing:.04em;line-height:1.1}
 .va-d-chk span{font-weight:700;font-size:1rem}
 .va-d-chk i{font-style:normal;font-size:.85rem;opacity:.92}
+/*PRECIO1912*/
+#v-valorar .va-prc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 16px;padding:18px 0 18px 16px;margin:6px 0 4px;border-left:4px solid #ffd23f;background:linear-gradient(90deg,rgba(255,210,63,.12),transparent 75%)}
+#v-valorar .va-prc h3{margin:2px 0 4px;font-size:1.45rem}
+#v-valorar .va-prc p{margin:0;font-size:.9rem;opacity:.85;max-width:46ch}
+#v-valorar .va-prc-b{background:#ffd23f;border-color:#ffd23f;color:#241800;font-weight:800;white-space:nowrap}
+@media (max-width:520px){#v-valorar .va-prc{grid-template-columns:1fr}#v-valorar .va-prc-b{justify-self:start}}
+.va-d-chk.prc{background:rgba(14,12,20,.94);border:2px solid #ffd23f;pointer-events:auto;gap:6px}
+.va-d-chk.prc .va-prc-n{font-size:.95rem;opacity:.9}
+.va-d-chk.prc .va-prc-p{font-size:2.6rem;color:#ffd23f;letter-spacing:0;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(255,210,63,.45)}
+.va-d-chk.prc .va-prc-ch{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:2px}
+.va-d-chk.prc .va-prc-ch em{font-style:normal;font-size:.8rem;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.1)}
+.va-d-chk.prc .va-prc-ch em b{font-size:.85rem;letter-spacing:0;color:#fff}
+.va-d-chk.prc.anim{animation:vaPrc .35s ease-out}
+@keyframes vaPrc{from{transform:translate(-50%,-46%) scale(.92);opacity:.4}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .va-d-chk.si{background:rgba(22,163,74,.92)}
 .va-d-chk.no{background:rgba(200,30,40,.92)}
 .va-d-chk.si.anim{animation:vaParpadeo .45s ease-in-out 0s 4 alternate}
@@ -4808,7 +4822,7 @@ async function vuelta(v){const V=DIR.v;
     procesar(e,r.top)}
   else if(REFS_ERR){pausar('El reconocimiento no funciona en este navegador. Búscala a mano.')}}
 /* suma una carta a la sesión desde el escáner: la ha reconocido el motor o se ha tocado entre las candidatas */
-function contarDirecto(i,g,aMano){if(DIR.modo==='comprobar'){comprobarDirecto(i,g,aMano);return}const mk=$v('va-dmarco'),ent=indice()[i];if(!ent)return;const a=est().abierta,x=itemDe(ent,'directo',porDefecto(ent,((DIR.arco||{})[ent.im]||0)>VVER.UMB));DIR.arco={};
+function contarDirecto(i,g,aMano){if(DIR.modo==='precio'){precioDirecto(i,g,aMano);return}if(DIR.modo==='comprobar'){comprobarDirecto(i,g,aMano);return}const mk=$v('va-dmarco'),ent=indice()[i];if(!ent)return;const a=est().abierta,x=itemDe(ent,'directo',porDefecto(ent,((DIR.arco||{})[ent.im]||0)>VVER.UMB));DIR.arco={};
   const o=a.items.find(y=>y.via==='directo'&&y.n===x.n&&y.im===x.im&&y.fuente==='mercado');
   if(o){o.q=Math.min(999,o.q+1);DIR.ultima=o.id}else{a.items.unshift(x);DIR.ultima=x.id}
   if(esSet1(o||x)){const P=DIR.pose,img=P&&P.g===g&&performance.now()-P.t<900?esquinaEd(DIR.v,P):null;if(img)EDIMG.set(DIR.ultima,img)}
@@ -4841,17 +4855,17 @@ function procesar(e,top){const mk=$v('va-dmarco'),pista=$v('va-dpista');
   DIR.nv=e.estado==='nada'&&e.a&&e.a.score>=0.5?(DIR.nv||0)+1:0;
   if(mk.className!=='va-d-marco ok')mk.className=e.estado==='viendo'?'va-d-marco viendo':'va-d-marco';
   $v('va-dprog').style.width=e.estado==='viendo'?Math.round(e.prog*100)+'%':'0';
-  pista.textContent=e.estado==='viendo'?'Reconociendo…':DIR.modo==='comprobar'&&(e.estado==='misma'||deMano)?'Retira la carta y pon la siguiente':e.estado==='misma'||deMano?'Contada. Retira la carta o pulsa +1 si tienes otra igual':duda?'No la tengo clara. ¿Es una de estas?':DIR.nv>=20?'No la distingo: inclínala para quitar el reflejo o acércala. Si no sale, termina y búscala por nombre':(est().abierta.items.length?'Siguiente carta':'Pon una carta dentro del marco')}
+  pista.textContent=e.estado==='viendo'?'Reconociendo…':(DIR.modo==='comprobar'||DIR.modo==='precio')&&(e.estado==='misma'||deMano)?'Retira la carta y pon la siguiente':e.estado==='misma'||deMano?'Contada. Retira la carta o pulsa +1 si tienes otra igual':duda?'No la tengo clara. ¿Es una de estas?':DIR.nv>=20?'No la distingo: inclínala para quitar el reflejo o acércala. Si no sale, termina y búscala por nombre':(est().abierta.items.length?'Siguiente carta':'Pon una carta dentro del marco')}
 function pitar(){if(!sonidoOn()||!DIR.ac)return;try{const o=DIR.ac.createOscillator(),g=DIR.ac.createGain(),t=DIR.ac.currentTime;
   o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
   o.connect(g).connect(DIR.ac.destination);o.start(t);o.stop(t+0.13)}catch(_){}}
-function pintaDirecto(){if(!$v('va-dir'))return;
+function pintaDirecto(){if(!$v('va-dir'))return;if(DIR.modo==='precio'){pintaPrecio();return}
   if(DIR.modo==='comprobar'){const c=DIR.chk,so=sonidoOn(),b=$v('va-dson');$v('va-dir').classList.add('va-dir-chk');
     $v('va-dn').parentNode.innerHTML='<b id="va-dn">'+c.n+'</b> comprobadas · <b id="va-dtot">'+c.no+'</b> faltan';
     b.setAttribute('aria-pressed',so?'true':'false');b.textContent=so?'Sonido':'Sin sonido';$v('va-dult').hidden=true;
     const f=$v('va-dir').querySelector('[data-vx="d-fin"]');if(f)f.textContent='Terminar';return}
   $v('va-dir').classList.remove('va-dir-chk');{const f=$v('va-dir').querySelector('[data-vx="d-fin"]');if(f)f.textContent='Terminar y revisar';
-    const cu=$v('va-dir').querySelector('.va-d-cuenta');if(cu&&/comprobadas/.test(cu.textContent))cu.innerHTML='<b id="va-dn">0</b> cartas · <b id="va-dtot">0,00 €</b>'}
+    const cu=$v('va-dir').querySelector('.va-d-cuenta');if(cu&&/comprobadas|vistas/.test(cu.textContent))cu.innerHTML='<b id="va-dn">0</b> cartas · <b id="va-dtot">0,00 €</b>'}
   const a=est().abierta;$v('va-dn').textContent=cuenta(a.items);$v('va-dtot').textContent=eur(sumItems(a.items));
   const so=sonidoOn(),b=$v('va-dson');b.setAttribute('aria-pressed',so?'true':'false');b.textContent=so?'Sonido':'Sin sonido';
   const x=a.items.find(y=>y.id===DIR.ultima),u=$v('va-dult');if(!x){u.hidden=true;return}
@@ -4876,6 +4890,40 @@ function tengo(ent){const C=est().C,mismas=[],otras=[];
   C.lista.forEach(c=>c.items.forEach(x=>{if(x.baja)return;if(x.im===ent.im)mismas.push([c,x]);else if(ent.code&&codigoDe(x.im)===ent.code)otras.push([c,x])}));
   const suma=L=>{const m=new Map();L.forEach(([c,x])=>m.set(c.nombre,(m.get(c.nombre)||0)+x.q));return [...m].map(([n,q])=>n+(q>1?' ×'+q:'')).join(' · ')};
   return {si:mismas.length>0,otra:otras.length>0,donde:suma(mismas),dondeOtra:suma(otras)}}
+/*PRECIO1912*/
+/* ---------------- ¿cuánto vale? (escáner en modo precio): no guarda nada ---------------- */
+function panelPrecio(){const dir=camaraPosible()&&!DIR.bloq;
+  return `<section class="va-prc" id="va-prc"><div class="va-prc-t"><span class="eyebrow">Escáner rápido</span><h3>¿Cuánto vale?</h3>
+    <p>Enfoca una carta y te dice su precio al momento. No la guarda en ningún sitio.</p></div>
+    ${dir?`<button type="button" class="btn va-prc-b" data-vx="precio">${ic('scan')} Ver precio</button>`:`<p class="small muted">${E(DIR.bloq||'La cámara en directo no está disponible aquí. Ábrelo desde el móvil, en la web de la app.')}</p>`}</section>`}
+function otraEd(r){if(!r||(r.s!=='KS-1'&&r.s!=='KS-2'))return null;const s=r.s==='KS-1'?'KS-2':'KS-1';return NC.find(c=>c.s===s&&c.no===r.no)||null}
+function precioDirecto(i,g,aMano){const ent=indice()[i],mk=$v('va-dmarco'),box=$v('va-dchk');if(!ent)return;
+  const foil=((DIR.arco||{})[ent.im]||0)>VVER.UMB;DIR.arco={};const r=porDefecto(ent,foil),nm=ent.title+(ent.ver?' · '+ent.ver:'');
+  const p=r&&r.p!=null?r.p:null;DIR.prc.n++;if(p!=null)DIR.prc.tot+=p;
+  const vs=versiones(r).filter(o=>o.r!==r),oe=otraEd(r),chip=(t,x)=>`<em>${E(t)} <b>${x&&x.p!=null?eur(x.p):'–'}</b></em>`;
+  const ed=r&&(r.s==='KS-1'||r.s==='KS-2')?(r.s==='KS-1'?'1.ª ed.':'2.ª ed.'):'';
+  const dn=est().C,dd=dn.lista.find(c=>c.id===dn.destino)||dn.lista[0];
+  box.className='va-d-chk prc';
+  box.innerHTML=`<span class="va-prc-n">${E(nm)}</span><b class="va-prc-p">${p!=null?eur(p):'Sin precio'}</b>
+    <i>${r?E([versiones(r).find(o=>o.r===r)?.t,ed,NCC.rar[r.r]||r.r].filter(Boolean).join(' · ')):''}${r&&r.lo!=null&&r.hi!=null&&r.hi>r.lo?' · de '+eur(r.lo)+' a '+eur(r.hi):''}${r&&r.vt?' · '+r.vt+(r.vt===1?' venta':' ventas'):''}</i>
+    ${vs.length||oe?`<div class="va-prc-ch">${vs.map(o=>chip(o.t,o.r)).join('')}${oe?chip(oe.s==='KS-1'?'1.ª edición':'2.ª edición',oe):''}</div>`:''}
+    ${dd?`<button type="button" class="btn sm va-d-add" data-vx="d-add" data-vi="${i}">Añadir a «${E(dd.nombre)}»</button>`:''}`;
+  box.hidden=false;void box.offsetWidth;box.classList.add('anim');
+  if(aMano){DIR.man={g,t:performance.now()};if(DIR.seg)DIR.seg.fijar(g)}
+  DIR.dn=0;DIR.dk='';$v('va-dcand').hidden=true;
+  mk.className='va-d-marco ok';clearTimeout(DIR.okTm);DIR.okTm=setTimeout(()=>{mk.className='va-d-marco'},900);$v('va-dprog').style.width='0';
+  pitar();if(navigator.vibrate)try{navigator.vibrate(50)}catch(_){}
+  $v('va-dpista').textContent='Retira la carta y pon la siguiente';try{pintaDirecto()}catch(_){}}
+function pintaPrecio(){const c=DIR.prc,so=sonidoOn(),b=$v('va-dson');$v('va-dir').classList.add('va-dir-chk');
+  $v('va-dn').parentNode.innerHTML='<b id="va-dn">'+c.n+'</b> vistas · <b id="va-dtot">'+eur(c.tot)+'</b>';
+  b.setAttribute('aria-pressed',so?'true':'false');b.textContent=so?'Sonido':'Sin sonido';$v('va-dult').hidden=true;
+  const f=$v('va-dir').querySelector('[data-vx="d-fin"]');if(f)f.textContent='Terminar'}
+/* desde Mercado: el botón deja una marca en sessionStorage y lleva a #valorar; aquí se arranca el modo precio */
+function precioDesdeHash(){let m=null;try{m=sessionStorage.getItem('nm_prc_auto')}catch(_){}if(!m||!/^#valorar/.test(location.hash))return;
+  try{sessionStorage.removeItem('nm_prc_auto')}catch(_){}
+  const go=()=>{const bt=document.querySelector('#v-valorar [data-vx="precio"]');if(!bt||!bt.offsetParent)return false;bt.click();return true};
+  let n=0;const t=setInterval(()=>{if(go()||++n>40)clearInterval(t)},150)}
+window.addEventListener('hashchange',precioDesdeHash);setTimeout(precioDesdeHash,300);
 function comprobarDirecto(i,g,aMano){const ent=indice()[i],mk=$v('va-dmarco'),box=$v('va-dchk');if(!ent)return;
   const t=tengo(ent),nm=ent.title+(ent.ver?' · '+ent.ver:'');DIR.chk.n++;
   if(t.si){DIR.chk.si++;box.className='va-d-chk si';box.innerHTML='<b>EN COLECCIÓN</b><span>'+E(nm)+'</span><i>'+E(t.donde)+'</i>'}
@@ -5011,7 +5059,7 @@ function render(){const root=$v('va-root');if(!root)return;
   root.innerHTML=`<div><span class="eyebrow">Mercado · tus cartas</span><h2>Valoraciones</h2>
       <p class="muted" style="margin:0">Elige dónde van tus cartas (o crea una colección o cartera con «+»), escanéalas y mira lo que valen y, en las colecciones, lo que te falta de cada set.</p></div>
     <div class="va-save">${ic('info')} Se guarda en tu perfil: cada persona tiene su cartera.</div>
-    ${panelComprobar()}
+    ${panelPrecio()}${panelComprobar()}
     ${destinos(S)}
     <div class="va-top"><div class="va-bar" id="va-bar"><div class="grow va-bar-t"><span class="tiny">Para «${E(c.nombre)}»${nc?' · '+nc+' por guardar':''}</span><b>${eur(tot)}</b></div>
         ${dir?`<button type="button" class="btn" data-vx="dir">${ic('scan')} Escanear</button>`:`<button type="button" class="btn" data-vx="cam">${ic('scan')} ${MOVIL?'Hacer foto':'Elegir foto'}</button>`}</div></div>
@@ -5500,6 +5548,7 @@ function accion(a,v){
   switch(a){
     case 'dir':DIR.modo='contar';ponTab('sesion');abrirDirecto();break;
     case 'chk':DIR.modo='comprobar';DIR.chk={n:0,si:0,no:0};abrirDirecto();break;
+    case 'precio':DIR.modo='precio';DIR.prc={n:0,tot:0};abrirDirecto();break;
     case 'f-quita':{const F=leeFaltan(),j=+v;if(F[j]){F.splice(j,1);guardaFaltan(F)}render();break}
     case 'f-vacia':if(!FV){FV=true;render();setTimeout(()=>{if(FV){FV=false;render()}},3000)}else{FV=false;guardaFaltan([]);render();toast('Lista vaciada')}break;
     case 'f-copia':{const F=leeFaltan(),txt=F.map(x=>x.nm+(x.sub?' · '+x.sub:'')+(x.code?' ('+x.code+')':'')).join('\n');
@@ -5507,7 +5556,7 @@ function accion(a,v){
     case 'vid':ponTab('sesion');abrirArchivo('va-vid');break;
     case 'cam':ponTab('sesion');abrirArchivo(MOVIL?'va-cam':'va-file');break;
     case 'gal':ponTab('sesion');abrirArchivo('va-file');break;
-    case 'd-salir':case 'd-fin':{const chk=DIR.modo==='comprobar';cerrarDirecto();ponTab('sesion');render();
+    case 'd-salir':case 'd-fin':{if(DIR.modo==='precio'){const c=DIR.prc;cerrarDirecto();DIR.modo='contar';render();if(c&&c.n)toast(c.n+(c.n===1?' carta vista · ':' cartas vistas · ')+eur(c.tot));setTimeout(()=>{const s=$v('va-prc');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},60);break}const chk=DIR.modo==='comprobar';cerrarDirecto();ponTab('sesion');render();
       if(chk){const c=DIR.chk;if(c.n)toast(c.n+' comprobadas · '+c.si+' en colección · '+c.no+' faltan');DIR.modo='contar'}
       setTimeout(()=>{const s=$v(chk?'va-chk':'va-bar');if(s)s.scrollIntoView({behavior:'smooth',block:'start'})},50);break}
     case 'd-son':try{localStorage.setItem(K.son,sonidoOn()?'0':'1')}catch(_){}pintaDirecto();break;
@@ -9656,4 +9705,12 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
   if ((location.hash || '') === '#jugadores') setTimeout(entra, 400);
 })();
 </script><!--SOCIAL:FIN-->
-</body></html>
+<!--PRECIO1912:INICIO-->/*PRECIO1912*/<script>(function(){function pon(){const v=document.getElementById('v-mercado');if(!v)return setTimeout(pon,700);if(document.getElementById('mer-prc'))return;
+  const a=document.createElement('a');a.id='mer-prc';a.href='#valorar';a.className='mer-prc';a.addEventListener('click',()=>{try{sessionStorage.setItem('nm_prc_auto','1')}catch(_){}setTimeout(()=>window.dispatchEvent(new HashChangeEvent('hashchange')),60)});
+  a.innerHTML='<span class="mer-prc-i" aria-hidden="true"></span><span class="mer-prc-t"><b>¿Cuánto vale esta carta?</b><i>Escanéala con la cámara y mira su precio al momento</i></span><span class="mer-prc-f" aria-hidden="true">→</span>';
+  const st=v.querySelector(':scope>.stack')||v,cab=st.firstElementChild;if(cab)cab.insertAdjacentElement('afterend',a);else st.prepend(a)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pon);else pon()})();</script>
+<style>.mer-prc{display:flex;align-items:center;gap:14px;margin:12px 0 18px;padding:14px 16px;border-radius:14px;text-decoration:none;color:inherit;background:linear-gradient(100deg,rgba(255,210,63,.22),rgba(255,210,63,.04));border:1px solid rgba(255,210,63,.45)}
+.mer-prc-i{flex:none;width:40px;height:40px;border-radius:10px;background:#ffd23f;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'/%3E%3C/svg%3E") center/26px no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude}
+.mer-prc-t{display:grid;gap:2px;flex:1;min-width:0}.mer-prc-t b{font-size:1.02rem}.mer-prc-t i{font-style:normal;font-size:.84rem;opacity:.8}
+.mer-prc-f{font-size:1.4rem;color:#ffd23f}</style><!--PRECIO1912:FIN--></body></html>
