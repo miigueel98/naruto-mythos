@@ -9726,7 +9726,12 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
   }
 
   /* ---------- nube ---------- */
-  async function cargaAmigos() { try { const L = await soc().amigosLeer(); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id)); } catch (e) { S.amigos = []; S.amigosSet = new Set(); S.err = fallo(e); } }
+  /* si la lista no se pudo leer, no se guarda encima (se perderían los amigos guardados) */
+  async function cargaAmigos() { try { const L = await soc().amigosLeer(); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id)); S.amigosMal = false; } catch (e) { S.amigos = []; S.amigosSet = new Set(); S.amigosMal = true; S.err = fallo(e); } }
+  async function guardaAmigos(L) {
+    if (S.amigosMal) { await cargaAmigos(); if (S.amigosMal) { if (typeof toast === 'function') toast('No se pudo leer tu lista de amigos. Prueba otra vez en un momento.'); return false; } return 'releida'; }
+    await soc().amigosGuardar(L); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id)); return true;
+  }
   async function abre(tab) {
     S.tab = tab; S.ver = null; S.chat = null; S.err = ''; pinta();
     try {
@@ -9744,7 +9749,7 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
           if (a && a.p && !a.f && M.some(m => m.de === otro && m.k === 'amigo-ok' && m.ok)) { a.f = 1; delete a.p; cambia = true; }
           if (M.some(m => m.de === otro && m.k === 'amigo' && !resp.has(m.id))) S.solic.push({ c, otro });
         }));
-        if (cambia) { try { await soc().amigosGuardar(S.amigos); S.amigosSet = new Set(S.amigos.map(x => x.id)); } catch (e) {} }
+        if (cambia && !S.amigosMal) { try { await soc().amigosGuardar(S.amigos); S.amigosSet = new Set(S.amigos.map(x => x.id)); } catch (e) {} }
         const P = await Promise.all(S.amigos.map(a => soc().pubLeer(a.id).catch(() => null))); S.amigosV = P;
       }
       if (tab === 'msg') S.chats = await soc().chats();
@@ -9780,8 +9785,8 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
     if (a === 'carta') { fichaCarta(v); return; }
     if (a === 'mazo') { const m = S.ver && S.ver.datos && S.ver.datos.mazos[+v]; if (m && typeof loadDeckObj === 'function') { try { loadDeckObj({ name: m.name + ' (de ' + S.ver.nombre + ')', notes: '', cards: m.cards, missions: m.missions }); } catch (er) { console.warn('jugadores: abrir mazo', er); } } return; }
     if (a === 'seguir' || a === 'dejar') {
-      const L = (S.amigos || []).filter(x => x.id !== v); if (a === 'seguir') L.push({ id: v, nombre: String(b.dataset.n || '').slice(0, 40) });
-      try { await soc().amigosGuardar(L); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id)); if (S.tab === 'amigos' && !S.ver) { abre('amigos'); return; } } catch (er) { S.err = fallo(er); }
+      const nuevo = () => { const L = (S.amigos || []).filter(x => x.id !== v); if (a === 'seguir') L.push({ id: v, nombre: String(b.dataset.n || '').slice(0, 40) }); return L; };
+      try { let g = await guardaAmigos(nuevo()); if (g === 'releida') g = await guardaAmigos(nuevo()); if (g === true && S.tab === 'amigos' && !S.ver) { abre('amigos'); return; } } catch (er) { S.err = fallo(er); }
       pinta(); return;
     }
     if (a === 'hablar') { abreChat(v, b.dataset.n || 'Jugador'); return; }
@@ -9812,15 +9817,20 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
       const m = (S.msgs || []).find(x => x.id === v), C = S.chat; if (!m || !C) return; const si = b.dataset.ok === '1', k = tipo(m);
       b.disabled = true;
       const T = { amigo: ['¡Hecho! Ya somos amigos.', 'Ahora no, gracias.'], interes: ['Sí, te la cambio. ¿Qué me ofreces?', 'Esa no la cambio, lo siento.'], prop: ['¡Trato hecho! Te la cambio.', 'Este cambio no me interesa.'] }[k] || ['Sí', 'No'];
-      if (k === 'amigo' && si) { const L = (S.amigos || []).filter(x => x.id !== C.otro); L.push({ id: C.otro, nombre: String(C.nombre || '').slice(0, 40), f: 1 }); try { await soc().amigosGuardar(L); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id)); } catch (er) { S.err = fallo(er); } }
+      if (k === 'amigo' && si) {
+        const nuevo = () => { const L = (S.amigos || []).filter(x => x.id !== C.otro); L.push({ id: C.otro, nombre: String(C.nombre || '').slice(0, 40), f: 1 }); return L; };
+        let g; try { g = await guardaAmigos(nuevo()); if (g === 'releida') g = await guardaAmigos(nuevo()); } catch (er) { S.err = fallo(er); g = false; }
+        if (g !== true) { b.disabled = false; pinta(); return; }
+      }
       if (await envia({ k: k === 'amigo' && si ? 'amigo-ok' : 'resp', ref: m.id, ok: si, t: si ? T[0] : T[1], ult: k === 'amigo' ? (si ? 'Amistad aceptada' : 'Amistad rechazada') : k === 'prop' ? (si ? 'Cambio aceptado' : 'Cambio rechazado') : '' })) await leeMsgs(); else b.disabled = false;
       return;
     }
     if (a === 'amigo') {
-      const nm = String(b.dataset.n || '').slice(0, 40), L = (S.amigos || []).filter(x => x.id !== v); L.push({ id: v, nombre: nm, p: 1 });
+      const nm = String(b.dataset.n || '').slice(0, 40), nuevo = () => { const L = (S.amigos || []).filter(x => x.id !== v); L.push({ id: v, nombre: nm, p: 1 }); return L; };
       b.disabled = true;
       try {
-        await soc().amigosGuardar(L); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id));
+        let g = await guardaAmigos(nuevo()); if (g === 'releida') g = await guardaAmigos(nuevo());
+        if (g !== true) { pinta(); return; }
         const antes = S.chat; S.chat = { id: [yo().id, v].sort().join('_'), otro: v, nombre: nm || 'Jugador' };
         const ok = await envia({ k: 'amigo', t: '¿Quieres ser mi amigo? Así vemos nuestras colecciones y nos proponemos cambios.', ult: 'Solicitud de amistad' });
         S.chat = antes; if (ok && typeof toast === 'function') toast('Solicitud enviada');
