@@ -3940,6 +3940,25 @@ html.va-dir-on,html.va-dir-on body{overflow:hidden}
 .va-d-chk.prc .va-prc-ch em b{font-size:.85rem;letter-spacing:0;color:#fff}
 .va-d-chk.prc.anim{animation:vaPrc .35s ease-out}
 @keyframes vaPrc{from{transform:translate(-50%,-46%) scale(.92);opacity:.4}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+/*MAQVAL1912*/
+#v-valorar .va-cab h2{margin:0 0 4px}
+#v-valorar .va-cab p{margin:0;max-width:52ch;color:var(--muted)}
+#v-valorar .va-herr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#v-valorar .va-tool{position:relative;display:grid;align-content:start;gap:3px;min-height:112px;padding:14px 14px 14px;text-align:left;border:0;border-radius:16px;color:#16110a;cursor:pointer;overflow:hidden;font:inherit;
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+#v-valorar .va-tool b{font-size:1.08rem;line-height:1.15}
+#v-valorar .va-tool span:not(.va-tool-i){font-size:.8rem;line-height:1.25;opacity:.82}
+#v-valorar .va-tool-i{display:grid;place-items:center;width:34px;height:34px;margin-bottom:6px;border-radius:50%;background:rgba(0,0,0,.18);font-weight:900;font-size:1.05rem}
+#v-valorar .va-tool-p{background:linear-gradient(135deg,#ffe066,#f5b40f)}
+#v-valorar .va-tool-t{background:linear-gradient(135deg,#8ff0a4,#2fbf5f)}
+#v-valorar .va-tool::after{content:"";position:absolute;right:-18px;bottom:-18px;width:86px;height:86px;border-radius:50%;border:10px solid rgba(255,255,255,.22)}
+#v-valorar .va-tool:active{transform:translateY(1px)}
+#v-valorar .va-dest{padding-top:6px}
+#v-valorar .va-dest-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#v-valorar .va-dest-h h3{margin:0}
+#v-valorar .va-dest-h span{font-size:.86rem;color:var(--muted)}
+#v-valorar .va-dest-h span b{color:var(--text)}
+#v-valorar .va-faltan details.acc{margin-top:4px}
 .va-d-chk.si{background:rgba(22,163,74,.92)}
 .va-d-chk.no{background:rgba(200,30,40,.92)}
 .va-d-chk.si.anim{animation:vaParpadeo .45s ease-in-out 0s 4 alternate}
@@ -4939,16 +4958,18 @@ function comprobarDirecto(i,g,aMano){const ent=indice()[i],mk=$v('va-dmarco'),bo
 function pitarNo(){if(!sonidoOn()||!DIR.ac)return;try{[0,0.16].forEach(d=>{const o=DIR.ac.createOscillator(),g=DIR.ac.createGain(),t=DIR.ac.currentTime+d;
   o.type='sine';o.frequency.value=330;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
   o.connect(g).connect(DIR.ac.destination);o.start(t);o.stop(t+0.13)})}catch(_){}}
-function panelComprobar(){const F=leeFaltan(),dir=camaraPosible()&&!DIR.bloq;
-  return `<div class="panel stack va-chk" id="va-chk"><div class="row"><div class="grow"><span class="eyebrow">Escáner</span><h3 style="margin:0">¿La tengo?</h3></div>
-      ${dir?`<button type="button" class="btn" data-vx="chk">${ic('scan')} Comprobar cartas</button>`:''}</div>
-    <p class="small" style="margin:0">Escanea las cartas que quieras, una detrás de otra. Si ya está en alguna de tus colecciones o carteras parpadea en verde «En colección»; si no la tienes, se apunta sola en la lista de cartas que faltan. No guarda nada en tu colección.</p>
-    ${dir?'':`<p class="small muted" style="margin:0">${E(DIR.bloq||'La cámara en directo no está disponible aquí. Ábrelo desde el móvil, en la web de la app.')}</p>`}
-    <details class="acc va-falt"${F.length?' open':''}><summary>Cartas que faltan <span class="pill ${F.length?'bad':'line'}">${F.length}</span></summary><div class="acc-b stack">
+/*MAQVAL1912*/
+function herramientas(){const dir=camaraPosible()&&!DIR.bloq;
+  if(!dir)return `<p class="small muted va-herr-no">${E(DIR.bloq||'La cámara en directo no está disponible aquí. Ábrela desde el móvil, en la web de la app.')}</p>`;
+  return `<div class="va-herr" role="group" aria-label="Escáner rápido">
+    <button type="button" class="va-tool va-tool-p" id="va-prc" data-vx="precio"><span class="va-tool-i" aria-hidden="true">€</span><b>¿Cuánto vale?</b><span>Escanea y mira el precio</span></button>
+    <button type="button" class="va-tool va-tool-t" data-vx="chk"><span class="va-tool-i" aria-hidden="true">✓</span><b>¿La tengo?</b><span>Mira si ya está en tu colección</span></button></div>`}
+function panelComprobar(){const F=leeFaltan();
+  return `<section class="va-faltan" id="va-chk"><details class="acc va-falt"${F.length?' open':''}><summary>Cartas que faltan <span class="pill ${F.length?'bad':'line'}">${F.length}</span></summary><div class="acc-b stack">
       ${F.length?`${F.map((x,j)=>`<div class="wrow">${th(x.im,'sm')}<div class="grow"><b>${E(x.nm)}</b><div class="tiny">${E(x.sub)}${x.code?' · '+E(x.code):''}${x.f?' · '+fmtF(x.f):''}</div></div><div class="va-fbt"><button type="button" class="btn sm" data-vx="f-add" data-vi="${j}" aria-label="Añadir ${E(x.nm)} a mi colección">Añadir</button><button type="button" class="btn ghost sm" data-vx="f-quita" data-vi="${j}" aria-label="Quitar ${E(x.nm)} de la lista">Quitar</button></div></div>`).join('')}
         <p class="tiny muted" style="margin:0">«Añadir» la guarda en la colección o cartera elegida arriba, con su impresión más vendida (luego puedes cambiarla tocándola en el álbum).</p>
         <div class="row"><button type="button" class="btn sec sm" data-vx="f-copia">Copiar la lista</button><button type="button" class="btn ghost sm" data-vx="f-vacia">${FV?'Toca otra vez para vaciarla':'Vaciar la lista'}</button></div>`
-        :'<p class="small muted" style="margin:0">Vacía. Las cartas que escanees y no tengas aparecerán aquí.</p>'}</div></details></div>`}
+        :'<p class="small muted" style="margin:0">Vacía. Las cartas que escanees y no tengas aparecerán aquí.</p>'}</div></details></section>`}
 let FV=false;
 
 /* ---------------- pasar un mazo en vídeo ---------------- */
@@ -5056,14 +5077,14 @@ let BUS=false;   // buscador a mano abierto
 function render(){const root=$v('va-root');if(!root)return;
   const foco=document.activeElement&&root.contains(document.activeElement)?document.activeElement.id:null;
   const S=est(),a=S.abierta,tot=sumItems(a.items),nc=cuenta(a.items),c=S.car,dir=camaraPosible()&&!DIR.bloq;
-  root.innerHTML=`<div><span class="eyebrow">Mercado · tus cartas</span><h2>Valoraciones</h2>
-      <p class="muted" style="margin:0">Elige dónde van tus cartas (o crea una colección o cartera con «+»), escanéalas y mira lo que valen y, en las colecciones, lo que te falta de cada set.</p></div>
-    <div class="va-save">${ic('info')} Se guarda en tu perfil: cada persona tiene su cartera.</div>
-    ${panelPrecio()}${panelComprobar()}
+  root.innerHTML=`<header class="va-cab"><h2>Valoraciones</h2>
+      <p>Tus colecciones, lo que valen y lo que te falta de cada set. Cada perfil guarda las suyas.</p></header>
+    ${herramientas()}
     ${destinos(S)}
     <div class="va-top"><div class="va-bar" id="va-bar"><div class="grow va-bar-t"><span class="tiny">Para «${E(c.nombre)}»${nc?' · '+nc+' por guardar':''}</span><b>${eur(tot)}</b></div>
         ${dir?`<button type="button" class="btn" data-vx="dir">${ic('scan')} Escanear</button>`:`<button type="button" class="btn" data-vx="cam">${ic('scan')} ${MOVIL?'Hacer foto':'Elegir foto'}</button>`}</div></div>
     ${escaner()}${cesta(S)}${cartera(S)}
+    ${panelComprobar()}
     ${S.sesiones.length?`<div class="row"><button type="button" class="btn ghost sm" data-vx="hist">Sesiones guardadas (${S.sesiones.length})</button></div>`:''}`;
   pintaFoto();
   if(foco){const el=$v(foco);if(el){el.focus();if(el.setSelectionRange&&el.value!=null)try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}}}
@@ -5197,11 +5218,11 @@ function analiza(c){const v=valorHoy(c.items),P={0:resV(),1:resV(),2:resV()};
   return {v,P}}
 function progreso(c,A){let te=0,to=0;c.sets.forEach(s=>{const L=catalogo().lista[s];to+=L.length;te+=L.filter(h=>A.P[s].tengo.has(h.k)).length});return {te,to,pc:to?Math.round(te/to*100):0}}
 function destinos(S){const C=S.C,An=C.lista.map(c=>analiza(c)),tot=An.reduce((s,A)=>s+A.v.hoy,0);
-  return `<div class="panel stack"><div class="row"><b class="grow">Tus colecciones y carteras</b>${C.lista.length>1?`<span class="small muted">todo junto <b>${eur(tot)}</b></span>`:''}</div>
+  return `<section class="va-dest stack"><div class="va-dest-h"><h3>Colecciones y carteras</h3>${C.lista.length>1?`<span>todo junto <b>${eur(tot)}</b></span>`:''}</div>
     <div class="va-cars" role="tablist" aria-label="Colecciones y carteras">${C.lista.map((c,i)=>{const A=An[i],on=c.id===C.ver,pr=c.tipo==='col'?progreso(c,A):null;
       return `<button type="button" role="tab" aria-selected="${on}" class="va-car${on?' on':''}" data-vx="ver" data-vi="${E(c.id)}"><span class="tiny va-ctipo">${c.tipo==='col'?'Colección · '+setsTxt(c.sets):'Cartera'}</span><b>${E(c.nombre)}</b><span class="tiny">${A.v.q} ${A.v.q===1?'carta':'cartas'} · ${eur(A.v.hoy)}</span>${pr?`<span class="va-mini" aria-hidden="true"><i style="width:${pr.pc}%"></i></span><span class="tiny">${pr.te} de ${pr.to}</span>`:''}</button>`}).join('')}
       <button type="button" class="va-car nueva${CR&&CR.paso!=='ren'?' on':''}" data-vx="cnueva" aria-label="Crear una colección o una cartera"><svg class="va-mas" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tiny">Nueva</span></button></div>
-    ${formNueva(false)}</div>`}
+    ${formNueva(false)}</section>`}
 function formNueva(enCartera){if(!CR||(CR.paso==='ren')!==enCartera)return '';
   if(CR.paso==='tipo')return `<div class="va-nuevo"><b class="small">¿Qué quieres crear?</b><div class="va-tipos">
       <button type="button" class="va-tipo" data-vx="ctipo" data-vi="col"><b>Colección</b><span class="tiny">De un set: ves las que tienes, las que te faltan y lo que vale cada rareza.</span></button>
@@ -9705,7 +9726,7 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
   if ((location.hash || '') === '#jugadores') setTimeout(entra, 400);
 })();
 </script><!--SOCIAL:FIN-->
-<!--PRECIO1912:INICIO-->/*PRECIO1912*/<script>(function(){function pon(){const v=document.getElementById('v-mercado');if(!v)return setTimeout(pon,700);if(document.getElementById('mer-prc'))return;
+<!--PRECIO1912:INICIO--><script>/*PRECIO1912*/(function(){function pon(){const v=document.getElementById('v-mercado');if(!v)return setTimeout(pon,700);if(document.getElementById('mer-prc'))return;
   const a=document.createElement('a');a.id='mer-prc';a.href='#valorar';a.className='mer-prc';a.addEventListener('click',()=>{try{sessionStorage.setItem('nm_prc_auto','1')}catch(_){}setTimeout(()=>window.dispatchEvent(new HashChangeEvent('hashchange')),60)});
   a.innerHTML='<span class="mer-prc-i" aria-hidden="true"></span><span class="mer-prc-t"><b>¿Cuánto vale esta carta?</b><i>Escanéala con la cámara y mira su precio al momento</i></span><span class="mer-prc-f" aria-hidden="true">→</span>';
   const st=v.querySelector(':scope>.stack')||v,cab=st.firstElementChild;if(cab)cab.insertAdjacentElement('afterend',a);else st.prepend(a)}
@@ -9713,4 +9734,80 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
 <style>.mer-prc{display:flex;align-items:center;gap:14px;margin:12px 0 18px;padding:14px 16px;border-radius:14px;text-decoration:none;color:inherit;background:linear-gradient(100deg,rgba(255,210,63,.22),rgba(255,210,63,.04));border:1px solid rgba(255,210,63,.45)}
 .mer-prc-i{flex:none;width:40px;height:40px;border-radius:10px;background:#ffd23f;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'/%3E%3C/svg%3E") center/26px no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask-composite:exclude}
 .mer-prc-t{display:grid;gap:2px;flex:1;min-width:0}.mer-prc-t b{font-size:1.02rem}.mer-prc-t i{font-style:normal;font-size:.84rem;opacity:.8}
-.mer-prc-f{font-size:1.4rem;color:#ffd23f}</style><!--PRECIO1912:FIN--></body></html>
+.mer-prc-f{font-size:1.4rem;color:#ffd23f}</style><!--PRECIO1912:FIN--><!--MAQUETA:INICIO--><style>
+/* Maquetación (19/12/2026), última capa de estilo. Dos cosas:
+   1) Arreglos de móvil: nada se sale de la pantalla ni de su sitio (pastillas, filas, ejemplos de Formato, constructor).
+   2) Menos cajas: los bloques de primer nivel dejan de ser tarjetas con borde y sombra y pasan a ser secciones
+      abiertas, separadas por un trazo de pincel; dentro, un solo nivel de fondo suave. Rótulos pequeños solo donde
+      ayudan (la cabecera de cada página), títulos de sección con más peso y un corte en diagonal en lo destacado.
+   Usa las variables de cada ambiente (--text, --muted, --line, --line2, --orange, --gold). */
+
+/* ---------- 1) que nada se salga ---------- */
+.view{overflow-wrap:anywhere}
+.view .pill{max-width:100%;white-space:normal;text-align:left;line-height:1.25}
+.view .row{min-width:0}
+.view .row>*{min-width:0}
+.view .row>.btn,.view .row>button,.view .row>.pill{min-width:auto}
+.sec-h{flex-wrap:wrap;row-gap:6px}
+.sec-h h3{flex:none}
+.fm-ejs{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important}
+.fm-ej{min-width:0}
+.fm-strip{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.fm-strip::-webkit-scrollbar{display:none}
+.view .px{max-width:100%;flex-wrap:wrap}
+.view img,.view svg,.view video,.view canvas{max-width:100%}
+.view table{display:block;max-width:100%;overflow-x:auto}
+.view h1,.view h2,.view h3{overflow-wrap:break-word;hyphens:auto}
+
+/* ---------- 2) menos cajas ---------- */
+/* bloques de primer nivel: sección abierta con trazo de pincel arriba */
+.view>.stack>.panel,.view>.stack>div>.panel:only-child,#va-root>.panel,#so-root>.panel{
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  padding:26px 2px 6px!important;position:relative}
+.view>.stack>.panel::before,.view>.stack>div>.panel:only-child::before,#va-root>.panel::before,#so-root>.panel::before{
+  content:"";position:absolute;left:0;top:0;width:min(46%,180px);height:7px;opacity:.9;
+  background:var(--orange);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2C20 2.6 46 2 71 2.4 104 3 131 1.4 160 2.1c8 .2 14 .9 19 1.9-4 1.4-12 2-21 2.3C126 7.2 96 6.4 66 6.6 42 6.8 18 7.4 1 6.4z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5.2C20 2.6 46 2 71 2.4 104 3 131 1.4 160 2.1c8 .2 14 .9 19 1.9-4 1.4-12 2-21 2.3C126 7.2 96 6.4 66 6.6 42 6.8 18 7.4 1 6.4z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+/* la línea fina de todo el ancho que separa cada sección */
+.view>.stack>.panel::after,#va-root>.panel::after,#so-root>.panel::after{content:"";position:absolute;left:0;right:0;top:3px;height:1px;background:linear-gradient(90deg,var(--line2),transparent 85%);z-index:-1}
+
+/* dentro de una sección: un solo nivel de fondo, sin borde ni sombra */
+.view .panel .panel,.view .panel .note:not(.warn):not(.bad){border:0!important;box-shadow:none!important;background:color-mix(in srgb,var(--text) 5%,transparent)!important;border-radius:14px}
+
+/* rótulos pequeños: fuera dentro de las secciones (el título ya basta); se quedan en la cabecera de la página */
+.view .panel .eyebrow{display:none}
+#mz-card .eyebrow{display:none}
+
+/* títulos de sección con más peso */
+.view .panel>h3:first-child,.view .panel>.row:first-child h3,.view .panel>.stack>h3:first-child,.va-dest-h h3{font-size:clamp(1.25rem,5.4vw,1.55rem);line-height:1.1;letter-spacing:.01em}
+
+/* desplegables: sin caja; una raya a la izquierda cuando están abiertos */
+.view details.acc{border:0!important;border-radius:0!important;background:none!important;border-top:1px solid var(--line)!important}
+.view details.acc+details.acc{margin-top:0}
+.view details.acc>summary{padding-left:4px}
+.view details.acc[open]>summary{background:none;box-shadow:inset 3px 0 0 var(--orange);padding-left:14px}
+.view details.acc>.acc-b{padding:6px 4px 14px 14px}
+
+/* lo destacado (botón grande, aviso de formato, marcador): esquina cortada en diagonal en vez de caja redonda */
+#mz-card{clip-path:polygon(0 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
+.view .btn:not(.sm){clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);border-radius:6px}
+
+/* marcador en la sección Partida: tarjeta con la ilustración de fondo, no una caja gris */
+#mz-card{background:linear-gradient(100deg,rgba(10,8,14,.92) 35%,rgba(10,8,14,.45)),url("img/KS-141.webp") 62% 34%/240% auto no-repeat!important;border:0!important;padding:22px 18px!important;border-radius:0!important}
+#mz-card h3{font-size:1.6rem}
+#mz-card .small{max-width:30ch}
+
+/* pastillas: más planas */
+.view .pill.line{background:none}
+
+/* ancho de lectura de los párrafos largos */
+.view .panel>p,.view .panel>.small{max-width:62ch}
+
+@media (prefers-reduced-motion:reduce){.view *{scroll-behavior:auto}}
+.view .btn:focus-visible{outline-offset:-4px}
+#v-valorar .va-dest,#v-valorar .va-faltan{align-items:stretch;text-align:left}
+#v-valorar .va-modos2{display:flex;flex-wrap:wrap;gap:8px}
+#v-valorar .va-top .va-bar{border-radius:0;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+</style><!--MAQUETA:FIN-->
+</body></html>
