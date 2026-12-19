@@ -5991,7 +5991,7 @@ html:not(.nm-admin) .nm-solo { display: none !important }
           async amigosLeer() { const u = yo(); if (!u) throw U.err('sin-cuenta'); try { const d = await FS.getDoc(FS.doc(db, 'amigos', u.uid)); return d.exists() && Array.isArray(d.data().lista) ? d.data().lista : []; } catch (e) { throw mal(e); } },
           async amigosGuardar(lista) {
             const u = yo(); if (!u) throw U.err('sin-cuenta');
-            try { await FS.setDoc(FS.doc(db, 'amigos', u.uid), { v: 1, lista: (lista || []).slice(0, 200).map(a => ({ id: String(a.id).slice(0, 64), nombre: String(a.nombre || '').slice(0, 40) })) }); } catch (e) { throw mal(e); }
+            try { await FS.setDoc(FS.doc(db, 'amigos', u.uid), { v: 1, lista: (lista || []).slice(0, 200).map(a => { const o = { id: String(a.id).slice(0, 64), nombre: String(a.nombre || '').slice(0, 40) }; if (a.f) o.f = 1; if (a.p) o.p = 1; return o; }) }); } catch (e) { throw mal(e); }
           },
           async chats() {
             const u = yo(); if (!u) throw U.err('sin-cuenta');
@@ -6007,9 +6007,11 @@ html:not(.nm-admin) .nm-solo { display: none !important }
             const carta = c => c ? { n: Number(c.n) || 0, nm: String(c.nm || '').slice(0, 80), no: String(c.no || '').slice(0, 20), rar: String(c.rar || '').slice(0, 30), ed: String(c.ed || '').slice(0, 40), im: String(c.im || '').slice(0, 40) } : null;
             const m = { de: u.uid, act: Date.now(), t: String(msg.t || '').slice(0, 500) }, of = carta(msg.of), pide = carta(msg.pide);
             if (of) m.of = of; if (pide) m.pide = pide;
+            if (['interes', 'prop', 'resp', 'amigo', 'amigo-ok'].indexOf(msg.k) >= 0) m.k = msg.k;
+            if (msg.ref) m.ref = String(msg.ref).slice(0, 40); if (typeof msg.ok === 'boolean') m.ok = msg.ok;
             const nombres = {}; Object.keys((cab && cab.nombres) || {}).slice(0, 2).forEach(k => { nombres[k] = String(cab.nombres[k] || '').slice(0, 40); });
             try {
-              await FS.setDoc(FS.doc(db, 'chats', par), { u: [u.uid, otro].sort(), nombres, act: m.act, ult: (of ? 'Propuesta de cambio · ' : '') + m.t.slice(0, 100) });
+              await FS.setDoc(FS.doc(db, 'chats', par), { u: [u.uid, otro].sort(), nombres, act: m.act, ult: (msg.ult ? String(msg.ult).slice(0, 50) + ' · ' : of ? 'Propuesta de cambio · ' : '') + m.t.slice(0, 100) });
               await FS.addDoc(FS.collection(db, 'chats', par, 'm'), m);
             } catch (e) { throw mal(e); }
           }
@@ -9485,6 +9487,33 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
 @media (max-width:420px){.so-trato{grid-template-columns:1fr}}
 .so-env{display:flex;gap:8px;align-items:flex-end}
 .so-env textarea{flex:1}
+/* 19/12: amigos, «me interesa», respuestas y menos cajas */
+#so-root .so-cab{padding:4px 0 2px}
+#so-root .so-cab h2{margin:0;font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.05}
+#so-root .so-cab p{margin:4px 0 0}
+.so-badge{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;padding:4px 10px;border-radius:999px;font-size:.74rem;font-weight:700;background:var(--surface3);color:var(--muted);white-space:nowrap}
+.so-badge.ok{background:color-mix(in srgb,var(--ok,#2fbf71) 22%,transparent);color:var(--ok,#2fbf71)}
+.so-badge.no{background:color-mix(in srgb,var(--red,#e5484d) 18%,transparent);color:var(--red,#ff6b6b)}
+.so-resp{display:flex;flex-wrap:wrap;gap:8px}
+.so-m .btn{align-self:flex-start}
+.so-m.so-sis{align-self:center;max-width:94%;padding:4px 12px;background:none;border:0;border-radius:0;align-items:center;text-align:center}
+.so-m.so-sis p{color:var(--muted);font-size:.88rem}
+.so-est{display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;font-size:.7rem;font-weight:800;color:#fff;background:var(--ok,#2fbf71);vertical-align:-3px}
+.so-est.no{background:var(--red,#e5484d)}
+.so-kt{font-family:var(--f-display);font-size:1.02rem}
+.so-m.so-k-interes,.so-m.so-k-prop,.so-m.so-k-amigo{max-width:94%;border-left:3px solid var(--yellow,#ffc83d)}
+.so-m.so-k-amigo{border-left-color:var(--ok,#2fbf71)}
+.so-sol{border-left:3px solid var(--ok,#2fbf71);padding-left:12px}
+.so-sol h3{margin:0}
+.so-pista{margin:0}
+.so-fbt{gap:8px}.so-fbt .btn{flex:1 1 140px}
+.so-pf{margin:0}
+.so-elegida{margin:0;min-height:1.4em}
+.so-env{flex-wrap:wrap}
+.so-env .so-ofc{order:-1;flex:1 0 100%;min-height:40px}
+.so-of-c{border:0;border-radius:0;background:none;padding:2px 0}
+.so-chk{border:0;border-radius:0;background:none;padding:8px 0}
+@media (min-width:560px){.so-env .so-ofc{flex:none;order:0}}
 </style><script>/* Jugadores (18/12/2026): perfil público, amigos, colecciones y mazos de otros, y mensajes con propuestas de cambio.
    Habla con la nube por NMP.NUBE.social (lo añade el adaptador de Firebase; ver social_app.py). Sin cuenta o sin
    esas funciones, la sección explica qué falta. Lo que se publica lo elige cada persona y se puede retirar. */
@@ -9530,8 +9559,8 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
   function pinta() {
     const R = $r(); if (!R) return;
     const s = yo(), so = soc();
-    let h = '<div class="panel so-cab"><span class="eyebrow">Comunidad</span><h2>Jugadores</h2>'
-      + '<p class="small">Comparte tu colección y tus mazos, sigue a otros jugadores y proponles cambios de cartas.</p></div>';
+    let h = '<div class="so-cab"><h2>Jugadores</h2>'
+      + '<p class="small muted">Tu perfil, tus amigos y los cambios de cartas.</p></div>';
     if (!so) { R.innerHTML = h + '<div class="panel"><p>Esta parte necesita las cuentas de la app (Firebase). En esta versión no están disponibles.</p></div>'; return; }
     if (!s) { R.innerHTML = h + '<div class="panel"><p><b>Entra con tu cuenta</b> (botón de tu perfil, arriba a la derecha) para ver a otros jugadores y compartir tu colección. Los perfiles sin cuenta solo viven en este dispositivo.</p></div>'; return; }
     const tabs = [['perfil', 'Tu perfil'], ['jug', 'Jugadores'], ['amigos', 'Amigos'], ['msg', 'Mensajes']];
@@ -9541,7 +9570,7 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
     else if (S.chat) h += vistaChat();
     else if (S.tab === 'perfil') h += vistaPerfil();
     else if (S.tab === 'jug') h += vistaLista(S.lista, 'Aún no hay jugadores con el perfil público.');
-    else if (S.tab === 'amigos') h += vistaLista(S.amigosLista, 'Todavía no sigues a nadie. Búscalos en «Jugadores» y pulsa «Seguir».', true);
+    else if (S.tab === 'amigos') h += vistaSolicitudes() + vistaLista(S.amigosLista, 'Aún no tienes amigos. Búscalos en «Jugadores» y pulsa «Añadir amigo».', true);
     else if (S.tab === 'msg') h += vistaChats();
     R.innerHTML = h;
   }
@@ -9558,15 +9587,30 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
         + '<p class="tiny muted">Ninguno se comparte si no lo marcas.</p><div class="stack">' + m.mazos.map((x, i) => '<label class="so-chk"><input type="checkbox" class="so-mz" data-i="' + i + '"' + (ya.has(x.name) ? ' checked' : '') + '> ' + esc(x.name || 'Mazo sin nombre') + '</label>').join('') + '</div></details>'
         : '<p class="tiny muted">No tienes mazos guardados.</p>')
       + '<p class="tiny muted" id="so-est">' + esc(est) + '</p>'
-      + '<div class="row"><button type="button" class="btn" data-so="pub">' + (p ? 'Actualizar' : 'Publicar') + '</button>' + (p ? '<button type="button" class="btn ghost sm" data-so="despub">Dejar de compartir</button>' : '') + '</div></div>';
+      + '<div class="row"><button type="button" class="btn" data-so="pub">' + (p ? 'Actualizar' : 'Publicar') + '</button>' + (p ? '<button type="button" class="btn ghost sm" data-so="verj" data-v="' + esc((yo() || {}).id || '') + '">Ver cómo me ven</button><button type="button" class="btn ghost sm" data-so="despub">Dejar de compartir</button>' : '') + '</div></div>';
   }
 
+  /* amistad (19/12): entrada de la lista con f=1 = amigos; p=1 = solicitud enviada; sin nada = solo seguía (antiguo) */
+  const amiDe = id => (S.amigos || []).find(x => x.id === id) || null;
+  function botonAmigo(id, nombre, sm) {
+    if (!id || id === (yo() || {}).id) return '';
+    const a = amiDe(id);
+    if (a && a.f) return '<span class="so-badge ok">Amigos</span>';
+    if (a && a.p) return '<span class="so-badge">Solicitud enviada</span>';
+    return '<button type="button" class="btn ghost' + (sm ? ' sm' : '') + '" data-so="amigo" data-v="' + esc(id) + '" data-n="' + esc(nombre || '') + '">Añadir amigo</button>';
+  }
+  function vistaSolicitudes() {
+    const L = (S.solic || []).filter(x => !(amiDe(x.otro) || {}).f);
+    if (!L.length) return '';
+    return '<div class="panel stack so-sol"><h3>Solicitudes</h3><div class="so-lista">' + L.map(({ c, otro }) => { const nm = (c.nombres || {})[otro] || 'Jugador';
+      return '<div class="so-fila"><span class="so-av" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase()) + '</span><div class="grow"><b>' + esc(nm) + '</b><span class="tiny muted">Quiere ser tu amigo</span></div><button type="button" class="btn sm" data-so="chat" data-v="' + esc(c.id) + '" data-o="' + esc(otro) + '" data-n="' + esc(nm) + '">Responder</button></div>'; }).join('') + '</div></div>';
+  }
   function fila(j, esAmigo) {
     const r = j.res || {}, ami = S.amigosSet && S.amigosSet.has(j.id);
     return '<div class="so-fila"><span class="so-av" aria-hidden="true">' + esc((j.nombre || '?').trim().charAt(0).toUpperCase()) + '</span>'
       + '<div class="grow"><b>' + esc(j.nombre || 'Jugador') + '</b><span class="tiny muted">' + (r.cartas != null ? r.cartas + ' cartas · ' + eur(r.valor) : 'Sin colección compartida') + (r.mazos ? ' · ' + r.mazos + (r.mazos === 1 ? ' mazo' : ' mazos') : '') + '</span></div>'
       + '<button type="button" class="btn sm" data-so="ver" data-v="' + esc(j.id) + '">Ver</button>'
-      + (j.id === (yo() || {}).id ? '' : '<button type="button" class="btn ghost sm" data-so="' + (ami ? 'dejar' : 'seguir') + '" data-v="' + esc(j.id) + '" data-n="' + esc(j.nombre || '') + '">' + (ami ? 'Siguiendo' : 'Seguir') + '</button>')
+      + botonAmigo(j.id, j.nombre, true)
       + '</div>';
   }
   function vistaLista(L, vacio, esAmigos) {
@@ -9582,7 +9626,8 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
     const d = J.datos, me = (yo() || {}).id === J.id, ami = S.amigosSet && S.amigosSet.has(J.id);
     let h = '<div class="panel stack so-jug"><div class="row"><button type="button" class="btn ghost sm" data-so="atras">‹ Volver</button></div>'
       + '<div class="so-fila so-top"><span class="so-av big" aria-hidden="true">' + esc((J.nombre || '?').charAt(0).toUpperCase()) + '</span><div class="grow"><h3>' + esc(J.nombre) + '</h3><span class="tiny muted">Actualizado el ' + esc(fecha(J.act)) + '</span></div></div>'
-      + (me ? '<p class="tiny muted">Así ven tu perfil los demás.</p>' : '<div class="row"><button type="button" class="btn sm" data-so="hablar" data-v="' + esc(J.id) + '" data-n="' + esc(J.nombre) + '">Mensaje</button><button type="button" class="btn ghost sm" data-so="' + (ami ? 'dejar' : 'seguir') + '" data-v="' + esc(J.id) + '" data-n="' + esc(J.nombre) + '">' + (ami ? 'Siguiendo' : 'Seguir') + '</button></div>')
+      + (me ? '<p class="tiny muted">Así ven tu perfil los demás.</p>' : '<div class="row"><button type="button" class="btn sm" data-so="hablar" data-v="' + esc(J.id) + '" data-n="' + esc(J.nombre) + '">Mensaje</button>' + botonAmigo(J.id, J.nombre, true) + (ami ? '<button type="button" class="btn ghost sm" data-so="dejar" data-v="' + esc(J.id) + '">Quitar</button>' : '') + '</div>')
+      + (me ? '' : '<p class="tiny muted so-pista">Toca una carta de su álbum para decirle que te interesa o proponerle un cambio.</p>')
       + '</div>';
     const cols = d.cols || [];
     h += '<div class="panel stack"><h3>Colecciones y álbum</h3>' + (cols.length ? cols.map((c, ci) => {
@@ -9607,11 +9652,38 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
       return '<button type="button" class="so-fila so-chatf" data-so="chat" data-v="' + esc(c.id) + '" data-o="' + esc(otro) + '" data-n="' + esc(nm) + '"><span class="so-av" aria-hidden="true">' + esc(nm.charAt(0).toUpperCase()) + '</span><span class="grow"><b>' + esc(nm) + '</b><span class="tiny muted">' + esc(c.ult || '') + '</span></span><span class="tiny muted">' + esc(fecha(c.act)) + '</span></button>'; }).join('') + '</div>'
       : '<p class="small muted">Sin conversaciones. Abre el perfil de un jugador y pulsa «Mensaje», o toca una carta de su álbum para proponer un cambio.</p>') + '</div>';
   }
+  /* tipos de mensaje (19/12): interes (le interesa una carta tuya), prop (cambio: ofrece of por pide), amigo (solicitud),
+     resp / amigo-ok (respuesta sí/no a otro mensaje, ref = su id). Los antiguos con of/pide cuentan como prop. */
+  const tipo = m => m.k || (m.of || m.pide ? 'prop' : '');
+  const TXT = {
+    amigo: { si: 'Aceptar', no: 'Ahora no', okS: 'Ya sois amigos', noS: 'Solicitud rechazada' },
+    interes: { si: 'Sí, te la cambio', no: 'No la cambio', okS: 'Ha dicho que sí', noS: 'No la cambia' },
+    prop: { si: 'Aceptar el cambio', no: 'Rechazar', okS: 'Cambio aceptado', noS: 'Cambio rechazado' } };
+  function mensajes(M, me) {
+    const R = {}; M.forEach(m => { if ((m.k === 'resp' || m.k === 'amigo-ok') && m.ref) R[m.ref] = m; });
+    return M.map(m => {
+      const k = tipo(m), mio = m.de === me, hora = '<span class="tiny muted">' + esc(fecha(m.act)) + '</span>';
+      if (k === 'resp' || k === 'amigo-ok') return '<div class="so-m so-sis' + (mio ? ' yo' : '') + '"><p><span class="so-est ' + (m.ok ? 'ok' : 'no') + '" aria-hidden="true">' + (m.ok ? '✓' : '✕') + '</span>' + esc(m.t || (m.ok ? 'Sí' : 'No')) + '</p>' + hora + '</div>';
+      let h = '<div class="so-m' + (mio ? ' yo' : '') + (k ? ' so-k-' + k : '') + '">';
+      if (k === 'amigo') h += '<p class="so-kt">' + (mio ? 'Solicitud de amistad enviada' : 'Quiere ser tu amigo') + '</p>';
+      if (k === 'interes') h += cartaHTML(m.pide, mio ? 'Te interesa su' : 'Le interesa tu');
+      if (k === 'prop') h += '<div class="so-trato">' + cartaHTML(m.of, mio ? 'Ofreces' : 'Te ofrece') + cartaHTML(m.pide, mio ? 'A cambio de su' : 'A cambio de tu') + '</div>';
+      if (m.t) h += '<p>' + esc(m.t) + '</p>';
+      const T = TXT[k], r = R[m.id];
+      if (T && r) {
+        h += '<span class="so-badge ' + (r.ok ? 'ok' : 'no') + '">' + (mio || k === 'amigo' ? (r.ok ? T.okS : T.noS) : r.ok ? 'Le has dicho que sí' : 'Le has dicho que no') + '</span>';
+        if (k === 'interes' && r.ok && mio) h += '<button type="button" class="btn sm" data-so="ofrecer" data-v="' + esc(m.id) + '">Elegir qué le ofreces</button>';
+      } else if (T && !mio && m.id) {
+        h += '<div class="so-resp"><button type="button" class="btn sm" data-so="resp" data-v="' + esc(m.id) + '" data-ok="1">' + T.si + '</button><button type="button" class="btn ghost sm" data-so="resp" data-v="' + esc(m.id) + '" data-ok="0">' + T.no + '</button></div>';
+      }
+      return h + hora + '</div>';
+    }).join('');
+  }
   function vistaChat() {
     const C = S.chat, me = (yo() || {}).id, M = S.msgs;
     return '<div class="panel stack so-chat"><div class="row"><button type="button" class="btn ghost sm" data-so="atras">‹ Volver</button><b class="grow">' + esc(C.nombre) + '</b><button type="button" class="btn ghost sm" data-so="verj" data-v="' + esc(C.otro) + '">Ver perfil</button></div>'
-      + '<div class="so-msgs" id="so-msgs">' + (M == null ? '<p class="small muted">Cargando…</p>' : M.length ? M.map(m => '<div class="so-m' + (m.de === me ? ' yo' : '') + '">' + (m.of || m.pide ? '<div class="so-trato">' + cartaHTML(m.of, m.de === me ? 'Ofreces' : 'Te ofrece') + cartaHTML(m.pide, m.de === me ? 'A cambio de su' : 'A cambio de tu') + '</div>' : '') + (m.t ? '<p>' + esc(m.t) + '</p>' : '') + '<span class="tiny muted">' + esc(fecha(m.act)) + '</span></div>').join('') : '<p class="small muted">Escribe el primer mensaje.</p>') + '</div>'
-      + '<form class="so-env" data-so-form="msg"><textarea id="so-t" rows="2" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea><button type="submit" class="btn">Enviar</button></form></div>';
+      + '<div class="so-msgs" id="so-msgs">' + (M == null ? '<p class="small muted">Cargando…</p>' : M.length ? mensajes(M, me) : '<p class="small muted">Escribe el primer mensaje.</p>') + '</div>'
+      + '<form class="so-env" data-so-form="msg"><button type="button" class="btn sec so-ofc" data-so="ofrecerchat" aria-label="Ofrecer una de tus cartas">Ofrecer carta</button><textarea id="so-t" rows="2" maxlength="500" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea><button type="submit" class="btn">Enviar</button></form></div>';
   }
 
   /* ---------- carta de otro: ficha y propuesta de cambio ---------- */
@@ -9620,16 +9692,37 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
     const r = NC(n); if (!r || typeof openSheet !== 'function') return;
     const me = (yo() || {}).id === S.ver.id;
     openSheet(r.nm + (r.sub ? ' · ' + r.sub : ''), '<div class="so-ficha">' + img(r.im, 'so-ficha-img') + '<dl><dt>Impresión</dt><dd>' + esc(ed(r)) + ' · ' + esc(r.no) + '</dd><dt>Rareza</dt><dd>' + esc(rar(r)) + '</dd><dt>Precio de referencia</dt><dd>' + eur(r.p) + '</dd></dl>'
-      + (me ? '' : '<button type="button" class="btn" data-so="proponer" data-v="' + r.n + '">Proponer un cambio</button>') + '</div>');
+      + (me ? '' : '<div class="row so-fbt"><button type="button" class="btn" data-so="interes" data-v="' + r.n + '">Me interesa</button><button type="button" class="btn sec" data-so="proponer" data-v="' + r.n + '">Proponer un cambio</button></div><p class="tiny muted">«Me interesa» le pregunta si te la cambia; si dice que sí, eliges qué le ofreces.</p>') + '</div>');
   }
-  function proponer(n) {
-    const quiero = datoCarta(n), m = mio(), mias = [];
-    m.cols.forEach(c => c.items.forEach(([k]) => { if (mias.indexOf(k) < 0) mias.push(k); }));
-    S.prop = { quiero, of: null };
-    openSheet('Proponer un cambio', '<div class="stack so-prop">' + cartaHTML(quiero, 'Quieres su') + '<p class="small"><b>¿Qué carta ofreces?</b></p>'
-      + (mias.length ? '<input type="search" class="so-q" id="so-pq" placeholder="Filtrar tus cartas" aria-label="Filtrar tus cartas"><div class="so-grid so-mias">' + mias.map(k => { const r = NC(k); return r ? '<button type="button" class="so-carta" data-so="ofrezco" data-v="' + k + '" data-f="' + esc((r.nm + ' ' + r.no + ' ' + (r.sub || '')).toLowerCase()) + '" aria-pressed="false">' + img(r.im) + '<span class="so-no">' + esc(r.no) + '</span></button>' : ''; }).join('') + '</div>'
+  /* elegir la carta que ofreces: tus repetidas (más de una copia) o todo tu álbum */
+  function misCartas() {
+    const m = mio(), Q = new Map();
+    m.cols.forEach(c => c.items.forEach(([k, q]) => Q.set(k, (Q.get(k) || 0) + (q || 1))));
+    return [...Q].map(([k, q]) => ({ k, q, r: NC(k) })).filter(x => x.r).sort((a, b) => (b.q > 1) - (a.q > 1) || (b.r.p || 0) - (a.r.p || 0));
+  }
+  function elegir(o) {
+    const L = misCartas(), rep = L.filter(x => x.q > 1).length;
+    S.prop = { quiero: o.pide || null, of: null, ref: o.ref || '', dest: o.dest };
+    const f = rep ? 'rep' : 'todo';
+    openSheet(o.pide ? 'Proponer un cambio' : 'Ofrecer una carta', '<div class="stack so-prop">' + (o.pide ? cartaHTML(o.pide, 'Quieres su') : '') + '<p class="small"><b>¿Qué carta le ofreces?</b></p>'
+      + (L.length ? '<div class="seg so-pf" role="tablist"><button type="button" role="tab" data-so="pfiltro" data-v="rep" class="' + (f === 'rep' ? 'on' : '') + '" aria-selected="' + (f === 'rep') + '">Repetidas (' + rep + ')</button><button type="button" role="tab" data-so="pfiltro" data-v="todo" class="' + (f === 'todo' ? 'on' : '') + '" aria-selected="' + (f === 'todo') + '">Mi álbum (' + L.length + ')</button></div>'
+        + '<input type="search" class="so-q" id="so-pq" placeholder="Filtrar tus cartas" aria-label="Filtrar tus cartas"><div class="so-grid so-mias" data-f="' + f + '">' + L.map(({ k, q, r }) => '<button type="button" class="so-carta" data-so="ofrezco" data-v="' + k + '" data-rep="' + (q > 1 ? 1 : 0) + '" data-f="' + esc((r.nm + ' ' + r.no + ' ' + (r.sub || '')).toLowerCase()) + '" aria-pressed="false" aria-label="' + esc(r.nm + ' · ' + r.no + (q > 1 ? ' · ' + q + ' copias' : '')) + '">' + img(r.im) + (q > 1 ? '<span class="so-q">×' + q + '</span>' : '') + '<span class="so-no">' + esc(r.no) + '</span></button>').join('') + '</div>'
+        + '<p class="small so-elegida" id="so-eleg">Toca una carta para elegirla.</p>'
         : '<p class="small muted">Tu colección está vacía: puedes mandar solo el mensaje.</p>')
-      + '<textarea id="so-pt" rows="2" maxlength="500" placeholder="Mensaje (opcional)" aria-label="Mensaje"></textarea><button type="button" class="btn" data-so="enviaprop">Enviar propuesta</button></div>');
+      + '<textarea id="so-pt" rows="2" maxlength="500" placeholder="Mensaje (opcional)" aria-label="Mensaje"></textarea><button type="button" class="btn" data-so="enviaprop">' + (o.pide ? 'Enviar propuesta' : 'Enviar oferta') + '</button></div>');
+    filtraMias();
+  }
+  function filtraMias() {
+    const g = document.querySelector('.so-mias'); if (!g) return;
+    const q = ((document.getElementById('so-pq') || {}).value || '').trim().toLowerCase(), soloRep = g.dataset.f === 'rep';
+    g.querySelectorAll('.so-carta').forEach(x => { x.hidden = (soloRep && x.dataset.rep !== '1') || (!!q && !x.dataset.f.includes(q)); });
+  }
+  function proponer(n) { const J = S.ver; elegir({ pide: datoCarta(n), dest: J ? { id: J.id, nombre: J.nombre } : null }); }
+  async function aChat(dest, msg) {
+    S.chat = { id: [yo().id, dest.id].sort().join('_'), otro: dest.id, nombre: dest.nombre };
+    const ok = await envia(msg);
+    if (ok) { S.ver = null; S.tab = 'msg'; await leeMsgs(); }
+    return ok;
   }
 
   /* ---------- nube ---------- */
@@ -9640,7 +9733,20 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
       if (S.amigos == null) await cargaAmigos();
       if (tab === 'perfil') { S.pub = await soc().pubLeer(yo().id); S.pubLeido = true; }
       if (tab === 'jug') S.lista = await soc().pubListar();
-      if (tab === 'amigos') { const P = await Promise.all(S.amigos.map(a => soc().pubLeer(a.id).catch(() => null))); S.amigosV = P; }
+      if (tab === 'amigos') {
+        /* solicitudes: se miran los mensajes de las conversaciones recientes (la última línea del chat cambia con cada mensaje) */
+        S.chats = await soc().chats().catch(() => S.chats || []);
+        const me = yo().id; let cambia = false; S.solic = [];
+        await Promise.all((S.chats || []).slice(0, 25).map(async c => {
+          const otro = (c.u || []).find(x => x !== me); if (!otro) return;
+          let M; try { M = await soc().chatLeer(c.id); } catch (e) { return; }
+          const resp = new Set(M.filter(m => m.ref).map(m => m.ref)), a = amiDe(otro);
+          if (a && a.p && !a.f && M.some(m => m.de === otro && m.k === 'amigo-ok' && m.ok)) { a.f = 1; delete a.p; cambia = true; }
+          if (M.some(m => m.de === otro && m.k === 'amigo' && !resp.has(m.id))) S.solic.push({ c, otro });
+        }));
+        if (cambia) { try { await soc().amigosGuardar(S.amigos); S.amigosSet = new Set(S.amigos.map(x => x.id)); } catch (e) {} }
+        const P = await Promise.all(S.amigos.map(a => soc().pubLeer(a.id).catch(() => null))); S.amigosV = P;
+      }
       if (tab === 'msg') S.chats = await soc().chats();
     } catch (e) { S.err = fallo(e); S.pubLeido = true; if (tab === 'jug') S.lista = []; if (tab === 'msg') S.chats = []; }
     if (tab === 'amigos') S.amigosLista = (S.amigos || []).map((a, i) => (S.amigosV && S.amigosV[i]) || { id: a.id, nombre: a.nombre });
@@ -9681,15 +9787,45 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
     if (a === 'hablar') { abreChat(v, b.dataset.n || 'Jugador'); return; }
     if (a === 'chat') { abreChat(b.dataset.o, b.dataset.n || 'Jugador'); return; }
     if (a === 'proponer') { proponer(v); return; }
-    if (a === 'ofrezco') { document.querySelectorAll('.so-mias .so-carta').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (S.prop) S.prop.of = datoCarta(v); return; }
+    if (a === 'pfiltro') { const g = document.querySelector('.so-mias'); if (g) g.dataset.f = v; document.querySelectorAll('.so-pf button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); }); filtraMias(); return; }
+    if (a === 'ofrezco') { document.querySelectorAll('.so-mias .so-carta').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (S.prop) S.prop.of = datoCarta(v); const el = document.getElementById('so-eleg'); if (el && S.prop && S.prop.of) el.innerHTML = 'Ofreces: <b>' + esc(S.prop.of.nm) + '</b> · ' + esc(S.prop.of.no); return; }
     if (a === 'enviaprop') {
-      const P = S.prop, J = S.ver; if (!P || !J) return; const t = (document.getElementById('so-pt') || {}).value || '';
+      const P = S.prop; if (!P || !P.dest) return; const t = (document.getElementById('so-pt') || {}).value || '';
       if (!P.of && !t.trim()) { if (typeof toast === 'function') toast('Elige una carta o escribe un mensaje'); return; }
-      b.disabled = true; S.chat = { id: [yo().id, J.id].sort().join('_'), otro: J.id, nombre: J.nombre };
-      const ok = await envia({ t: t.trim().slice(0, 500), of: P.of, pide: P.quiero });
-      if (ok) { if (typeof closeSheet === 'function') closeSheet(); S.ver = null; S.tab = 'msg'; await leeMsgs(); if (typeof toast === 'function') toast('Propuesta enviada'); }
-      else { S.chat = null; b.disabled = false; }
+      b.disabled = true;
+      const msg = { k: 'prop', t: t.trim().slice(0, 500) || (P.quiero ? '¿Te interesa cambiarla por esta?' : 'Te ofrezco esta carta. ¿Te interesa?'), of: P.of, pide: P.quiero, ult: 'Propuesta de cambio' };
+      if (P.ref) msg.ref = P.ref;
+      const ok = await aChat(P.dest, msg);
+      if (ok) { if (typeof closeSheet === 'function') closeSheet(); if (typeof toast === 'function') toast('Propuesta enviada'); }
+      else { b.disabled = false; }
       return;
+    }
+    if (a === 'interes') {
+      const J = S.ver, c = datoCarta(v); if (!J || !c) return; b.disabled = true;
+      const ok = await aChat({ id: J.id, nombre: J.nombre }, { k: 'interes', pide: c, t: 'Me interesa tu ' + c.nm + '. ¿Me la cambiarías?', ult: 'Le interesa una carta' });
+      if (ok) { if (typeof closeSheet === 'function') closeSheet(); if (typeof toast === 'function') toast('Le has preguntado por la carta'); } else b.disabled = false;
+      return;
+    }
+    if (a === 'ofrecer') { const m = (S.msgs || []).find(x => x.id === v), C = S.chat; if (!m || !C) return; elegir({ pide: m.pide || null, ref: m.id, dest: { id: C.otro, nombre: C.nombre } }); return; }
+    if (a === 'ofrecerchat') { const C = S.chat; if (!C) return; elegir({ pide: null, dest: { id: C.otro, nombre: C.nombre } }); return; }
+    if (a === 'resp') {
+      const m = (S.msgs || []).find(x => x.id === v), C = S.chat; if (!m || !C) return; const si = b.dataset.ok === '1', k = tipo(m);
+      b.disabled = true;
+      const T = { amigo: ['¡Hecho! Ya somos amigos.', 'Ahora no, gracias.'], interes: ['Sí, te la cambio. ¿Qué me ofreces?', 'Esa no la cambio, lo siento.'], prop: ['¡Trato hecho! Te la cambio.', 'Este cambio no me interesa.'] }[k] || ['Sí', 'No'];
+      if (k === 'amigo' && si) { const L = (S.amigos || []).filter(x => x.id !== C.otro); L.push({ id: C.otro, nombre: String(C.nombre || '').slice(0, 40), f: 1 }); try { await soc().amigosGuardar(L); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id)); } catch (er) { S.err = fallo(er); } }
+      if (await envia({ k: k === 'amigo' && si ? 'amigo-ok' : 'resp', ref: m.id, ok: si, t: si ? T[0] : T[1], ult: k === 'amigo' ? (si ? 'Amistad aceptada' : 'Amistad rechazada') : k === 'prop' ? (si ? 'Cambio aceptado' : 'Cambio rechazado') : '' })) await leeMsgs(); else b.disabled = false;
+      return;
+    }
+    if (a === 'amigo') {
+      const nm = String(b.dataset.n || '').slice(0, 40), L = (S.amigos || []).filter(x => x.id !== v); L.push({ id: v, nombre: nm, p: 1 });
+      b.disabled = true;
+      try {
+        await soc().amigosGuardar(L); S.amigos = L; S.amigosSet = new Set(L.map(x => x.id));
+        const antes = S.chat; S.chat = { id: [yo().id, v].sort().join('_'), otro: v, nombre: nm || 'Jugador' };
+        const ok = await envia({ k: 'amigo', t: '¿Quieres ser mi amigo? Así vemos nuestras colecciones y nos proponemos cambios.', ult: 'Solicitud de amistad' });
+        S.chat = antes; if (ok && typeof toast === 'function') toast('Solicitud enviada');
+      } catch (er) { S.err = fallo(er); }
+      pinta(); return;
     }
     if (a === 'pub') {
       const vc = !!(document.getElementById('so-vcol') || {}).checked, m = mio(), s = yo();
@@ -9706,13 +9842,13 @@ button.so-fila{width:100%;background:none;border:0;border-bottom:1px solid var(-
     const t = e.target; if (!t) return;
     if (t.classList && t.classList.contains('so-mz')) { const n = document.getElementById('so-nmz'), all = document.querySelectorAll('#so-root .so-mz'); if (n) n.textContent = '(' + [...all].filter(x => x.checked).length + ' de ' + all.length + ')'; return; }
     if (t.id === 'so-q') { S.q = t.value; const p = t.selectionStart; pinta(); const n = document.getElementById('so-q'); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (er) {} } }
-    if (t.id === 'so-pq') { const q = t.value.trim().toLowerCase(); document.querySelectorAll('.so-mias .so-carta').forEach(x => { x.hidden = !!q && !x.dataset.f.includes(q); }); }
+    if (t.id === 'so-pq') filtraMias();
   });
   document.addEventListener('submit', async e => {
     const f = e.target; if (!f || f.dataset.soForm !== 'msg') return; e.preventDefault();
     const ta = document.getElementById('so-t'), t = ta ? ta.value.trim() : ''; if (!t) return;
-    const btn = f.querySelector('button'); if (btn) btn.disabled = true;
-    if (await envia({ t: t.slice(0, 500) })) await leeMsgs(); else if (btn) btn.disabled = false;
+    const btn = f.querySelector('button[type=submit]'); if (btn) btn.disabled = true;
+    if (await envia({ t: t.slice(0, 500) })) await leeMsgs(); if (btn) btn.disabled = false;
   });
 
   /* refresco de la conversación abierta mientras se mira la página */
