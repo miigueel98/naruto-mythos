@@ -8215,7 +8215,92 @@ html.mz-on,html.mz-on body{overflow:hidden}
 #mz .mz-nom{font-size:1.15rem}
 @media (max-height:700px){#mz .mz-orbe{width:min(28vw,104px)}#mz .mz-cab{min-height:40px}#mz .mz-edge{width:38px;height:38px}}
 @media (min-width:900px) and (orientation:landscape){#mz .mz-fila{flex-direction:column}}
-@media (prefers-reduced-motion:reduce){#mz .mz-giro,#mz .mz-llega{animation:none}}</style><script>/* ===================== PARTIDA · MESA DE JUEGO (contador interactivo) =====================
+@media (prefers-reduced-motion:reduce){#mz .mz-giro,#mz .mz-llega{animation:none}}
+/* ===== 19/12: más luz, orbes más grandes, botones apartados, contador +N y fondos de arena ===== */
+#mz{background:radial-gradient(100% 60% at 50% 0%,#5a1620 0%,transparent 72%),radial-gradient(100% 60% at 50% 100%,#0f3570 0%,transparent 72%),#16121a}
+#mz .mz-mesa{z-index:1}
+#mz .mz-lado{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-width:1.5px;padding:8px 10px 10px;gap:4px}
+#mz .mz-l0{border-color:rgba(110,190,255,.55);box-shadow:inset 0 0 40px rgba(60,150,255,.12)}
+#mz .mz-l1{border-color:rgba(255,120,100,.5);box-shadow:inset 0 0 40px rgba(255,70,50,.12)}
+#mz .mz-lado::before{opacity:.06}
+#mz .mz-paso{opacity:.72}
+#mz .mz-cab{min-height:44px;gap:8px}
+#mz .mz-nom{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#mz .mz-cab .mz-pasar{margin-left:auto;padding:9px 18px;font-size:.92rem;background:rgba(255,170,50,.22);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#mz .mz-cuerpo{gap:14px;align-items:stretch;container-type:size}
+#mz .mz-chk{position:relative;justify-content:center;gap:0;overflow:visible}
+#mz .mz-orbe{width:min(40vw,152px);border-width:2.5px;border-color:rgba(140,210,255,.9);background:radial-gradient(circle at 50% 50%,#1c5fc0,#0a2a66 60%,#061634 100%);box-shadow:0 0 34px rgba(60,160,255,.7),0 0 4px rgba(200,235,255,.9),inset 0 0 22px rgba(120,200,255,.45)}
+#mz .mz-op{border-color:rgba(255,150,130,.9);background:radial-gradient(circle at 50% 50%,#b0202a,#5a0c12 60%,#2a0508 100%);box-shadow:0 0 34px rgba(255,70,50,.65),0 0 4px rgba(255,210,200,.9),inset 0 0 22px rgba(255,110,90,.45)}
+@supports (width:1cqh){#mz .mz-orbe{width:min(41cqw,calc(100cqh - 84px),200px)}}
+#mz .mz-orbe b{font-size:clamp(2.4rem,12vw,3.6rem);color:#fff;text-shadow:0 0 14px rgba(0,30,90,.9),0 0 3px #000,0 2px 3px rgba(0,0,0,.9)}
+@supports (width:1cqh){#mz .mz-orbe b{font-size:clamp(2rem,18cqw,3.8rem)}}
+#mz .mz-op b{text-shadow:0 0 14px rgba(90,0,8,.9),0 0 3px #000,0 2px 3px rgba(0,0,0,.9)}
+#mz .mz-chk .mz-et{margin-top:5px;font-size:.74rem;letter-spacing:.1em;opacity:.92;font-weight:800;text-shadow:0 1px 2px #000;white-space:nowrap;max-width:none}
+#mz .mz-chk .mz-et i{font-style:normal;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.7;margin-left:4px}
+#mz .mz-chb{margin-top:12px;gap:14px}
+#mz .mz-b.mz-menos,#mz .mz-b.mz-mas{width:auto;min-width:64px;height:46px;padding:0 14px;border-radius:14px;font-size:1.25rem;font-weight:900}
+#mz .mz-b.mz-menos{border:2px solid rgba(255,140,120,.7);background:rgba(120,20,20,.55);color:#ffd9d2}
+#mz .mz-b.mz-mas{border:2px solid #ffd54a;background:linear-gradient(180deg,#ffe27a,#f2b616);color:#2b1a00;box-shadow:0 0 14px rgba(255,205,60,.55)}
+#mz .mz-b.mz-mas:active{background:#ffd23a}
+#mz .mz-b.mz-rell{width:40px;height:40px;font-size:1.05rem}
+#mz .mz-kc .mz-et{color:#ffe27a}
+#mz .mz-pie{justify-content:center;min-height:0}
+#mz .mz-st span{max-width:none;white-space:nowrap}
+/* contador +N: fuera del orbe, arriba a la derecha */
+#mz .mz-delta{position:absolute;top:-8px;right:-8px;z-index:2;min-width:50px;padding:3px 10px;border-radius:999px;font-weight:900;font-size:1.5rem;line-height:1.15;text-align:center;font-variant-numeric:tabular-nums;background:rgba(6,10,8,.88);border:2px solid currentColor;opacity:0;transform:scale(.6);transition:opacity .35s,transform .25s;pointer-events:none}
+#mz .mz-delta.on{opacity:1;transform:scale(1)}
+#mz .mz-delta.mas{color:#4dff7a;box-shadow:0 0 14px rgba(77,255,122,.55)}
+#mz .mz-delta.menos{color:#ff5a5a;box-shadow:0 0 14px rgba(255,90,90,.5)}
+#mz .mz-delta.cero{color:#ddd}
+#mz .mz-delta.pop{animation:mz-pop .28s ease-out}
+@keyframes mz-pop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+@media (max-height:700px){#mz .mz-chb{margin-top:8px}#mz .mz-b.mz-menos,#mz .mz-b.mz-mas{height:40px;min-width:56px}#mz .mz-chk .mz-et i{display:none}#mz .mz-cab{min-height:38px}}
+@media (max-height:700px){@supports (width:1cqh){#mz .mz-orbe{width:min(41cqw,calc(100cqh - 70px),200px)}}}
+/* menú: elegir fondo */
+#mz .mz-h4{margin:6px 0 0;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+#mz .mz-arenas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#mz .mz-ar{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;padding:8px;border-radius:12px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+#mz .mz-ar.on{border-color:#ffb347;background:rgba(255,160,60,.14)}
+#mz .mz-ar b{font-size:.86rem;line-height:1.15}
+#mz .mz-ar i{grid-column:2;font-style:normal;font-size:.7rem;opacity:.65;line-height:1.2}
+#mz .mz-ar-mini{grid-row:1/3;width:44px;height:44px;border-radius:10px;background-size:160% auto;background-position:50% 22%;background-color:#222}
+#mz .mz-ar-konoha .mz-ar-mini{background:radial-gradient(circle at 30% 30%,#c8e36a,#2f7a2a 60%,#123a14)}
+#mz .mz-ar-rasengan .mz-ar-mini{background:radial-gradient(circle,#e8f8ff,#4aa8ff 40%,#0a2a7a 75%)}
+#mz .mz-ar-liso .mz-ar-mini{background:linear-gradient(135deg,#2a2030,#141018)}
+/* capa de la arena */
+#mz .mz-arena{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#mz .mz-ilu{position:absolute;left:0;right:0;height:50%;overflow:hidden}
+#mz .mz-ilu-a{top:0}
+#mz .mz-ilu-b{bottom:0}
+#mz .mz-ilu-img{position:absolute;inset:-6%;background-size:max(185%,calc(100vh * 1.25)) auto;background-position:46% 30%;background-repeat:no-repeat;filter:saturate(1.1) brightness(.62);animation:mz-kb 22s ease-in-out infinite alternate;will-change:transform}
+#mz .mz-ilu-b .mz-ilu-img{animation-duration:26s;animation-direction:alternate-reverse}
+@keyframes mz-kb{0%{transform:scale(1.02) translate(0,0)}100%{transform:scale(1.16) translate(-3%,2%)}}
+#mz .mz-ilu::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 50%,transparent 30%,rgba(10,8,14,.55)),linear-gradient(180deg,rgba(10,8,14,.3),rgba(10,8,14,.5) 70%,rgba(10,8,14,.9))}
+#mz .mz-ilu-a::after{background:linear-gradient(0deg,rgba(10,8,14,.85),rgba(10,8,14,.55) 30%,rgba(10,8,14,.35))}
+#mz .mz-ilu-a.mz-gira{transform:rotate(180deg)}
+#mz .mz-ilu-a.mz-gira::after{background:linear-gradient(180deg,rgba(10,8,14,.35),rgba(10,8,14,.55) 70%,rgba(10,8,14,.85))}
+#mz .mz-lineas{position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.09) 0 1.2deg,transparent 1.2deg 7deg);-webkit-mask:radial-gradient(circle,transparent 18%,#000 55%);mask:radial-gradient(circle,transparent 18%,#000 55%);animation:mz-giro 90s linear infinite;mix-blend-mode:overlay}
+#mz .mz-choque{position:absolute;left:-10%;right:-10%;top:50%;height:6px;transform:translateY(-50%);background:linear-gradient(90deg,transparent,#7cc8ff 30%,#fff 50%,#ff8a5a 70%,transparent);filter:blur(2px);opacity:.8;animation:mz-choque 2.6s ease-in-out infinite}
+@keyframes mz-choque{50%{opacity:.35;height:3px}}
+#mz[data-arena="akatsuki"]{background:radial-gradient(120% 70% at 50% 50%,#5a0a14,#1a0508 70%)}
+#mz[data-arena="akatsuki"] .mz-ilu-img{filter:saturate(1.2) brightness(.7) sepia(.15) hue-rotate(-12deg)}
+#mz .mz-luna{position:absolute;right:8%;top:40%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#ff9a7a,#d8202a 60%,#7a0010);box-shadow:0 0 60px rgba(255,60,40,.6);opacity:.55}
+#mz .mz-nube{position:absolute;left:0;width:120px;opacity:.75;animation:mz-nube linear infinite;will-change:transform}
+#mz .mz-nube svg{width:100%;display:block}
+@keyframes mz-nube{0%{transform:translateX(-140px)}100%{transform:translateX(calc(100vw + 20px))}}
+#mz[data-arena="konoha"]{background:radial-gradient(120% 70% at 50% 0%,#3e7a2a,transparent 70%),radial-gradient(120% 70% at 50% 100%,#1f5a36,transparent 70%),#0f2416}
+#mz .mz-bosque{position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 50%,rgba(255,230,140,.16),transparent 70%)}
+#mz .mz-hoja-c{position:absolute;top:-30px;width:calc(22px * var(--e));height:calc(22px * var(--e));animation:mz-cae linear infinite;will-change:transform;opacity:.9}
+#mz .mz-hoja-c svg{width:100%;height:100%;display:block}
+@keyframes mz-cae{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(28px,25vh) rotate(90deg)}50%{transform:translate(-12px,50vh) rotate(200deg)}75%{transform:translate(24px,75vh) rotate(290deg)}100%{transform:translate(0,calc(100vh + 40px)) rotate(400deg)}}
+#mz[data-arena="rasengan"]{background:radial-gradient(70% 45% at 50% 50%,#1d6ad0,#0a2350 60%,#060c1c)}
+#mz[data-arena="rasengan"] .mz-fondo{opacity:.22;color:#bfe6ff}
+#mz[data-arena="rasengan"] .mz-giro{animation-duration:16s}
+#mz .mz-nucleo{position:absolute;left:50%;top:50%;width:46vmin;height:46vmin;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(230,248,255,.55),rgba(80,170,255,.25) 45%,transparent 70%);animation:mz-late2 2.4s ease-in-out infinite}
+@keyframes mz-late2{50%{transform:translate(-50%,-50%) scale(1.12);opacity:.7}}
+#mz[data-arena="liso"]{background:radial-gradient(100% 60% at 50% 0%,#4a1520,transparent 72%),radial-gradient(100% 60% at 50% 100%,#123a74,transparent 72%),#17131b}
+@media (min-width:900px) and (orientation:landscape){#mz .mz-ilu{height:100%;width:50%}#mz .mz-ilu-a{left:auto;right:0}#mz .mz-ilu-b{left:0;right:auto}#mz .mz-ilu-a.mz-gira{transform:none}}
+@media (prefers-reduced-motion:reduce){#mz .mz-ilu-img,#mz .mz-lineas,#mz .mz-choque,#mz .mz-nube,#mz .mz-hoja-c,#mz .mz-nucleo,#mz .mz-delta.pop{animation:none}#mz .mz-hoja-c{display:none}}</style><script>/* ===================== PARTIDA · MESA DE JUEGO (contador interactivo) =====================
    Marcador a pantalla completa para jugar en mesa: puntos, chakra animado, Edge, pases y recuento por ronda.
    Se guarda en el perfil (clave nm_mesa). No depende de nada externo. */
 (function(){
@@ -8224,13 +8309,21 @@ const K='nm_mesa',RANGOS=['D','C','B','A'],EXTRA={D:1,C:2,B:3,A:4};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const quieto=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){return false}};
+/* ---------- fondos de la arena (se eligen en ☰; se guardan en nm_mesa.arena) ----------
+   Las ilustraciones son las de las propias cartas de la app (img/). Lo demás se dibuja. */
+const ARENAS={
+  duelo:{n:'Naruto contra Sasuke',d:'Ilustraciones de las cartas, en movimiento',ic:'KS-141',a:'KS-142',b:'KS-141'},
+  akatsuki:{n:'Akatsuki',d:'Itachi y nubes rojas que pasan',ic:'KS-128',a:'KS-128',b:'KS-108'},
+  konoha:{n:'Bosque de Konoha',d:'Hojas que caen',ic:''},
+  rasengan:{n:'Rasengan',d:'Remolino de chakra',ic:''},
+  liso:{n:'Sin animación',d:'Gasta menos batería',ic:''}};
 function nueva(prev){const n=prev?[prev.pl[0].n,prev.pl[1].n]:['Tú','Rival'];
-  return {v:1,r:1,edge:0,fin:false,flip:prev?!!prev.flip:true,
+  return {v:1,r:1,edge:0,fin:false,flip:prev?!!prev.flip:true,arena:prev&&ARENAS[prev.arena]?prev.arena:'duelo',
     pl:[0,1].map(i=>({n:n[i],p:0,ch:5,max:5,chars:0,bonus:0,paso:false})),
     mis:{D:{pts:1,g:-1},C:{pts:1,g:-1},B:{pts:1,g:-1},A:{pts:1,g:-1}},hist:[]}}
 function limpia(o){try{if(!o||o.v!==1||!Array.isArray(o.pl)||o.pl.length!==2)return nueva();
   const b=nueva(),num=(x,d,a,z)=>{x=+x;return isFinite(x)?Math.max(a,Math.min(z,Math.round(x))):d};
-  b.r=num(o.r,1,1,4);b.edge=o.edge===1?1:0;b.fin=!!o.fin;b.flip=o.flip!==false;
+  b.r=num(o.r,1,1,4);b.edge=o.edge===1?1:0;b.fin=!!o.fin;b.flip=o.flip!==false;b.arena=ARENAS[o.arena]?o.arena:'duelo';
   o.pl.forEach((p,i)=>{const q=b.pl[i];q.n=String(p.n||q.n).slice(0,18);q.p=num(p.p,0,0,999);q.ch=num(p.ch,5,0,99);q.max=num(p.max,5,0,99);q.chars=num(p.chars,0,-5,55);q.bonus=num(p.bonus,0,0,30);q.paso=!!p.paso});
   RANGOS.forEach(k=>{const m=o.mis&&o.mis[k];if(m){b.mis[k].pts=num(m.pts,1,0,20);b.mis[k].g=m.g===0||m.g===1?m.g:-1}});
   if(Array.isArray(o.hist))b.hist=o.hist.slice(-8).map(h=>({r:num(h.r,1,1,4),a:num(h.a,0,0,99),b:num(h.b,0,0,99)}));
@@ -8254,19 +8347,19 @@ function siembra(o,n){const quiero=Math.min(56,8+n*4);
 function pinta(o,k,t){const c=o.cx,w=o.w,R=w/2,P=o.pal;
   c.clearRect(0,0,w,w);
   const g=c.createRadialGradient(R,R,R*0.04,R,R,R);
-  g.addColorStop(0,'rgba('+P.nuc+','+(0.10+0.34*k)+')');g.addColorStop(0.38,'rgba('+P.med+','+(0.16+0.36*k)+')');g.addColorStop(0.8,'rgba('+P.ext+','+(0.10+0.26*k)+')');g.addColorStop(1,'rgba('+P.ext+',0)');
+  g.addColorStop(0,'rgba('+P.nuc+','+(0.22+0.5*k)+')');g.addColorStop(0.38,'rgba('+P.med+','+(0.3+0.45*k)+')');g.addColorStop(0.8,'rgba('+P.ext+','+(0.2+0.34*k)+')');g.addColorStop(1,'rgba('+P.ext+',0)');
   c.fillStyle=g;c.beginPath();c.arc(R,R,R,0,6.283);c.fill();
   if(k>0){c.globalCompositeOperation='lighter';c.lineCap='round';
     if(o.tipo==='c'){   /* esfera: arcos inclinados que giran en sentidos contrarios */
       for(let j=0;j<10;j++){const rot=t*0.0042*(1+o.pulso*1.6)*(j%2?1:-0.8)+j*1.3,rx=R*(0.30+0.062*j),ry=rx*(0.32+0.09*(j%4));
-        c.save();c.translate(R,R);c.rotate(j*0.66+t*0.0005);c.strokeStyle='rgba('+P.ch+','+(0.14+0.36*k)+')';c.lineWidth=w*(0.010+0.005*(j%3));
+        c.save();c.translate(R,R);c.rotate(j*0.66+t*0.0005);c.strokeStyle='rgba('+P.ch+','+(0.26+0.5*k)+')';c.lineWidth=w*(0.010+0.005*(j%3));
         c.beginPath();c.ellipse(0,0,rx,ry,0,rot,rot+2.1);c.stroke();c.restore()}}
     else{   /* llama: tres espirales lentas */
       c.lineWidth=w*0.02;
-      for(let j=0;j<3;j++){c.strokeStyle='rgba('+P.med+','+(0.12+0.26*k)+')';c.beginPath();const a0=-t*0.0011*(1+o.pulso)+j*2.094;
+      for(let j=0;j<3;j++){c.strokeStyle='rgba('+P.med+','+(0.24+0.4*k)+')';c.beginPath();const a0=-t*0.0011*(1+o.pulso)+j*2.094;
         for(let s=0;s<=26;s++){const u=s/26,a=a0-u*3.2,rr=R*(0.36+0.54*u),x=R+Math.cos(a)*rr,y=R+Math.sin(a)*rr;s?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}}
     for(const p of o.ps){const a=p.a+t*0.0009*p.v*(o.tipo==='c'?1.8:-1)*(1+o.pulso*2),rr=R*0.86*p.r*(0.82+0.18*Math.sin(t*0.002*p.v+p.f)),x=R+Math.cos(a)*rr,y=R+Math.sin(a)*rr*0.92,s=w*0.014*p.s*(1+o.pulso);
-      const q=c.createRadialGradient(x,y,0,x,y,s*2.6);q.addColorStop(0,'rgba('+P.nuc+',.9)');q.addColorStop(0.35,'rgba('+P.med+',.5)');q.addColorStop(1,'rgba('+P.ext+',0)');
+      const q=c.createRadialGradient(x,y,0,x,y,s*2.6);q.addColorStop(0,'rgba('+P.nuc+',1)');q.addColorStop(0.35,'rgba('+P.med+',.7)');q.addColorStop(1,'rgba('+P.ext+',0)');
       c.fillStyle=q;c.beginPath();c.arc(x,y,s*2.6,0,6.283);c.fill()}
     c.globalCompositeOperation='source-over'}
   o.sale=o.sale.filter(p=>p.l>0);
@@ -8292,6 +8385,20 @@ function moneda(desde){const d=$('mz'),dst=d&&d.querySelector('.mz-edge');if(!ds
   const fin=()=>{m.remove();const e=d.querySelector('.mz-edge');if(e){e.style.visibility='';e.classList.add('mz-llega')}};
   an.onfinish=fin;an.oncancel=fin;setTimeout(fin,1300)}
 const rectEdge=()=>{const e=document.querySelector('#mz .mz-edge');return e?e.getBoundingClientRect():null};
+/* arena: capa de fondo fija; solo se rehace al cambiar de fondo o de orientación */
+function hojasSVG(n){let s='';for(let j=0;j<n;j++){const x=(j*37+11)%100,dl=-(j*1.7%14).toFixed(1),du=(9+(j*13%8)).toFixed(1),e=(0.6+(j*7%5)/6).toFixed(2),h=j%3?'#7bd45a':'#c8e36a';
+    s+=`<i class="mz-hoja-c" style="left:${x}%;animation-delay:${dl}s;animation-duration:${du}s;--e:${e}"><svg viewBox="0 0 20 20"><path d="M10 1C15 5 17 11 10 19 3 11 5 5 10 1Z" fill="${h}"/><path d="M10 3V18" stroke="#2c5a1c" stroke-width="1"/></svg></i>`}return s}
+function nubesSVG(){const nube=`<svg viewBox="0 0 120 60"><path d="M20 50C6 50 4 34 16 31 14 18 30 12 40 20 44 8 64 6 70 18 80 8 100 14 98 30 112 30 114 50 100 50Z" fill="#c8102e" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></svg>`;
+  return [[8,14,22,0],[62,30,30,-9],[20,58,26,-17],[70,74,20,-4],[40,88,34,-23]].map(([x,y,du,dl])=>`<i class="mz-nube" style="top:${y}%;--x:${x}vw;animation-duration:${du}s;animation-delay:${dl}s">${nube}</i>`).join('')}
+function arena(){const d=$('mz');if(!d)return;const A=ARENAS[S.arena]?S.arena:'duelo',cl=A+(S.flip?'-g':'');let a=d.querySelector('.mz-arena');
+  if(!a){a=document.createElement('div');a.className='mz-arena';a.setAttribute('aria-hidden','true');d.insertBefore(a,d.firstChild)}
+  if(a.dataset.t===cl)return;a.dataset.t=cl;d.dataset.arena=A;const X=ARENAS[A];
+  const ilu=(im,lado)=>`<div class="mz-ilu mz-ilu-${lado}${lado==='a'&&S.flip?' mz-gira':''}"><div class="mz-ilu-img" style="background-image:url('img/${im}.webp')"></div><div class="mz-lineas"></div></div>`;
+  if(A==='duelo')a.innerHTML=ilu(X.a,'a')+ilu(X.b,'b')+'<div class="mz-choque"></div>';
+  else if(A==='akatsuki')a.innerHTML=ilu(X.a,'a')+ilu(X.b,'b')+'<div class="mz-luna"></div>'+nubesSVG();
+  else if(A==='konoha')a.innerHTML='<div class="mz-bosque"></div>'+hojasSVG(16);
+  else if(A==='rasengan')a.innerHTML=fondo()+'<div class="mz-nucleo"></div>';
+  else a.innerHTML=''}
 /* fondo: remolino y shuriken dibujados, sin imágenes */
 function fondo(){let s='';for(let i=0;i<=220;i++){const a=i*0.16,r=1.6+i*0.21;s+=(i?'L':'M')+(50+Math.cos(a)*r).toFixed(1)+' '+(50+Math.sin(a)*r).toFixed(1)}
   const sh=(x,y,e,g)=>`<path transform="translate(${x} ${y}) scale(${e}) rotate(${g})" d="M0-10 2.4-2.4 10 0 2.4 2.4 0 10-2.4 2.4-10 0-2.4-2.4Z M0-2.2A2.2 2.2 0 1 0 0 2.2 2.2 2.2 0 1 0 0-2.2Z" fill-rule="evenodd"/>`;
@@ -8302,17 +8409,21 @@ const chakraRonda=p=>5+p.chars+p.bonus;
 function lado(i){const p=S.pl[i],e=S.edge===i;
   return `<section class="mz-lado mz-l${i}${S.flip&&i===1?' mz-gira':''}${p.paso?' mz-paso':''}" aria-label="${esc(p.n)}">
    <div class="mz-cab"><button type="button" class="mz-nom" data-mz="nom${i}" aria-label="Cambiar el nombre de ${esc(p.n)}">${esc(p.n)}</button>
-     ${e?'<span class="mz-edge" title="Gana los empates">EDGE</span>':''}${p.paso?'<span class="mz-pas">Ha pasado</span>':''}</div>
+     ${e?'<span class="mz-edge" title="Gana los empates">EDGE</span>':''}${p.paso?'<span class="mz-pas">Ha pasado</span>':''}
+     <button type="button" class="mz-pasar" data-mz="paso${i}"${S.fin?' disabled':''}>${p.paso?'Deshacer pase':'Pasar'}</button></div>
    <div class="mz-cuerpo">
-     <div class="mz-chk"><button type="button" class="mz-orbe mz-op" data-mz="p${i}+" aria-label="Sumar un punto a ${esc(p.n)}. Lleva ${p.p}">
+     <div class="mz-chk mz-kp"><button type="button" class="mz-orbe mz-op" data-mz="p${i}+" aria-label="Sumar un punto a ${esc(p.n)}. Lleva ${p.p}">
          <canvas id="mz-cvp${i}" aria-hidden="true"></canvas><b id="mz-p${i}" aria-live="polite">${p.p}</b></button>
-       <div class="mz-chb"><button type="button" class="mz-b sm" data-mz="p${i}-" aria-label="Quitar un punto a ${esc(p.n)}">−1</button><span class="mz-et">puntos · toca para sumar</span></div></div>
-     <div class="mz-chk"><button type="button" class="mz-orbe" data-mz="c${i}-" aria-label="Gastar 1 de chakra de ${esc(p.n)}. Quedan ${p.ch}">
+       <span class="mz-delta" id="mz-dp${i}" aria-hidden="true"></span>
+       <span class="mz-et">Puntos <i>toca = +1</i></span>
+       <div class="mz-chb"><button type="button" class="mz-b mz-menos" data-mz="p${i}-" aria-label="Quitar un punto a ${esc(p.n)}">−1</button></div></div>
+     <div class="mz-chk mz-kc"><button type="button" class="mz-orbe" data-mz="c${i}-" aria-label="Gastar 1 de chakra de ${esc(p.n)}. Quedan ${p.ch}">
          <canvas id="mz-cvc${i}" aria-hidden="true"></canvas><b id="mz-c${i}">${p.ch}</b></button>
-       <div class="mz-chb"><button type="button" class="mz-b sm" data-mz="c${i}+" aria-label="Sumar 1 de chakra">+1</button><span class="mz-et">chakra · toca para gastar</span><button type="button" class="mz-b sm" data-mz="c${i}r" aria-label="Rellenar el chakra de la ronda">↺</button></div></div>
+       <span class="mz-delta" id="mz-dc${i}" aria-hidden="true"></span>
+       <span class="mz-et">Chakra <i>toca = gastar</i></span>
+       <div class="mz-chb"><button type="button" class="mz-b mz-mas" data-mz="c${i}+" aria-label="Sumar 1 de chakra a ${esc(p.n)}">+1</button><button type="button" class="mz-b mz-rell" data-mz="c${i}r" aria-label="Rellenar el chakra de la ronda">↺</button></div></div>
    </div>
-   <div class="mz-pie">${S.r<4&&!S.fin?`<div class="mz-st" title="Chakra con el que empezarás la ronda siguiente: 5 + tus personajes en mesa + CHAKRA +X"><span>Chakra en R${S.r+1}</span><button type="button" class="mz-b sm" data-mz="n${i}-" aria-label="Un chakra menos en la ronda siguiente">−</button><b>${chakraRonda(p)}</b><button type="button" class="mz-b sm" data-mz="n${i}+" aria-label="Un chakra más en la ronda siguiente">+</button></div>`:''}
-     <button type="button" class="mz-pasar" data-mz="paso${i}"${S.fin?' disabled':''}>${p.paso?'Deshacer pase':'Pasar'}</button></div></section>`}
+   ${S.r<4&&!S.fin?`<div class="mz-pie"><div class="mz-st" title="Chakra con el que empezarás la ronda siguiente: 5 + tus personajes en mesa + CHAKRA +X"><span>Chakra en R${S.r+1}</span><button type="button" class="mz-b sm" data-mz="n${i}-" aria-label="Un chakra menos en la ronda siguiente">−</button><b>${chakraRonda(p)}</b><button type="button" class="mz-b sm" data-mz="n${i}+" aria-label="Un chakra más en la ronda siguiente">+</button></div></div>`:''}</section>`}
 function centro(){const dos=S.pl[0].paso&&S.pl[1].paso;
   return `<div class="mz-centro"><div class="mz-fila"><button type="button" class="mz-salir" data-mz="salir" aria-label="Salir del marcador">✕ Salir</button>
      <div class="mz-rondas" role="group" aria-label="Ronda">${[1,2,3,4].map(r=>`<span class="mz-r${S.r===r&&!S.fin?' on':''}${r<S.r||S.fin?' hecha':''}"><b>R${r}</b></span>`).join('')}</div>
@@ -8322,7 +8433,15 @@ function centro(){const dos=S.pl[0].paso&&S.pl[1].paso;
      <button type="button" class="mz-fin${dos?' listo':''}" data-mz="${S.fin?'nueva':'ronda'}">${S.fin?'Partida nueva':S.r<4?'Siguiente ronda':'Terminar partida'}</button></div></div>`}
 function final(){if(!S.fin)return '';const a=S.pl[0],b=S.pl[1],g=a.p===b.p?S.edge:(a.p>b.p?0:1);
   return `<div class="mz-final" role="status"><span>Fin de la partida</span><b>Gana ${esc(S.pl[g].n)}</b><i>${a.p} – ${b.p}${a.p===b.p?' · empate: decide el Edge':''}</i></div>`}
-function pintaTodo(){const d=$('mz');if(!d)return;d.querySelector('.mz-mesa').innerHTML=fondo()+lado(1)+centro()+final()+lado(0);orbes();arranca();pintaHoja()}
+function pintaTodo(){const d=$('mz');if(!d)return;arena();d.querySelector('.mz-mesa').innerHTML=lado(1)+centro()+final()+lado(0);orbes();arranca();pintaHoja();repiteDeltas()}
+/* contador flotante: suma los toques seguidos (+1, +2, +3…) y se apaga tras una pausa */
+const DL={},PAUSA=1700;
+function delta(k,d){if(!d)return;const ahora=Date.now();let s=DL[k];if(!s||ahora-s.t>PAUSA)s=DL[k]={v:0,t:0};s.v+=d;s.t=ahora;pintaDelta(k,true)}
+function pintaDelta(k,salta){const el=$('mz-d'+k),s=DL[k];if(!el||!s)return;const v=s.v;
+  el.textContent=v>0?'+'+v:v<0?'−'+(-v):'±0';el.className='mz-delta on '+(v>0?'mas':v<0?'menos':'cero');
+  if(salta){void el.offsetWidth;el.classList.add('pop')}
+  clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on','pop')},Math.max(0,PAUSA-(Date.now()-s.t)))}
+function repiteDeltas(){const ahora=Date.now();Object.keys(DL).forEach(k=>{if(ahora-DL[k].t<PAUSA)pintaDelta(k,false)})}
 function toque(i,que){const el=$(que+i);if(!el)return;el.classList.remove('mz-salta');void el.offsetWidth;el.classList.add('mz-salta')}
 function aviso(txt){const a=$('mz-aviso');if(!a)return;a.textContent=txt;a.classList.add('on');clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.classList.remove('on'),2200)}
 
@@ -8331,6 +8450,8 @@ function pintaHoja(){const h=$('mz-hoja');if(!h)return;if(!hoja){h.hidden=true;h
   if(hoja==='menu'){h.innerHTML=`<div class="mz-hc"><h3>Marcador</h3>
      <div class="mz-lista"><button type="button" data-mz="flip">${S.flip?'Poner al rival mirando hacia mí':'Girar al rival (cara a cara)'}</button>
      <button type="button" data-mz="nueva">Partida nueva</button><button type="button" data-mz="salir">Salir del marcador</button></div>
+     <h4 class="mz-h4">Fondo de la arena</h4>
+     <div class="mz-arenas" role="group" aria-label="Fondo de la arena">${Object.keys(ARENAS).map(k=>{const X=ARENAS[k];return `<button type="button" data-mz="ar:${k}" class="mz-ar mz-ar-${k}${S.arena===k?' on':''}" aria-pressed="${S.arena===k}">${X.ic?`<span class="mz-ar-mini" style="background-image:url('img/${X.ic}.webp')"></span>`:'<span class="mz-ar-mini"></span>'}<b>${X.n}</b><i>${X.d}</i></button>`}).join('')}</div>
      <p class="mz-ay">Los puntos se suman a mano: toca el círculo rojo para sumar uno y «−1» para quitarlo. En «Chakra en R…» pon con cuánto chakra empiezas la ronda siguiente (5 + tus personajes en mesa + CHAKRA +X); al pasar de ronda se rellena solo. Quien pasa primero se lleva el Edge.</p>
      <div class="mz-hb"><button type="button" class="mz-sec" data-mz="cierra">Volver</button></div></div>`}
   else if(hoja==='nueva'){h.innerHTML=`<div class="mz-hc"><h3>¿Empezar una partida nueva?</h3><p class="mz-ay">Se borra el marcador actual. Los nombres se conservan.</p>
@@ -8341,9 +8462,9 @@ function pintaHoja(){const h=$('mz-hoja');if(!h)return;if(!hoja){h.hidden=true;h
 
 /* ---------- acciones ---------- */
 function accion(a){const m=/^([a-z]+?)([01])([+\-r]?)$/.exec(a),i=m?+m[2]:0,p=m?S.pl[i]:null;
-  if(m&&m[1]==='p'){marca();p.p=Math.max(0,Math.min(999,p.p+(m[3]==='+'?1:-1)));guarda();$('mz-p'+i).textContent=p.p;toque(i,'mz-p');chispas('p'+i,m[3]==='+');vibra(12);pintaCentro();return}
+  if(m&&m[1]==='p'){marca();const p0=p.p;p.p=Math.max(0,Math.min(999,p.p+(m[3]==='+'?1:-1)));delta('p'+i,p.p-p0);guarda();$('mz-p'+i).textContent=p.p;toque(i,'mz-p');chispas('p'+i,m[3]==='+');vibra(12);pintaCentro();return}
   if(m&&m[1]==='c'){if(m[3]==='-'&&p.ch<=0){aviso('Sin chakra');vibra([20,40,20]);return}marca();
-    if(m[3]==='r'){p.ch=p.max}else p.ch=Math.max(0,Math.min(99,p.ch+(m[3]==='+'?1:-1)));
+    const c0=p.ch;if(m[3]==='r'){p.ch=p.max}else p.ch=Math.max(0,Math.min(99,p.ch+(m[3]==='+'?1:-1)));delta('c'+i,p.ch-c0);
     guarda();$('mz-c'+i).textContent=p.ch;toque(i,'mz-c');chispas('c'+i,m[3]!=='-');vibra(m[3]==='-'?18:10);pintaCentro();return}
   if(m&&m[1]==='n'){marca();const t=Math.max(0,Math.min(60,chakraRonda(p)+(m[3]==='+'?1:-1)));p.bonus=0;p.chars=t-5;guarda();pintaTodo();return}
   if(m&&m[1]==='paso'){marca();p.paso=!p.paso;const o=S.pl[1-i],de=rectEdge(),antes=S.edge;
@@ -8352,13 +8473,14 @@ function accion(a){const m=/^([a-z]+?)([01])([+\-r]?)$/.exec(a),i=m?+m[2]:0,p=m?
     guarda();vibra(25);pintaTodo();if(S.edge!==antes)moneda(de);return}
   if(m&&m[1]==='nom'){hoja='nom'+i;pintaHoja();return}
   if(m&&m[1]==='nomok'){const v=($('mz-in')||{}).value;marca();p.n=String(v||'').trim().slice(0,18)||(i?'Rival':'Tú');hoja=null;guarda();pintaTodo();return}
+  const ar=/^ar:([a-z]+)$/.exec(a);if(ar&&ARENAS[ar[1]]){S.arena=ar[1];guarda();arena();pintaHoja();return}
   const g=/^g([DCBA]):(-?[01])$/.exec(a);if(g){S.mis[g[1]].g=+g[2];guarda();pintaHoja();return}
   const mm=/^m([DCBA])([+\-])$/.exec(a);if(mm){const x=S.mis[mm[1]];x.pts=Math.max(0,Math.min(20,x.pts+(mm[2]==='+'?1:-1)));guarda();pintaHoja();return}
   switch(a){
     case 'edge':{marca();const de=rectEdge();S.edge=1-S.edge;guarda();vibra(20);pintaTodo();moneda(de);break}
     case 'undo':if(UNDO.length){S=limpia(JSON.parse(UNDO.pop()));guarda();hoja=null;pintaTodo()}break;
     case 'menu':hoja='menu';pintaHoja();break;
-    case 'ronda':{marca();
+    case 'ronda':{marca();Object.keys(DL).forEach(k=>delete DL[k]);
       if(S.r<4){S.r++;S.pl.forEach(p=>{p.paso=false;p.max=p.ch=chakraRonda(p)});aviso('Ronda '+S.r+': chakra repartido')}
       else{S.fin=true;S.pl.forEach(p=>p.paso=false)}
       hoja=null;guarda();vibra([30,50,30]);pintaTodo();Object.keys(ORB).forEach(k=>{if(ORB[k])ORB[k].pulso=1});break}
