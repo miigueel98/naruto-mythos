@@ -3140,6 +3140,8 @@ window.regGuide=function(x){const r=x.reg,b=r.base&&dk(r.base);
    <div class="panel stack"><h3>${b?(r.cambia.length?'Lo que lleva y tu lista no':'Lleva las mismas cartas que tu lista'):'Las cartas que mandan'}</h3><div class="rg-ch">${r.cambia.map(c=>`<div>${img(c[0])}<div><b>${e(c[1])}</b><span>${e(c[2])}</span></div></div>`).join('')}</div>
     <p><b style="color:var(--text)">${b?'Lo que lleva tu lista y este no: ':'Nota: '}</b>${e(r.pierde)}</p><p class="small"><b>Misiones:</b> ${e(r.mis)}</p></div>
    <div class="note">Este mazo no tiene tablero ronda a ronda propio. Si lo pruebas y te convence, se le hace la guía completa.</div>`};
+/* si se entra por enlace directo, la guía se pintó antes de existir regGuide: se repinta */
+try{if(G.id&&G.tab==='jugar'&&!GUIDES[G.id])renderGuideTab()}catch(_){}
 
 function munster(){const M=RG.mun,by=Object.fromEntries(M.top.map(p=>[p[0],p]));
   const row=(n,sc,win,fin)=>{const p=by[n];return `<div class="p${fin?(win?' w':' l'):''}"><i>${p[0]}.º</i><b>${e(p[1])}</b><span>${p[5]&&p[5]!=='—'?e(p[5]):''}</span>${sc!=null?`<u>${sc}</u>`:''}</div>`};
